@@ -1,0 +1,529 @@
+{
+  "id": "SIU02Lab10Solved",
+  "name": "S02 10 - Replay intake without duplicates - solved",
+  "active": false,
+  "nodes": [
+    {
+      "id": "8531835c-e6e4-596b-a3f3-b8ff91830392",
+      "name": "Run once",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a799696d-9676-5fc2-85a6-c5b48e8120df",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        214,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d4d2610-a567-5cd4-b193-b08dd3055d03",
+              "name": "live",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "6dcfb6e6-1b0c-5557-9260-35420905b1ce",
+              "name": "fault",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "68d1e3a7-0503-5879-9e16-a23747866399",
+              "name": "keyField",
+              "value": "ticket_id",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "notes": "Keep live off for the offline exercise. Use fault only with the supplied examples."
+    },
+    {
+      "id": "f6fc5e8e-ca22-5187-80d4-8746ecdad6ba",
+      "name": "Fetch CSV",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        428,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/tickets.csv",
+        "options": {
+          "timeout": 10000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "notes": "Local desk.py only. Keep Authentication set to None."
+    },
+    {
+      "id": "9945c4b1-e2db-5dd1-b867-d46c40e30386",
+      "name": "Read tickets",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        642,
+        0
+      ],
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "data",
+        "options": {
+          "headerRow": true
+        }
+      }
+    },
+    {
+      "id": "76f48c56-f7d9-551b-8fb7-687931b321f0",
+      "name": "Pair reviews",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        856,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const {keyField,fault} = $('Settings').first().json;\nconst approvedExamples = {\"T101\":{\"decision\":\"approve\",\"citation\":\"F1\",\"draft\":\"For a stalled print job, tell the desk the room and the message shown on the printer. [F1]\"},\"T102\":{\"decision\":\"approve\",\"citation\":\"F2\",\"draft\":\"To reach the gateway from home, connect to the SIU VPN first. [F2]\"},\"T103\":{\"decision\":\"approve\",\"citation\":\"F1\",\"draft\":\"For a stalled print job, tell the desk the room and the message shown on the printer. [F1]\"},\"T104\":{\"decision\":\"reject\",\"citation\":\"F3\",\"draft\":\"For a question about an assignment, tell the desk the course and lab number. [F3]\"}};\nconst rows = $input.all().map(i=>i.json);\nconst keys = new Set(rows.map(t=>t[keyField]));\nconst ids = rows.map(t=>t.ticket_id);\n// In the fault exercise pretend a reviewer receipt is missing.\nif (fault) delete approvedExamples.T104;\nconst missing = ids.filter(id=>!approvedExamples[id]);\nconst valid = rows.length===4 && keyField==='ticket_id' && keys.size===rows.length && missing.length===0;\nif (!valid) return [{json:{ready:false, keys:keys.size, missing, rows:rows.length}}];\nreturn rows.map(t=>({json:{ready:true, lab:'10',ticket_id:t.ticket_id,...approvedExamples[t.ticket_id]}}));"
+      }
+    },
+    {
+      "id": "3115f667-9bde-56ba-9a67-7fc77d80c01c",
+      "name": "All matched?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1070,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "25c0e39a-20fb-5e69-9d6f-8a8dfd9fc766",
+              "leftValue": "={{ $json.ready }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5d5f7cf9-9d34-5347-a741-8a047c2f083e",
+      "name": "Save by ID",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1284,
+        -80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/review",
+        "options": {
+          "timeout": 10000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ ({lab:$json.lab, ticket_id:$json.ticket_id, decision:$json.decision, citation:$json.citation, draft:$json.draft}) }}"
+      },
+      "notes": "Local desk.py only. Keep Authentication set to None."
+    },
+    {
+      "id": "f55b3556-b4ac-5e1f-bfa8-b2fb4775e9c4",
+      "name": "Count new drafts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1498,
+        -80
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const receipts = $input.all().map(i=>i.json);\nconst created = receipts.filter(r=>r.created).length;\nreturn [{json:{created}}];"
+      }
+    },
+    {
+      "id": "711b2737-11c6-546d-b48c-b75426442d33",
+      "name": "Read local state",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1712,
+        -80
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/state?lab=10",
+        "options": {
+          "timeout": 10000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "notes": "Local desk.py only. Keep Authentication set to None."
+    },
+    {
+      "id": "920fa72d-08ce-5c15-b023-c93fe849567f",
+      "name": "Audit IDs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1926,
+        -80
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const state = $input.first().json;\nconst intake = $('Read tickets').all().map(i=>i.json.ticket_id).sort();\nconst seen = state.items.map(t=>t.ticket_id).sort();\nconst rejected = state.items.filter(t=>t.decision==='reject').map(t=>t.ticket_id).sort();\nconst outbox = [...state.outbox_ids].sort();\nconst leaks = rejected.filter(id=>outbox.includes(id));\nconst same = (a,b)=>JSON.stringify(a)===JSON.stringify(b);\nconst expected = $('Pair reviews').all().map(i=>i.json);\nconst mismatches = state.items.filter(t=>!expected.some(r=>r.ticket_id===t.ticket_id && r.draft===t.draft && r.citation===t.citation && r.decision===t.decision));\nconst ok = same(seen,intake) && new Set(seen).size===intake.length && !leaks.length && !mismatches.length\n  && same(outbox,['T101','T102','T103']) && same(rejected,['T104'])\n  && state.drafts===intake.length && state.outbox===3 && state.rejected===1;\nreturn [{json:{status:ok?'verified':'hold',created:$('Count new drafts').first().json.created,\n  csvRows:intake.length, drafts:state.drafts, unique:new Set(seen).size, outbox, rejected, leaks, mismatches:mismatches.length}}];"
+      }
+    },
+    {
+      "id": "55f34e81-43c7-5c24-8d57-0b259ed246dd",
+      "name": "Live?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2140,
+        -80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "fa50314f-5d51-599b-aad4-26eaf7ee0a6a",
+              "leftValue": "={{ $('Settings').first().json.live }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "292cf8e0-684c-5dfe-b614-fee43ea9fbac",
+      "name": "Ask Qwen4",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2354,
+        -200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cs.siu.edu/v1/chat/completions",
+        "options": {
+          "timeout": 120000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ model: 'Qwen4-35B-A3B-128K', reasoning_effort: 'low', max_tokens: 1024, messages: [{role:'user', content: 'Recommend one specific manual check for a reviewer who wants to keep rejected drafts out of the local outbox. Write one imperative sentence without numbers or ticket IDs. Do not restate any totals. The ledger reports new drafts created in this pass = ' + $json.created + ', stored drafts = ' + $json.drafts + ', approved locally = ' + $json.outbox.length + ', rejected = ' + $json.rejected.length + '. A newly stored draft may be rejected. Approved and new are different measures. No message was sent.'}] }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "notes": "For live runs choose your private SIU_AI_KEY Header Auth credential here. Keep credentials out of expressions."
+    },
+    {
+      "id": "1096d05b-ded8-5df6-a0be-05932b1d0bc6",
+      "name": "Practice audit",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2354,
+        60
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c75477e3-09c1-5148-b78f-4546cfccd711",
+              "name": "text",
+              "value": "Compare the rejected IDs against every ID in the local outbox.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "c3dc0f2a-6428-5492-96cd-78e02f5a6190",
+      "name": "Stop intake",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1284,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "75e86421-1d96-551b-90da-7dcf34206893",
+              "name": "status",
+              "value": "blocked",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "dee8d568-9446-5b83-be35-fb1c84e34e83",
+      "name": "Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2568,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = $input.first().json;\nif (item.status==='blocked') return [{json:{...item,created:0,source:'offline'}}];\nconst live = $('Settings').first().json.live;\nconst suggestion = (live ? item.choices?.[0]?.message?.content : item.text)?.trim();\nif (!suggestion) throw Error('Review suggestion missing');\n// The ledger owns every total. A model can suggest a check, never compute the counts.\nconst ledger = $('Audit IDs').first().json;\nconst audit = ledger.created + ' new drafts. ' + ledger.outbox.length + ' approved locally. ' + ledger.rejected.length + ' rejected.';\nreturn [{json:{...ledger,source:live ? 'SIU':'offline',audit,suggestion}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Run once": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Fetch CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch CSV": {
+      "main": [
+        [
+          {
+            "node": "Read tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read tickets": {
+      "main": [
+        [
+          {
+            "node": "Pair reviews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pair reviews": {
+      "main": [
+        [
+          {
+            "node": "All matched?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All matched?": {
+      "main": [
+        [
+          {
+            "node": "Save by ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save by ID": {
+      "main": [
+        [
+          {
+            "node": "Count new drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count new drafts": {
+      "main": [
+        [
+          {
+            "node": "Read local state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read local state": {
+      "main": [
+        [
+          {
+            "node": "Audit IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit IDs": {
+      "main": [
+        [
+          {
+            "node": "Live?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live?": {
+      "main": [
+        [
+          {
+            "node": "Ask Qwen4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Practice audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Qwen4": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Practice audit": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stop intake": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago"
+  }
+}

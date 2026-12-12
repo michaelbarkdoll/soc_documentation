@@ -1,0 +1,50 @@
+{
+  "title": "Review a cited reply",
+  "minutes": 90,
+  "question": "How do you stop a draft until a person has checked its source?",
+  "objectives": [
+    "Keep a source ID attached to a draft.",
+    "Pause n8n for a human decision and branch on it.",
+    "Show that a rejection leaves the local outbox empty."
+  ],
+  "prerequisites": "Complete Lab 07 and start desk.py. Use a fresh Lab 08 ledger for each decision.",
+  "predict": "The ticket says the VPN will not connect. F2 says the VPN is required. Is that fact sufficient to fix the problem?",
+  "steps": [
+    {
+      "name": "Read the draft",
+      "action": "Start desk.py with a fresh Lab 08 ledger. Import 08-review/starter.json. Inspect Evidence and Practice reply. Keep live, fault and askReviewer off.",
+      "expect": "The proposed advice has a source. The starter’s practice decision is reject. Nothing has been filed yet."
+    },
+    {
+      "name": "Trace an approval",
+      "action": "For the fixture only, set decision to approve and execute. Open File approval and Result. Check http://127.0.0.1:8765/state?lab=08 in your browser.",
+      "expect": "The draft ends in [F2]. There is one stored draft and T102 is the only local outbox ID. No mail was sent."
+    },
+    {
+      "name": "Stop for a reviewer",
+      "action": "Reset only Lab 08 using desk.py --reset 08 and restart the desk. Turn askReviewer on. Run, open the waiting form, compare F2 with T102 and select reject.",
+      "expect": "The workflow pauses until submission. A rejection records the draft with rejected 1 and outbox 0."
+    },
+    {
+      "name": "Review SIU wording",
+      "action": "On campus or VPN, start with a fresh ledger. Assign SIU_AI_KEY to Ask Qwen4. Turn live and askReviewer on. Run once and reject any unsubstantiated promise.",
+      "expect": "The model supplies wording. Prepare draft adds [F2]. The reviewer decides whether the source addresses T102."
+    }
+  ],
+  "challenge": "Propose one clarifying question for T102 and list one claim F2 cannot support.",
+  "pitfall": "Replaying the same ID after approval preserves the original decision.",
+  "fix": "Check created and conflict. For an independent trial, reset Lab 08 only after keeping your evidence.",
+  "discussion": "What is the difference between an accurate quotation and a useful answer?",
+  "evidence": [
+    "The draft, citation and supporting sentence",
+    "A reason for one decision at the review form",
+    "Clean approval and rejection counts from the local desk"
+  ],
+  "worked": "F2 establishes that remote access needs the VPN. It does not explain why the connection failed. Rejecting the proposed fix keeps T102 in the review ledger with no outbox entry.",
+  "rubric": [
+    "Keep F2 linked to the proposed text.",
+    "Demonstrate the pause and human decision.",
+    "Check both local outbox states.",
+    "Explain a limitation of the source."
+  ]
+}

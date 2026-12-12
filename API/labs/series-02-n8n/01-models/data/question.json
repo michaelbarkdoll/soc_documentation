@@ -1,0 +1,16 @@
+{
+  "model": "Qwen4-35B-A3B-128K",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Does the printer pause during every job or only long documents?"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "total_tokens": 57
+  }
+}

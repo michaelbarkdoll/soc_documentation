@@ -1,0 +1,16 @@
+{
+  "model": "Qwen4-35B-A3B-128K",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Two Cedar printing requests, one Oak VPN issue and one unclear Maple request need review."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "total_tokens": 151
+  }
+}

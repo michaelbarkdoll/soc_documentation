@@ -1,0 +1,16 @@
+{
+  "week": "2026-12-07",
+  "summary": "Cedar had two printing requests. Oak reported a VPN problem and Maple asked a general question.",
+  "claims": {
+    "printing": 2,
+    "network": 1,
+    "other": 1,
+    "total": 4
+  },
+  "fault": {
+    "printing": 3,
+    "network": 1,
+    "other": 1,
+    "total": 5
+  }
+}

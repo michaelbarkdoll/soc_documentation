@@ -1,0 +1,440 @@
+{
+  "id": "SIU02Lab07Solved",
+  "name": "S02 07 - Build an FAQ sub-workflow - solved",
+  "active": false,
+  "nodes": [
+    {
+      "id": "eb7af3a2-7266-52cb-a672-a2767ab3b00b",
+      "name": "Run once",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "08193879-7382-5e84-8a1e-ef93aff190c3",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        214,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6472fa31-3e1d-50b8-8ac0-e9e3303529e0",
+              "name": "live",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "e0270573-0d35-5160-b758-b64f2d3b8f97",
+              "name": "fault",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "4fb9e096-4de8-599b-a431-9dd05934b3d0",
+              "name": "limit",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "e2b3ed58-8a2e-56f1-901f-205db644e0e7",
+              "name": "question",
+              "value": "How can I reach the gateway from home?",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "notes": "Keep live off for the offline exercise. Use fault only with the supplied examples."
+    },
+    {
+      "id": "0981dbec-fcc0-5bf2-aaa1-b0b49a305365",
+      "name": "FAQ cards",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        428,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Three classroom passages. Preserve their IDs.\nconst faq = [\n  {\n    \"id\": \"F1\",\n    \"text\": \"For a stalled print job, tell the desk the room and the message shown on the printer.\"\n  },\n  {\n    \"id\": \"F2\",\n    \"text\": \"To reach the gateway from home, connect to the SIU VPN first.\"\n  },\n  {\n    \"id\": \"F3\",\n    \"text\": \"For a question about an assignment, tell the desk the course and lab number.\"\n  }\n];\nreturn [{ json: { ...$input.first().json, faq } }];"
+      }
+    },
+    {
+      "id": "9a586364-4353-5e6c-89a9-bb2f4791ef10",
+      "name": "Live vectors?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        642,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "15d95267-5bf0-57d9-bd6f-09912f0e4b0a",
+              "leftValue": "={{ $('Settings').first().json.live }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "901e6f9e-b70d-55b8-90fd-4c6d03a4a51e",
+      "name": "Embed question and FAQ",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        856,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cs.siu.edu/v1/embeddings",
+        "options": {
+          "timeout": 120000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ model: 'Qwen3-Embedding-4B', encoding_format: 'float', input: ['Instruct: Find passages that answer a student question.\\nQuery: ' + $json.question, ...$json.faq.map(a=>a.text)] }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "notes": "For live runs choose your private SIU_AI_KEY Header Auth credential here. Keep credentials out of expressions."
+    },
+    {
+      "id": "95c24078-f32d-58c3-9851-bcc0f77e9e8d",
+      "name": "Practice vectors",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        856,
+        120
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Small invented vectors for hand calculation, deliberately out of order.\nreturn [{ json: { data: [{\"index\":2,\"embedding\":[4,3]},{\"index\":0,\"embedding\":[1,0]},{\"index\":3,\"embedding\":[0,1]},{\"index\":1,\"embedding\":[1,0]}] } }];"
+      }
+    },
+    {
+      "id": "5838ea02-ea0a-55af-9804-9d6af50ff291",
+      "name": "Attach FAQ",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1070,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "15a1b506-57f7-5ee7-a752-72dc3d686860",
+              "name": "data",
+              "value": "={{ $json.data }}",
+              "type": "array"
+            },
+            {
+              "id": "2e0ac962-7bb4-505b-8ba4-e4948a0d9a98",
+              "name": "faq",
+              "value": "={{ $('FAQ cards').first().json.faq }}",
+              "type": "array"
+            },
+            {
+              "id": "fe74425a-c8e4-5c80-9d2c-c79e6aa32486",
+              "name": "limit",
+              "value": "={{ $('Settings').first().json.limit }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "87714683-c270-5461-a7e9-14d24ee9e705",
+      "name": "Find shortlist",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1284,
+        0
+      ],
+      "parameters": {
+        "source": "parameter",
+        "workflowJson": "{\n  \"id\": \"SIU02Lab07FaqSub\",\n  \"name\": \"S02 07 - Score the FAQ shortlist - shortlist\",\n  \"active\": false,\n  \"nodes\": [\n    {\n      \"id\": \"071d4100-1dfa-5717-a3de-977cbf97d65d\",\n      \"name\": \"FAQ inputs\",\n      \"type\": \"n8n-nodes-base.executeWorkflowTrigger\",\n      \"typeVersion\": 1.3,\n      \"position\": [\n        0,\n        0\n      ],\n      \"parameters\": {\n        \"inputSource\": \"passthrough\"\n      }\n    },\n    {\n      \"id\": \"c26aa7bf-5e34-5391-949a-c636802f7fb8\",\n      \"name\": \"Rank by cosine\",\n      \"type\": \"n8n-nodes-base.code\",\n      \"typeVersion\": 2,\n      \"position\": [\n        214,\n        0\n      ],\n      \"parameters\": {\n        \"mode\": \"runOnceForAllItems\",\n        \"jsCode\": \"// Index zero holds the query. Other indices refer to the input order plus one.\\nconst {data, faq, limit} = $input.first().json;\\nconst v = [...data].sort((a,b) => a.index-b.index);\\nif (v.length !== faq.length+1 || v.some((row,i) => row.index !== i)) throw Error('Missing vector index');\\nconst dot = (a,b) => a.reduce((sum,x,i) => sum + x*b[i],0);\\nconst q = v[0].embedding;\\nfunction score(d) {\\n  const norm = Math.sqrt(dot(q,q) * dot(d,d));\\n  if (!norm || q.length !== d.length) throw Error('Check vector lengths');\\n  return dot(q,d) / norm;\\n}\\nconst ranked = faq.map((a,i) => ({...a, cosine:score(v[i+1].embedding)}));\\nranked.sort((a,b) => b.cosine - a.cosine);\\nreturn [{json:{shortlist:ranked.slice(0,limit)}}];\"\n      }\n    }\n  ],\n  \"connections\": {\n    \"FAQ inputs\": {\n      \"main\": [\n        [\n          {\n            \"node\": \"Rank by cosine\",\n            \"type\": \"main\",\n            \"index\": 0\n          }\n        ]\n      ]\n    }\n  },\n  \"settings\": {\n    \"executionOrder\": \"v1\",\n    \"timezone\": \"America/Chicago\"\n  }\n}",
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "5b7106c2-6e7d-5cbf-a95c-45b10369e95e",
+      "name": "Live ranking?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1498,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "460ff9f7-a1d7-5304-b4df-93a165a151f5",
+              "leftValue": "={{ $('Settings').first().json.live }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "fa1336f8-2c20-5c63-bf11-0fd3674ac3c6",
+      "name": "Rerank shortlist",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1712,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cs.siu.edu/v1/rerank",
+        "options": {
+          "timeout": 120000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ model: 'Qwen3-Reranker-4B', query: $('Settings').first().json.question, documents: $json.shortlist.map(a=>a.text), top_n: 1 }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "notes": "For live runs choose your private SIU_AI_KEY Header Auth credential here. Keep credentials out of expressions."
+    },
+    {
+      "id": "f2fbd61e-2eff-5344-b954-afae2cd0bdd6",
+      "name": "Practice ranking",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1712,
+        120
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const limit = $input.first().json.shortlist.length;\nconst bad = $('Settings').first().json.fault;\nconst index = bad ? 9 : (limit > 1 ? 1 : 0);\nreturn [{json:{results:[{index, relevance_score: limit > 1 ? 0.86 : 0.04}]}}];"
+      }
+    },
+    {
+      "id": "2aae471f-0d4c-5b15-aeca-2385435bc2a9",
+      "name": "Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1926,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const list = $('Find shortlist').first().json.shortlist;\nconst index = $input.first().json.results?.[0]?.index;\nconst ok = Number.isInteger(index) && index >= 0 && index < list.length;\nconst choice = ok ? list[index] : null;\nconst source = $('Settings').first().json.live ? 'SIU' : 'offline';\nreturn [{json:{source, shortlist:list.map(a=>a.id), index,\n  status:ok ? 'inspect' : 'hold', citation:choice?.id ?? null, passage:choice?.text ?? null}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Run once": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "FAQ cards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FAQ cards": {
+      "main": [
+        [
+          {
+            "node": "Live vectors?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live vectors?": {
+      "main": [
+        [
+          {
+            "node": "Embed question and FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Practice vectors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed question and FAQ": {
+      "main": [
+        [
+          {
+            "node": "Attach FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach FAQ": {
+      "main": [
+        [
+          {
+            "node": "Find shortlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find shortlist": {
+      "main": [
+        [
+          {
+            "node": "Live ranking?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live ranking?": {
+      "main": [
+        [
+          {
+            "node": "Rerank shortlist",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Practice ranking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rerank shortlist": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Practice vectors": {
+      "main": [
+        [
+          {
+            "node": "Attach FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Practice ranking": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago"
+  }
+}

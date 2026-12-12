@@ -1,0 +1,347 @@
+{
+  "name": "S02 02 - Map a reply - starter",
+  "id": "SIU02Lab02StartX",
+  "nodes": [
+    {
+      "id": "66e2f567-625e-5c4a-b640-e9a85d6f3a57",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "85a481f9-b9c6-5711-be24-df94a6fcdf26",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        210,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8b197b38-a59b-5784-8ff8-469206a7251d",
+              "name": "live",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "2a3f2f2d-0ac6-5d6f-818c-4c1af6f6ef44",
+              "name": "fault",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "5e6e362a-9175-59b3-a95d-042a806f3761",
+              "name": "ticket_id",
+              "value": "T101",
+              "type": "string"
+            },
+            {
+              "id": "d53a6ac6-0c56-50cd-8f6b-bae80493d331",
+              "name": "request",
+              "value": "Printer pauses midway",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f23ef86e-b309-5757-a55c-94d7f813ebd8",
+      "name": "Live run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        420,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3f05de83-fdea-566f-a4e1-06f66d30e7f1",
+              "leftValue": "={{ $('Settings').first().json.live }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3a5bb47b-c0d9-51f2-800f-03824fbba0ed",
+      "name": "Ask Qwen4",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        630,
+        -109
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cs.siu.edu/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ ({model:\"Qwen4-35B-A3B-128K\",messages:[{role:\"user\",content:\"Restate this fictional help desk request in one short sentence. Do not add a diagnosis. Request: \" + $json.request}],reasoning_effort:\"low\",max_tokens:1024}) }}"
+      }
+    },
+    {
+      "id": "6ee79598-2507-56ae-a7e4-c0a33e3cd329",
+      "name": "Sample reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        630,
+        109
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $('Settings').first().json.fault ? {\"model\":\"Qwen4-35B-A3B-128K\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The printer pauses\"},\"finish_reason\":\"length\"}],\"usage\":{\"total_tokens\":66} } : {\"model\":\"Qwen4-35B-A3B-128K\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The printer pauses partway through a job.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"total_tokens\":71} } }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "6d23ce20-e30b-5af3-9f41-24c90c2d466f",
+      "name": "Map reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b6533325-6f61-5c0a-8152-efc2b3695fd4",
+              "name": "ticket_id",
+              "value": "={{ $('Settings').first().json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ef0a718f-86ff-5683-be9d-cb057646b740",
+              "name": "model",
+              "value": "={{ $json.model }}",
+              "type": "string"
+            },
+            {
+              "id": "bdedd80e-a34b-510e-8b68-4d6700abe2be",
+              "name": "summary",
+              "value": "={{ $json.choices[0].message.role.trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "da88549a-b6c5-5782-808b-d22c0bc8c8e4",
+              "name": "finish",
+              "value": "={{ $json.choices[0].finish_reason }}",
+              "type": "string"
+            },
+            {
+              "id": "5ff1012f-5aad-5a9d-9e40-2b67d8b948a6",
+              "name": "tokens",
+              "value": "={{ $json.usage.total_tokens }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5bf9d095-6ee4-5fe8-98f7-5b58f43f0945",
+      "name": "Check completion",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1050,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a617241d-8c9d-5fc7-bc33-d95c36202622",
+              "name": "mode",
+              "value": "={{ $('Settings').first().json.live ? \"live\" : \"offline\" }}",
+              "type": "string"
+            },
+            {
+              "id": "8a09d028-9602-526a-9784-2a41611957b0",
+              "name": "ticket_id",
+              "value": "={{ $json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "dc2d6d8d-8f75-59dd-87f8-7277752b3762",
+              "name": "status",
+              "value": "={{ $json.finish === \"stop\" && $json.summary.length > 0 ? \"complete\" : \"hold\" }}",
+              "type": "string"
+            },
+            {
+              "id": "0c2fffee-c898-5853-9e1b-be5bc99da8e5",
+              "name": "model",
+              "value": "={{ $json.model }}",
+              "type": "string"
+            },
+            {
+              "id": "c6ebcf38-b4c7-5278-b33b-d1ea71f1212a",
+              "name": "summary",
+              "value": "={{ $json.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "757275d7-06e8-52df-a3bb-5ef8ba84f338",
+              "name": "finish",
+              "value": "={{ $json.finish }}",
+              "type": "string"
+            },
+            {
+              "id": "58da6171-5735-5b38-9f5e-a10eb7f108df",
+              "name": "tokens",
+              "value": "={{ $json.tokens }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "59a7f328-480e-5da8-a746-f164d3c17486",
+      "name": "Result",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        0
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Live run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live run?": {
+      "main": [
+        [
+          {
+            "node": "Ask Qwen4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sample reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Qwen4": {
+      "main": [
+        [
+          {
+            "node": "Map reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample reply": {
+      "main": [
+        [
+          {
+            "node": "Map reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map reply": {
+      "main": [
+        [
+          {
+            "node": "Check completion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check completion": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {}
+}

@@ -1,5 +1,7 @@
 # SIU AI Gateway Labs
 
+**[Series 2. AI Workflow Automation](series-02-n8n/README.md)** follows four fictional tickets through ten low-code n8n labs. Build a local help desk, review cited replies and prove that replaying the same requests creates no duplicate drafts. [Start Lab 01](series-02-n8n/01-models/walkthrough.md) or [download the illustrated Series 2 ZIP](../downloads/SIU-AI-Gateway-S02-Illustrated.zip).
+
 [Gateway setup](../README.md) · [Model guides](../model-guides/README.md) · [Test results and limits](TESTING.md) · [Download the repository ZIP](https://github.com/michaelbarkdoll/soc_documentation/archive/refs/heads/master.zip)
 
 **[Download the illustrated student ZIP](https://github.com/michaelbarkdoll/soc_documentation/raw/refs/heads/master/API/downloads/SIU-AI-Gateway-Labs-Illustrated.zip)**. Extract it and open `START-HERE.html` for a searchable directory. Each project includes a walkthrough with screenshots and a **Solution** with the reasoning, code or worked example. Try a prediction first, then compare it with the solution. [PDF validation results](PDF-CHECKS.md) are listed by lab.

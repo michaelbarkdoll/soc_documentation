@@ -1,0 +1,16 @@
+{
+  "model": "Qwen4-35B-A3B-128K",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "The printer pauses"
+      },
+      "finish_reason": "length"
+    }
+  ],
+  "usage": {
+    "total_tokens": 66
+  }
+}

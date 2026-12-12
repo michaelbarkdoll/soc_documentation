@@ -1,0 +1,5 @@
+ticket_id,room,category,request
+T101,Cedar,printing,Printer pauses midway
+T102,Oak,network,VPN will not connect
+T103,Cedar,printing,Print queue stuck
+T104,Maple,other,Need help with the lab

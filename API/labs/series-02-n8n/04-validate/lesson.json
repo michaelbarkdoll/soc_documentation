@@ -1,0 +1,50 @@
+{
+  "title": "Validate JSON before accepting a draft",
+  "minutes": 55,
+  "question": "How do you separate unreadable JSON from a readable object with missing evidence?",
+  "prerequisites": "Lab 02 or equivalent experience opening a chat response and following an If branch.",
+  "objectives": [
+    "Parse text as a JSON object.",
+    "Check the ID, summary, priority and finish reason.",
+    "Separate syntax errors from field failures."
+  ],
+  "predict": "Would a valid object with a missing summary reach the same branch as a broken object?",
+  "steps": [
+    {
+      "name": "Find the mismatch",
+      "action": "Import 04-validate/starter.json. Keep live and fault off. Run it, then compare Parse JSON with the second condition in Required fields?",
+      "expect": "The parsed object has summary. The condition looks for subject, so Result reports invalid_fields."
+    },
+    {
+      "name": "Repair the condition",
+      "action": "In condition 2 change both instances of record.subject to record.summary. Keep the other three conditions and AND. Run again.",
+      "expect": "Result reports accepted for T102 with priority normal and the sample summary VPN connection fails."
+    },
+    {
+      "name": "Break the syntax",
+      "action": "Turn fault on and run offline. Follow the false branch from Object present? to Check syntax. Compare the result with the starter.",
+      "expect": "The broken string returns invalid_json. No draft text is accepted and Required fields? is skipped."
+    },
+    {
+      "name": "Extract a live object",
+      "action": "On campus or VPN, attach SIU_AI_KEY to Ask Qwen4. Turn fault off and live on. Execute once. Check the original content, parsed fields and branch.",
+      "expect": "Expect T102, a short summary and normal priority. Record a rejection if the model adds formatting or misses a field."
+    }
+  ],
+  "challenge": "Test the valid object in data/missing.json as message content. Preserve the outer chat envelope and explain the rejection.",
+  "pitfall": "A string can look like JSON while still containing Markdown fences, prose or a missing brace.",
+  "fix": "Compare the exact content with the parsed object. Keep parsing strict and send rejected records to review.",
+  "discussion": "Can an accepted summary still be inaccurate? Give a concrete example.",
+  "evidence": [
+    "The original condition and your corrected test.",
+    "A trace of accepted, invalid_fields and invalid_json.",
+    "A check of the final summary against the source request."
+  ],
+  "worked": "The sample parses and passes when the condition checks summary. A missing summary fails the field check. A broken object never reaches that check.",
+  "rubric": [
+    "Separate the chat envelope from its content.",
+    "Repair the field test and retain all checks.",
+    "Demonstrate both rejection paths.",
+    "Evaluate one accepted or rejected output."
+  ]
+}

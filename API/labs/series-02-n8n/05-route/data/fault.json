@@ -1,0 +1,14 @@
+{
+  "answers": [
+    {
+      "name": "clear",
+      "type": "predicate",
+      "probability": 0.18
+    },
+    {
+      "name": "topic",
+      "type": "choice",
+      "choice": "network"
+    }
+  ]
+}

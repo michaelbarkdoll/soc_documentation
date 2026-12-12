@@ -1,0 +1,50 @@
+{
+  "title": "Summarize four CSV tickets",
+  "minutes": 60,
+  "question": "How can four ticket rows become a single handoff without losing a request?",
+  "prerequisites": "Lab 02 or experience reading item JSON. Start desk.py and n8n in separate terminals.",
+  "objectives": [
+    "Turn a local CSV file into four items.",
+    "Normalize the fields and collect the rows.",
+    "Send one summary request only after all four rows pass a check."
+  ],
+  "predict": "How many requests will Qwen4 receive if the HTTP node gets four separate items?",
+  "steps": [
+    {
+      "name": "Read the file",
+      "action": "Start desk.py from the series folder. Import 03-csv/starter.json, run offline and inspect Extract rows and Normalize for T101.",
+      "expect": "Extract rows has four items. The starter puts Cedar in the request field, even though Cedar is a room."
+    },
+    {
+      "name": "Repair the mapping",
+      "action": "In Normalize → request, change $json.room to $json.request. Run again. Inspect Collect tickets, then Result.",
+      "expect": "One item contains four tickets. The first request is Printer pauses midway. Two rows concern printing."
+    },
+    {
+      "name": "Hold a bad row",
+      "action": "Leave live off. Turn fault on and rerun. Inspect T103 in Normalize and follow the false branch at Four complete?",
+      "expect": "Four rows arrived but T103 has no request. Result reports incomplete with an empty summary."
+    },
+    {
+      "name": "Make one handoff",
+      "action": "On campus or VPN, bind SIU_AI_KEY to Ask Qwen4. Turn fault off and live on. Run once and verify the input count at Ask Qwen4.",
+      "expect": "One group reaches the model. Compare the summary with two Cedar printing tickets, one Oak VPN issue and one vague Maple request."
+    }
+  ],
+  "challenge": "In a workflow copy, use ' Oak ' in place of $json.room in Normalize. Compare the room in JSON with and without .trim(). Restore the expression.",
+  "pitfall": "A valid-looking summary can hide a wrong source field, especially with a fixed sample response.",
+  "fix": "Compare the first request with the source CSV and inspect all four items before trusting a summary.",
+  "discussion": "Why does counting rows alone miss the damaged T103?",
+  "evidence": [
+    "A count at Extract rows, Collect tickets and Ask Qwen4 or Sample reply.",
+    "T101 before and after the mapping repair.",
+    "The T103 hold result and a checked handoff."
+  ],
+  "worked": "Four rows become one list. T101 and T103 both mention printing. The fault blanks T103, so the workflow stops even though four rows remain.",
+  "rubric": [
+    "Trace the file and four extracted items.",
+    "Repair and verify normalization.",
+    "Show one grouped input and the hold branch.",
+    "Compare a handoff against all four rows."
+  ]
+}

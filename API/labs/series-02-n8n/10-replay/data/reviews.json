@@ -1,0 +1,22 @@
+{
+  "T101": {
+    "decision": "approve",
+    "citation": "F1",
+    "draft": "For a stalled print job, tell the desk the room and the message shown on the printer. [F1]"
+  },
+  "T102": {
+    "decision": "approve",
+    "citation": "F2",
+    "draft": "To reach the gateway from home, connect to the SIU VPN first. [F2]"
+  },
+  "T103": {
+    "decision": "approve",
+    "citation": "F1",
+    "draft": "For a stalled print job, tell the desk the room and the message shown on the printer. [F1]"
+  },
+  "T104": {
+    "decision": "reject",
+    "citation": "F3",
+    "draft": "For a question about an assignment, tell the desk the course and lab number. [F3]"
+  }
+}

@@ -1,0 +1,527 @@
+{
+  "name": "S02 03 - Read four tickets - solved",
+  "id": "SIU02Lab03Solved",
+  "nodes": [
+    {
+      "id": "67be32e1-e4ad-5e7a-b75e-39ea2e51682b",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "2356765a-942b-5dcd-9eda-b332e9889606",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        210,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "13ae0ed9-8dd6-58af-b568-c2f240176ee2",
+              "name": "live",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "becb71c2-827c-5ea0-a62e-8c1945ae85b2",
+              "name": "fault",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "56a4c864-f41e-525f-8929-7237401f536c",
+      "name": "Load tickets",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/tickets.csv",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "47f52643-37d1-5534-acfd-d5044320dacd",
+      "name": "Extract rows",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        630,
+        0
+      ],
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "data",
+        "options": {
+          "headerRow": true,
+          "delimiter": ","
+        }
+      }
+    },
+    {
+      "id": "0164efe3-7c4c-5c76-99ea-7cdc24262b8e",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a85f7636-4476-5d6a-bf15-b48c2ded7122",
+              "name": "ticket_id",
+              "value": "={{ String($json.ticket_id || \"\").trim().toUpperCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "8522c6f7-aa32-51f4-8652-bdb78fd3104c",
+              "name": "room",
+              "value": "={{ String($json.room || \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "5c0cc8ad-629d-5c0a-b357-9941b813a92e",
+              "name": "category",
+              "value": "={{ String($json.category || \"\").trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "cc6cfb08-5086-5002-9aff-313c89e9808c",
+              "name": "request",
+              "value": "={{ $('Settings').first().json.fault && $json.ticket_id === \"T103\" ? \"\" : String($json.request || \"\").trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1a46c5d9-2595-5198-aabe-cfbc6b151bd8",
+      "name": "Collect tickets",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1050,
+        0
+      ],
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "tickets",
+        "options": {}
+      }
+    },
+    {
+      "id": "7990e243-9f1f-5fac-837f-ef330bc8f000",
+      "name": "Four complete?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1260,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d09f94f9-8e0f-5912-ac12-5542fe656888",
+              "leftValue": "={{ $json.tickets.length === 4 && $json.tickets.every(t => Boolean(t.ticket_id && t.room && t.category && t.request)) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4127933c-9097-5140-8594-f77ac47b68a0",
+      "name": "Live run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1470,
+        -96
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1c0a729e-11af-55f4-8b2b-034f8b85257c",
+              "leftValue": "={{ $('Settings').first().json.live }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "71e8858a-e7f0-580b-8623-05b3da301eab",
+      "name": "Ask Qwen4",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        -205
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cs.siu.edu/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ ({model:\"Qwen4-35B-A3B-128K\",messages:[{role:\"user\",content:\"Give a one-sentence handoff for these four fictional tickets. Name Cedar, Oak and Maple. Mention the shared printing issue and avoid inferring a cause. Requests: \" + JSON.stringify($json.tickets)}],reasoning_effort:\"low\",max_tokens:1024}) }}"
+      }
+    },
+    {
+      "id": "44627b2b-f42a-5b1b-be7b-1215400f0cdc",
+      "name": "Sample reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1680,
+        12
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"model\": \"Qwen4-35B-A3B-128K\",\n  \"choices\": [\n    {\n      \"index\": 0,\n      \"message\": {\n        \"role\": \"assistant\",\n        \"content\": \"Two Cedar printing requests, one Oak VPN issue and one unclear Maple request need review.\"\n      },\n      \"finish_reason\": \"stop\"\n    }\n  ],\n  \"usage\": {\n    \"total_tokens\": 151\n  }\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "fdb92966-66f7-50a3-ae4a-ad6a8c5c558d",
+      "name": "Read handoff",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1890,
+        -96
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2c8aafcd-040b-5f64-a36f-73bffaf52f81",
+              "name": "mode",
+              "value": "={{ $('Settings').first().json.live ? \"live\" : \"offline\" }}",
+              "type": "string"
+            },
+            {
+              "id": "9d10f9fe-ed0a-5770-ae3d-6b664c9cd0fb",
+              "name": "status",
+              "value": "={{ $json.choices[0].finish_reason === \"stop\" ? \"summarized\" : \"hold\" }}",
+              "type": "string"
+            },
+            {
+              "id": "f6183096-ba07-5eb0-bb59-58ac81144fe8",
+              "name": "rows",
+              "value": "={{ $('Collect tickets').first().json.tickets.length }}",
+              "type": "number"
+            },
+            {
+              "id": "643c7a44-9d48-5d37-afb0-3502bb770d60",
+              "name": "first_request",
+              "value": "={{ $('Collect tickets').first().json.tickets[0].request }}",
+              "type": "string"
+            },
+            {
+              "id": "913a85a5-30d7-541b-a5a7-ee483c12998b",
+              "name": "printing",
+              "value": "={{ $('Collect tickets').first().json.tickets.filter(t => t.category === \"printing\").length }}",
+              "type": "number"
+            },
+            {
+              "id": "271a3675-c9c3-5b55-a3d0-e661ed68ec06",
+              "name": "summary",
+              "value": "={{ $json.choices[0].message.content.trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4cb8baac-405c-5fd2-bb65-87c3752ace4e",
+      "name": "Hold batch",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1680,
+        176
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a6fcdb7c-a4c3-5c6f-9737-594989a95875",
+              "name": "mode",
+              "value": "={{ $('Settings').first().json.live ? \"live\" : \"offline\" }}",
+              "type": "string"
+            },
+            {
+              "id": "4e18eb8b-d3e1-575a-8423-d632dc65fc16",
+              "name": "status",
+              "value": "incomplete",
+              "type": "string"
+            },
+            {
+              "id": "fe3f9d13-c50b-562b-8fa1-b1f938ce4533",
+              "name": "rows",
+              "value": "={{ $json.tickets.length }}",
+              "type": "number"
+            },
+            {
+              "id": "61c8f968-40dd-5a54-9a3d-70c917606d75",
+              "name": "missing_requests",
+              "value": "={{ $json.tickets.filter(t => !t.request).map(t => t.ticket_id) }}",
+              "type": "array"
+            },
+            {
+              "id": "17ea2afb-9c51-56e9-944f-aa49ea51907d",
+              "name": "summary",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "db58be33-c5a2-54da-a1a9-efaf7cd5a94f",
+      "name": "Result",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2100,
+        0
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Load tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load tickets": {
+      "main": [
+        [
+          {
+            "node": "Extract rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract rows": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Collect tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect tickets": {
+      "main": [
+        [
+          {
+            "node": "Four complete?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Four complete?": {
+      "main": [
+        [
+          {
+            "node": "Live run?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hold batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live run?": {
+      "main": [
+        [
+          {
+            "node": "Ask Qwen4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sample reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Qwen4": {
+      "main": [
+        [
+          {
+            "node": "Read handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample reply": {
+      "main": [
+        [
+          {
+            "node": "Read handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read handoff": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hold batch": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {}
+}

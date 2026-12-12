@@ -1,0 +1,50 @@
+name: Series 2 n8n offline checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "API/labs/series-02-n8n/**"
+      - ".github/workflows/series-02-n8n.yml"
+  pull_request:
+    paths:
+      - "API/labs/series-02-n8n/**"
+      - ".github/workflows/series-02-n8n.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  workflows:
+    name: Ubuntu 24.04 · Node 24.15.0 · n8n 2.50.9
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: API/labs/series-02-n8n
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: API/labs/series-02-n8n
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.15.0"
+          package-manager-cache: false
+      - name: Test local review storage and the outbox
+        run: python -m unittest -v test_desk
+      - name: Install the pinned n8n package
+        run: python studio.py --install
+      - name: Check the runtime versions
+        run: python studio.py --check
+      - name: Run all ten inactive starters
+        run: python verify.py --case starter
+      - name: Verify the offline examples, fault cases and Lab 10 replay
+        run: python verify.py --lab 01 02 03 04 05 06 07 08 09 10

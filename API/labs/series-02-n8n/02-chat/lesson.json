@@ -1,0 +1,50 @@
+{
+  "title": "Map a Qwen4 reply to a ticket",
+  "minutes": 45,
+  "question": "A chat response arrived. Which field contains the sentence a technician needs?",
+  "prerequisites": "Complete Lab 01 or start n8n locally and understand an item, a field and a branch.",
+  "objectives": [
+    "Trace an HTTP Request through a fictional ticket.",
+    "Map a nested reply into named fields.",
+    "Hold an unfinished reply for review."
+  ],
+  "predict": "Will the role field contain the summary, or identify who wrote it?",
+  "steps": [
+    {
+      "name": "Inspect the starter",
+      "action": "Import 02-chat/starter.json. Keep live and fault off. Run it, open Sample reply and expand choices, item 0, then message.",
+      "expect": "The role is assistant. The content describes a printer. Result currently uses the role as its summary."
+    },
+    {
+      "name": "Map the sentence",
+      "action": "Open Map reply. In the summary expression change message.role to message.content, keeping trim(). Run and open Result.",
+      "expect": "T101 has a printer summary, finish stop, status complete and 71 total tokens in the sample."
+    },
+    {
+      "name": "Detect a cutoff",
+      "action": "Turn fault on and rerun. Compare finish, status and summary with the normal result.",
+      "expect": "The sample ends at “The printer pauses”. Its finish is length, status is hold and tokens is 66."
+    },
+    {
+      "name": "Compare live text",
+      "action": "On campus or VPN, attach SIU_AI_KEY to Ask Qwen4. Turn fault off and live on. Run once. Compare the sentence with Settings → request.",
+      "expect": "Check T101, the returned model, a complete sentence and the actual token count. The wording and count can vary."
+    }
+  ],
+  "challenge": "Keep the corrected expression. In an offline copy map the role into its own field and show both values at Map reply.",
+  "pitfall": "An HTTP success can still carry a sentence cut short by a token limit.",
+  "fix": "Check finish_reason before accepting the text. Hold incomplete replies and review the output budget.",
+  "discussion": "How could a complete message still mislead a technician?",
+  "evidence": [
+    "A map from each nested source to the result field.",
+    "The normal and shortened replies with their finish values.",
+    "One comparison between the summary and the original issue."
+  ],
+  "worked": "The first entry is choices[0]. Its message.content describes T101. A length finish holds the partial text even though that text exists.",
+  "rubric": [
+    "Identify the first choice and message.",
+    "Repair the mapping and keep the ticket ID.",
+    "Explain why the partial output is held.",
+    "Compare a reply to the original evidence."
+  ]
+}

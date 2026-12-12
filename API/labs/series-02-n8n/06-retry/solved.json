@@ -1,0 +1,492 @@
+{
+  "id": "SIU02Lab06Solved",
+  "name": "S02 06 - Retry a rate-limited batch - solved",
+  "active": false,
+  "nodes": [
+    {
+      "id": "dd9510dc-c897-5845-99f5-e33c28210660",
+      "name": "Run once",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d2fbf3e9-30ff-5956-a98b-78f499e7db00",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        214,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6758b17a-3081-57d8-b2fa-be33ec36528a",
+              "name": "live",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "4a421f60-5b26-5be0-8700-53f21acadcf1",
+              "name": "fault",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "3869d4a6-99a8-5413-aa77-a23d81ed1c5e",
+              "name": "retryLimit",
+              "value": 1,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "notes": "Keep live off for the offline exercise. Use fault only with the supplied examples."
+    },
+    {
+      "id": "694da7d2-d523-5e9d-8f05-77193cecfffd",
+      "name": "First attempt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        428,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Synthetic responses in data/first-attempt.json. No traffic is generated.\nconst received = [\n  {\n    \"ticket_id\": \"T101\",\n    \"room\": \"Cedar\",\n    \"category\": \"printing\",\n    \"request\": \"Printer pauses midway\",\n    \"status\": 200,\n    \"attempts\": 1\n  },\n  {\n    \"ticket_id\": \"T102\",\n    \"room\": \"Oak\",\n    \"category\": \"network\",\n    \"request\": \"VPN will not connect\",\n    \"status\": 429,\n    \"attempts\": 1\n  },\n  {\n    \"ticket_id\": \"T103\",\n    \"room\": \"Cedar\",\n    \"category\": \"printing\",\n    \"request\": \"Print queue stuck\",\n    \"status\": 200,\n    \"attempts\": 1\n  },\n  {\n    \"ticket_id\": \"T101\",\n    \"room\": \"Cedar\",\n    \"category\": \"printing\",\n    \"request\": \"Printer pauses midway\",\n    \"status\": 200,\n    \"attempts\": 1\n  }\n];\nreturn received.map(json => ({ json }));"
+      }
+    },
+    {
+      "id": "7134c7c2-9ef5-5d6e-b969-c0f299e75d91",
+      "name": "Keep first ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        642,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Within this intake only, keep the first item for each ticket ID.\nconst seen = new Set();\nreturn $input.all().filter(row => {\n  const id = row.json.ticket_id;\n  if (!id || seen.has(id)) return false;\n  seen.add(id);\n  return true;\n});"
+      }
+    },
+    {
+      "id": "2e5cdf37-c2c5-5726-a032-9f386783b054",
+      "name": "One at a time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        856,
+        0
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {
+          "reset": false
+        }
+      }
+    },
+    {
+      "id": "e95e23ec-3ea0-5bce-b346-239275d93624",
+      "name": "Retry once?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1070,
+        250
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cf752526-7f0b-5392-9d8a-e98708485683",
+              "leftValue": "={{ $json.status === 429 && $json.attempts === 1 && $('Settings').first().json.retryLimit === 1 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "52bfe6d5-27c9-5283-9a0e-0c5f4c155142",
+      "name": "Cool down",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1284,
+        200
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 1,
+        "unit": "seconds"
+      },
+      "webhookId": "280aec3f-8ddd-54af-8038-d8e5115381c9"
+    },
+    {
+      "id": "af00de58-ff1c-5d3e-8ca3-da56059dc18e",
+      "name": "Second attempt",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1498,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "82e78f58-7818-57f7-8590-0c7f41226436",
+              "name": "status",
+              "value": "={{ $('Settings').first().json.fault ? 429 : 200 }}",
+              "type": "number"
+            },
+            {
+              "id": "436154e0-7938-5c7a-b17f-7a69d9292740",
+              "name": "attempts",
+              "value": 2,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "73136997-e555-5999-9654-92556efc23ac",
+      "name": "Return receipt",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1284,
+        400
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e0047f5d-ec86-5206-a929-9667e5a56a76",
+              "name": "receipt",
+              "value": "={{ $json.ticket_id + '/' + $json.attempts }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "624f9914-a99d-5007-ba10-3975da5e9b51",
+      "name": "Tally",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1070,
+        -50
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rows = $input.all().map(i => i.json);\nconst accepted = rows.filter(t => t.status === 200).map(t => t.ticket_id);\nconst held = rows.filter(t => t.status !== 200).map(t => t.ticket_id);\nconst attempts = rows.reduce((n,t) => n + t.attempts, 0);\nconst receipts = rows.map(t => t.receipt);\nif (new Set(rows.map(t => t.ticket_id)).size !== rows.length) throw Error('Duplicate ID reached Tally');\nreturn [{json:{accepted, held, attempts, receipts}}];"
+      }
+    },
+    {
+      "id": "00737bca-67c2-57f1-8578-5e4340904f36",
+      "name": "Live?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1284,
+        -50
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "0fec4486-5322-5c32-9a78-baaabe997f38",
+              "leftValue": "={{ $('Settings').first().json.live }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2dd28ad8-70a0-5bae-a85d-1f9b376f7dbb",
+      "name": "Ask Qwen4",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1498,
+        -190
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cs.siu.edu/v1/chat/completions",
+        "options": {
+          "timeout": 120000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ model: 'Qwen4-35B-A3B-128K', reasoning_effort: 'low', max_tokens: 1024, messages: [{role:'user', content: 'Write one brief help desk handoff sentence. List the accepted ticket IDs and any held IDs separately. Never say tickets are resolved. Fictional counts: ' + JSON.stringify($json)}] }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "notes": "For live runs choose your private SIU_AI_KEY Header Auth credential here. Keep credentials out of expressions."
+    },
+    {
+      "id": "a77fe940-01ad-5e1a-a6ed-73f46d750170",
+      "name": "Offline note",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1498,
+        50
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f3a20dda-64d8-5c41-b5fd-66af7f58608b",
+              "name": "note",
+              "value": "={{ 'Accepted ' + $json.accepted.join(', ') + '. Held ' + ($json.held.join(', ') || 'none') + '.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "4bb0fbc2-7072-53dd-9dde-b76e0bce3931",
+      "name": "Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1712,
+        -50
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const totals = $('Tally').first().json;\nconst live = $('Settings').first().json.live;\nconst reply = $input.first().json;\nconst handoff = (live ? reply.choices?.[0]?.message?.content : reply.note)?.trim();\nif (!handoff) throw Error('Missing handoff text');\nreturn [{ json: { ...totals, source: live ? 'SIU' : 'offline', handoff } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Run once": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "First attempt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First attempt": {
+      "main": [
+        [
+          {
+            "node": "Keep first ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep first ID": {
+      "main": [
+        [
+          {
+            "node": "One at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One at a time": {
+      "main": [
+        [
+          {
+            "node": "Tally",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retry once?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tally": {
+      "main": [
+        [
+          {
+            "node": "Live?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live?": {
+      "main": [
+        [
+          {
+            "node": "Ask Qwen4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Offline note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Qwen4": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry once?": {
+      "main": [
+        [
+          {
+            "node": "Cool down",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cool down": {
+      "main": [
+        [
+          {
+            "node": "Second attempt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Second attempt": {
+      "main": [
+        [
+          {
+            "node": "Return receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return receipt": {
+      "main": [
+        [
+          {
+            "node": "One at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Offline note": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago"
+  }
+}

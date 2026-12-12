@@ -1,0 +1,50 @@
+{
+  "title": "Retry a rate-limited batch",
+  "minutes": 65,
+  "question": "When one ticket hits a rate limit, how many jobs should reach the next person?",
+  "objectives": [
+    "Remove duplicate ticket IDs before a batch starts.",
+    "Allow a single retry after a simulated HTTP 429.",
+    "Check the handoff against the accepted and held IDs."
+  ],
+  "prerequisites": "Complete Labs 02 and 05. Be able to inspect an item and follow an If branch.",
+  "predict": "T101 arrives twice, T102 is rate limited and T103 succeeds. Predict the number of distinct tickets and the number of attempts with one retry.",
+  "steps": [
+    {
+      "name": "Trace the batch",
+      "action": "Open 06-retry/starter.json in n8n. Leave live and fault off. Execute workflow. Inspect First attempt, Keep first ID and One at a time.",
+      "expect": "Four inputs become three tickets. T102 is held because retryLimit is 0."
+    },
+    {
+      "name": "Allow one retry",
+      "action": "In Settings change retryLimit from 0 to 1. Run the entire workflow. Open Second attempt, then Result. Read the part after each slash in receipts.",
+      "expect": "T102/2 records its second attempt. Three IDs were accepted in four attempts. No ID was accepted twice."
+    },
+    {
+      "name": "Hold a repeated 429",
+      "action": "Turn fault on and run again. Inspect Cool down and Second attempt. Compare the held list with the accepted list.",
+      "expect": "T102 stays held after its second 429. T101 and T103 are accepted. There is no third try."
+    },
+    {
+      "name": "Check a live handoff",
+      "action": "On campus or VPN, set fault off. Assign SIU_AI_KEY to Ask Qwen4. Turn live on and run once. Compare every ID in handoff with Tally.",
+      "expect": "The model receives one summary of the completed batch. It should name three accepted IDs and no held IDs."
+    }
+  ],
+  "challenge": "Move the duplicate T101 to the end of a paper trace and then to the front. What if two copies have different request text?",
+  "pitfall": "Sending the retry straight to Tally can finish a batch before the remaining tickets run.",
+  "fix": "Connect Second attempt to Return receipt and back to One at a time. Use only the done output for Tally.",
+  "discussion": "Why would a delayed response make a real retry unsafe if the first request already succeeded?",
+  "evidence": [
+    "A four-row trace with the repeated ID marked",
+    "Receipts and held IDs for both offline runs",
+    "One handoff sentence checked against Tally"
+  ],
+  "worked": "The duplicate T101 is filtered. The remaining three tickets need 1 + 2 + 1 attempts. When both responses for T102 are 429, the total stays four but only two tickets succeed.",
+  "rubric": [
+    "Identify the duplicate before processing.",
+    "Trace both outcomes for T102.",
+    "Reconcile attempts and unique tickets.",
+    "Verify a handoff and justify the retry limit."
+  ]
+}

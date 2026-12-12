@@ -1,0 +1,50 @@
+{
+  "title": "Replay intake without duplicates",
+  "minutes": 100,
+  "question": "What proves a second intake created no duplicate drafts?",
+  "objectives": [
+    "Import into a clean n8n profile with an empty local ledger.",
+    "Match each ticket to a recorded human decision.",
+    "Prove the same intake can run twice without changing the outbox."
+  ],
+  "prerequisites": "Complete Labs 06, 08 and 09. Keep one desk.py process and ledger for both replays.",
+  "predict": "T101 and T103 share a room. How many records would survive if the room were used as the key?",
+  "steps": [
+    {
+      "name": "Start clean",
+      "action": "Use a new n8n profile and a clean Lab 10 ledger. Import 10-replay/starter.json. Keep live and fault off. Run once with keyField set to room.",
+      "expect": "Four tickets yield three room keys. Intake is blocked and no draft is written."
+    },
+    {
+      "name": "Replay twice",
+      "action": "Change keyField to ticket_id. Execute workflow twice without resetting the desk. Record created, drafts, outbox and rejected from each Result.",
+      "expect": "The first pass adds four drafts. The next adds zero. T101, T102 and T103 stay in the local outbox. T104 stays rejected."
+    },
+    {
+      "name": "Remove one decision",
+      "action": "Turn fault on. Execute again. Open Pair reviews and Stop intake. Inspect http://127.0.0.1:8765/state?lab=10 for changes.",
+      "expect": "Missing T104 blocks the whole intake. The saved ledger from the two good runs stays unchanged."
+    },
+    {
+      "name": "Audit with SIU",
+      "action": "On campus or VPN, assign SIU_AI_KEY to Ask Qwen4. Turn fault off and live on. Run against the same desk. Compare the ledger totals with the review check the model suggests.",
+      "expect": "The ledger reports zero new drafts, three approved locally and one rejected. Only the suggestion comes from Qwen4."
+    }
+  ],
+  "challenge": "Predict what happens if the rejected record reaches the outbox even though three IDs remain. Name the two checks that expose this.",
+  "pitfall": "A fresh n8n profile can still use a desk ledger from a previous trial.",
+  "fix": "Before pass one, check the Lab 10 state and reset only that lab if needed. Leave the desk intact between passes.",
+  "discussion": "Why does checking both the exact IDs and the counts give a stronger proof than counting drafts alone?",
+  "evidence": [
+    "A before-and-after table for both passes",
+    "The accepted and rejected IDs with the empty leaks list",
+    "A blocked intake and one independently verified audit note"
+  ],
+  "worked": "The first four reviews are stored by ticket ID within Lab 10. The second pass finds the same keys. Four drafts remain, three are approved, T104 is rejected and no rejected ID appears in the outbox.",
+  "rubric": [
+    "Prove a clean start and a valid key.",
+    "Compare new and stored drafts across both passes.",
+    "Reconcile the CSV with the exact decision sets.",
+    "Block a missing review and verify the audit."
+  ]
+}

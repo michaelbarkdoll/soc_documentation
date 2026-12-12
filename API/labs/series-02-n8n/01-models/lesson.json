@@ -1,0 +1,50 @@
+{
+  "title": "Discover SIU models in n8n",
+  "minutes": 55,
+  "question": "How can a help desk check access before it asks a model for help?",
+  "prerequisites": "A browser, a terminal and the pinned local setup. No coding experience required.",
+  "objectives": [
+    "Run an inactive workflow from a Manual Trigger.",
+    "Check a model ID against the list available to your key.",
+    "Use a private n8n credential for one clarifying question."
+  ],
+  "predict": "The list contains Qwen4-35B-A3B-128K. Will the shorter name Qwen4 match it?",
+  "steps": [
+    {
+      "name": "Start locally",
+      "action": "Follow SETUP.md. Open 127.0.0.1:5678, create a workflow and import 01-models/starter.json. Keep live and fault off. Select Execute.",
+      "expect": "Result says unavailable. The sample has three models but no exact ID called Qwen4."
+    },
+    {
+      "name": "Use the full ID",
+      "action": "In Settings, change wanted to Qwen4-35B-A3B-128K. Run again. Double-click Read model IDs, then Result. Compare their JSON.",
+      "expect": "Three IDs are available. The offline result is ready and asks a question about the printer on T101."
+    },
+    {
+      "name": "Remove access",
+      "action": "Turn fault on in Settings. Run again and trace Exact match? through Stop safely. Look for a question in Result.",
+      "expect": "Two IDs remain. Result says unavailable and question is blank. Neither question node ran."
+    },
+    {
+      "name": "Ask the live model",
+      "action": "On campus or VPN, attach the SIU_AI_KEY Header Auth credential to Discover models and Ask Qwen4. Set fault off and live on. Run once.",
+      "expect": "Check the current model list. If Qwen4 is listed, look for one clarifying question about T101. The count can change."
+    }
+  ],
+  "challenge": "Restore offline mode. Add a trailing space to the wanted ID. Explain the new branch before removing the space.",
+  "pitfall": "A short display name can look correct even when the exact ID is different.",
+  "fix": "Compare the entire wanted string with Read model IDs. Check case and extra spaces.",
+  "discussion": "Why is an unavailable result safer than picking another model automatically?",
+  "evidence": [
+    "Your predicted branch and the exact ID you tested.",
+    "Counts and outcomes with and without the requested model.",
+    "One question about T101 and an explanation of whether it adds a diagnosis."
+  ],
+  "worked": "The exact ID matches one of three sample IDs. Removing that entry leaves two. The second run stops before either question node.",
+  "rubric": [
+    "Trace the Manual Trigger and list.",
+    "Use the exact ID and explain both branches.",
+    "Evaluate one question against T101.",
+    "Show a safe change and label the source."
+  ]
+}

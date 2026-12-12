@@ -1,0 +1,361 @@
+{
+  "id": "SIU02Lab09StartX",
+  "name": "S02 09 - Reconcile a weekly report - starter",
+  "active": false,
+  "nodes": [
+    {
+      "id": "07d6f583-7e15-52e9-b657-61af377999c2",
+      "name": "Run once",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b1fc8c81-2238-560d-961a-b559c91466cc",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        214,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e764404-7ac0-5a85-ad85-54da364baf7b",
+              "name": "live",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "69f02397-425e-57f2-bb83-c1db235aea2c",
+              "name": "fault",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "574b5b99-7173-5cb6-a24b-f19e827cd461",
+              "name": "week",
+              "value": "2026-12-07",
+              "type": "string"
+            },
+            {
+              "id": "0ff9d046-7334-5cfb-8de7-54ce54b681d6",
+              "name": "countOther",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "notes": "Keep live off for the offline exercise. Use fault only with the supplied examples."
+    },
+    {
+      "id": "1229f540-353b-5fcd-9c1e-300545ad734f",
+      "name": "Monday at nine",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f0879da6-dbdd-58b3-80eb-c016aa334e75",
+      "name": "Fetch CSV",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        428,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/tickets.csv",
+        "options": {
+          "timeout": 10000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "notes": "Local desk.py only. Keep Authentication set to None."
+    },
+    {
+      "id": "9dfc59ef-99a7-5bea-8420-2ac2ed0de3e9",
+      "name": "Read tickets",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        642,
+        0
+      ],
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "data",
+        "options": {
+          "headerRow": true
+        }
+      }
+    },
+    {
+      "id": "362a4fae-4f8d-56bc-8625-56697aac80e5",
+      "name": "Count categories",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        856,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const s = $('Settings').first().json;\nconst rows = $input.all().map(i => i.json);\nconst counts = {printing:0,network:0,other:0};\nfor (const t of rows) {\n  if (t.category==='other' && !s.countOther) continue;\n  if (!Object.hasOwn(counts,t.category)) throw Error('Unknown category');\n  counts[t.category]++;\n}\nconst total = Object.values(counts).reduce((a,b) => a+b,0);\nreturn [{json:{week:s.week,counts,total,rows:rows.length}}];"
+      }
+    },
+    {
+      "id": "3105b66f-c22b-5340-a52f-562f11404438",
+      "name": "Live?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1070,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c29aab75-1aa9-5df6-b4ae-08850e0416d1",
+              "leftValue": "={{ $('Settings').first().json.live }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a6b1748f-dbd8-5f92-a71f-af62d80359c6",
+      "name": "Ask Qwen4",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1284,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cs.siu.edu/v1/chat/completions",
+        "options": {
+          "timeout": 120000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ model: 'Qwen4-35B-A3B-128K', reasoning_effort: 'low', max_tokens: 1024, messages: [{role:'user', content: 'Write a plain weekly help desk summary in one sentence, using only these fictional category counts. Do not invent causes. Counts: ' + JSON.stringify($json.counts)}] }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "notes": "For live runs choose your private SIU_AI_KEY Header Auth credential here. Keep credentials out of expressions."
+    },
+    {
+      "id": "debdd903-3dd7-54d5-856c-3263b22a4697",
+      "name": "Practice summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1284,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d56271d8-2016-5b22-ad31-28ee7827ff84",
+              "name": "text",
+              "value": "Cedar had two printing requests. Oak reported a VPN problem and Maple asked a general question.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "c33f4431-56be-5800-aa95-072cc2f2aadd",
+      "name": "Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1498,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const settings = $('Settings').first().json;\nconst source = settings.live ? 'SIU' : 'offline';\nconst reply = $input.first().json;\nconst summary = (settings.live ? reply.choices?.[0]?.message?.content : reply.text)?.trim();\nif (!summary) throw Error('No summary returned');\nconst report = $('Count categories').first().json;\n// Deliberately damage one cell only in the fault exercise.\nconst proposed = {...report.counts};\nif (settings.fault) proposed.printing++;\nconst proposedTotal = Object.values(proposed).reduce((n,x)=> n+x,0);\nconst csv = $('Read tickets').all().map(i => i.json);\nconst unique = new Set(csv.map(row => row.ticket_id)).size;\nconst differences = Object.keys(proposed).filter(k => proposed[k] !== csv.filter(row=>row.category===k).length);\nconst ok = csv.every(row=>row.ticket_id) && unique===csv.length && unique===proposedTotal && !differences.length;\nreturn [{json:{week:report.week, source, proposed, proposedTotal, csvRows:csv.length, unique, differences,\n  status:ok ? 'review' : 'hold', summary}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Run once": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monday at nine": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Fetch CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch CSV": {
+      "main": [
+        [
+          {
+            "node": "Read tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read tickets": {
+      "main": [
+        [
+          {
+            "node": "Count categories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count categories": {
+      "main": [
+        [
+          {
+            "node": "Live?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live?": {
+      "main": [
+        [
+          {
+            "node": "Ask Qwen4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Practice summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Qwen4": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Practice summary": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago"
+  }
+}

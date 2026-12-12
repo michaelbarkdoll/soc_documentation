@@ -1,0 +1,50 @@
+{
+  "title": "Reconcile a weekly report",
+  "minutes": 70,
+  "question": "Can a convincing weekly summary hide a counting mistake?",
+  "objectives": [
+    "Configure a weekly trigger in the correct time zone.",
+    "Count every ticket in a CSV export.",
+    "Reconcile the proposed totals before reviewing the wording."
+  ],
+  "prerequisites": "Complete Lab 03. Start desk.py and understand the difference between a row and a ticket ID.",
+  "predict": "Two tickets concern printing. Predict the other categories and the total if a report silently omits other.",
+  "steps": [
+    {
+      "name": "Inspect the schedule",
+      "action": "With desk.py running, open 09-weekly/starter.json. Inspect Monday at nine and workflow settings. Use Run once and keep the workflow unpublished.",
+      "expect": "The schedule is Monday at 09:00 in America/Chicago. Four CSV rows produce only three reported tickets."
+    },
+    {
+      "name": "Reconcile the week",
+      "action": "Set countOther to true in Settings. Keep live and fault off. Run from Run once. Compare Read tickets with Count categories and Result.",
+      "expect": "Printing 2, network 1 and other 1 total four. Four unique IDs match the four rows. The status is review."
+    },
+    {
+      "name": "Catch a bad cell",
+      "action": "Set fault on and repeat the manual run. Check differences and compare the proposed printing count with T101 and T103.",
+      "expect": "Printing increases to three, proposedTotal to five and status to hold. The CSV still has four rows."
+    },
+    {
+      "name": "Read a live summary",
+      "action": "On campus or VPN, assign SIU_AI_KEY to Ask Qwen4. Turn fault off and live on. Run once. Check the sentence against all three category counts.",
+      "expect": "One request sends the totals. Review the sentence separately for invented details even if the numeric checks pass."
+    }
+  ],
+  "challenge": "Exchange one network count for one printing count on paper. The total stays four. Identify the two differences a total-only check would miss.",
+  "pitfall": "A schedule can appear correct but run in the server’s time zone.",
+  "fix": "Check America/Chicago under workflow settings. Use the manual path for this exercise and keep the schedule unpublished.",
+  "discussion": "Why does matching the grand total fail to prove the category counts are right?",
+  "evidence": [
+    "The trigger settings and intended local time",
+    "A per-ID tally of the three categories",
+    "The held report and a checked summary sentence"
+  ],
+  "worked": "T101 and T103 are printing, T102 is network and T104 is other. Counting every category gives four. The damaged report adds a printing ticket with no matching row.",
+  "rubric": [
+    "Set a weekly schedule and name the zone.",
+    "Reconcile all rows and distinct IDs.",
+    "Locate the deliberate category error.",
+    "Check the summary against the source."
+  ]
+}

@@ -1,0 +1,563 @@
+{
+  "name": "S02 04 - Check the format - solved",
+  "id": "SIU02Lab04Solved",
+  "nodes": [
+    {
+      "id": "020c488e-b630-586a-b090-4245ae4a315c",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "1dec79d6-0d53-5e56-81aa-3d350c8e0ac6",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        210,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0c06508e-c002-5364-887c-c8c7e1d39793",
+              "name": "live",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "6db380a9-b321-5eed-829a-ad25cb04a1cb",
+              "name": "fault",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "f84b6b56-9a72-5e38-82fc-1e25ce58d936",
+              "name": "ticket_id",
+              "value": "T102",
+              "type": "string"
+            },
+            {
+              "id": "fa198c99-fc64-5466-a030-c0879ff745bb",
+              "name": "request",
+              "value": "VPN will not connect",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "fae29ae8-aad9-56dd-bffb-e98554b6e448",
+      "name": "Live run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        420,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "45ca7686-5153-55a8-8085-37dab16cf338",
+              "leftValue": "={{ $('Settings').first().json.live }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f2de8b6d-3d03-5326-a87d-7c3fd22c69ea",
+      "name": "Ask Qwen4",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        630,
+        -109
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cs.siu.edu/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ ({model:\"Qwen4-35B-A3B-128K\",messages:[{role:\"user\",content:\"Extract the fictional request as one JSON object. Output only JSON, without Markdown or comments. Fields: ticket_id copied exactly, summary (a non-empty short sentence), priority (normal or urgent). Use normal unless an emergency is stated. Ticket \" + $json.ticket_id + \": \" + $json.request}],reasoning_effort:\"low\",max_tokens:1024}) }}"
+      }
+    },
+    {
+      "id": "cfaafba3-4968-5cae-9dd7-bb4ce9939509",
+      "name": "Sample reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        630,
+        109
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $('Settings').first().json.fault ? {\"model\":\"Qwen4-35B-A3B-128K\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"ticket_id\\\":\\\"T102\\\",\\\"summary\\\":\"},\"finish_reason\":\"stop\"}],\"usage\":{\"total_tokens\":57} } : {\"model\":\"Qwen4-35B-A3B-128K\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"ticket_id\\\":\\\"T102\\\",\\\"summary\\\":\\\"VPN connection fails.\\\",\\\"priority\\\":\\\"normal\\\"}\"},\"finish_reason\":\"stop\"}],\"usage\":{\"total_tokens\":57} } }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "0e53261a-f7bb-533e-8408-1711ef54406f",
+      "name": "Parse JSON",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a8d88ba9-3a41-5656-82db-6a6d5c2c6a76",
+              "name": "record",
+              "value": "={{ JSON.parse($json.choices[0].message.content) }}",
+              "type": "object"
+            },
+            {
+              "id": "2fd1e874-8f74-58ea-9812-f2cf18c1f654",
+              "name": "finish",
+              "value": "={{ $json.choices[0].finish_reason }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "dc543c2e-ad28-58b8-ba74-4ca10a997d5c",
+      "name": "Object present?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1050,
+        -77
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "78de8ca1-f829-517b-b7df-c23eb26f4ff2",
+              "leftValue": "={{ $json.record !== null && typeof $json.record === \"object\" && !Array.isArray($json.record) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "86607e76-d621-5ad3-a887-ef9a863bf822",
+      "name": "Required fields?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1260,
+        -103
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ef34f07c-30b9-5b46-babf-a7322bb04fa3",
+              "leftValue": "={{ $json.record.ticket_id === $('Settings').first().json.ticket_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "9fb6f040-2aa5-5408-8b93-35946b960771",
+              "leftValue": "={{ typeof $json.record.summary === \"string\" && $json.record.summary.trim().length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "1c1ea838-2cd2-54f1-a5bf-921677d52971",
+              "leftValue": "={{ [\"normal\",\"urgent\"].includes($json.record.priority) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "78926919-72cd-52c6-b946-8dfdf9506458",
+              "leftValue": "={{ $json.finish === \"stop\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ab0f0cdc-7726-53dd-a0ff-eb6c512e6dbe",
+      "name": "Accept",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1470,
+        -186
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "67db9908-16d2-5c88-9f63-6c6210e450f8",
+              "name": "mode",
+              "value": "={{ $('Settings').first().json.live ? \"live\" : \"offline\" }}",
+              "type": "string"
+            },
+            {
+              "id": "96752f13-77ff-5131-93eb-faf4bf1c7cad",
+              "name": "status",
+              "value": "accepted",
+              "type": "string"
+            },
+            {
+              "id": "6105d057-2e2e-570a-8532-f7646226c7dd",
+              "name": "ticket_id",
+              "value": "={{ $json.record.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "2d1d1a79-84d8-562e-90d8-631a90afedf9",
+              "name": "summary",
+              "value": "={{ $json.record.summary.trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "26f30be3-2185-51b3-96dc-afe37e87a3e9",
+              "name": "priority",
+              "value": "={{ $json.record.priority }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "001cc0bb-e302-5f1d-bd6d-302c62f84f69",
+      "name": "Check fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1470,
+        17
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c9b0c26b-bc4e-5629-a227-6f5c8edbc7fc",
+              "name": "mode",
+              "value": "={{ $('Settings').first().json.live ? \"live\" : \"offline\" }}",
+              "type": "string"
+            },
+            {
+              "id": "fd5efa9e-e45e-5fdb-8d22-fc42353cca45",
+              "name": "status",
+              "value": "invalid_fields",
+              "type": "string"
+            },
+            {
+              "id": "d4d62645-50f1-5bcd-80ed-45755aa64f55",
+              "name": "ticket_id",
+              "value": "={{ $('Settings').first().json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "c0a79fea-4fbf-5e4b-9dc3-9e6cbe7351f4",
+              "name": "summary",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b03d3823-dbaa-5a36-9b25-05e6409485db",
+      "name": "Check syntax",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1470,
+        221
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3d8c650b-a48b-5c20-b659-3e6dc1e6eba8",
+              "name": "mode",
+              "value": "={{ $('Settings').first().json.live ? \"live\" : \"offline\" }}",
+              "type": "string"
+            },
+            {
+              "id": "8a753cfb-eba6-55e5-ad97-229fe7d60d2d",
+              "name": "status",
+              "value": "invalid_json",
+              "type": "string"
+            },
+            {
+              "id": "b05cdf4d-c371-5c90-91b0-bc3d90c33898",
+              "name": "ticket_id",
+              "value": "={{ $('Settings').first().json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "f67246d4-dc11-56e7-ba77-0fedf4b3f29c",
+              "name": "summary",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "85b8c2d2-a311-522d-b047-81626c3ac02a",
+      "name": "Result",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Live run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live run?": {
+      "main": [
+        [
+          {
+            "node": "Ask Qwen4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sample reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Qwen4": {
+      "main": [
+        [
+          {
+            "node": "Parse JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample reply": {
+      "main": [
+        [
+          {
+            "node": "Parse JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse JSON": {
+      "main": [
+        [
+          {
+            "node": "Object present?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check syntax",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Object present?": {
+      "main": [
+        [
+          {
+            "node": "Required fields?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check syntax",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Required fields?": {
+      "main": [
+        [
+          {
+            "node": "Accept",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accept": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check fields": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check syntax": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {}
+}

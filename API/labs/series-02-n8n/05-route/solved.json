@@ -1,0 +1,581 @@
+{
+  "name": "S02 05 - Route a request - solved",
+  "id": "SIU02Lab05Solved",
+  "nodes": [
+    {
+      "id": "13a8f142-d8e4-5165-bb36-4fdf8d037d88",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d704ccae-9124-5d68-ac66-49cd0162f7f8",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        210,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3531b703-f552-5add-bda5-92260d5a5780",
+              "name": "live",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "10ed2653-36ba-58d6-b00b-e783aaa7dd7b",
+              "name": "fault",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "bf368ebf-d8c2-50fa-ac0b-09f2a68272d5",
+              "name": "threshold",
+              "value": 0.8,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "cbf6efe6-45f8-5535-aa28-25d9aceea568",
+      "name": "Choose ticket",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        420,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1941a8de-17b7-529d-a23d-6f7118052677",
+              "name": "ticket_id",
+              "value": "={{ $json.fault ? \"T104\" : \"T102\" }}",
+              "type": "string"
+            },
+            {
+              "id": "ff7c29b7-cef9-5b3a-837a-6a02cefb7392",
+              "name": "request",
+              "value": "={{ $json.fault ? \"Need help with the lab\" : \"VPN will not connect\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "de9c7682-340c-5cd1-9345-4e994bcf8798",
+      "name": "Live run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        630,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9eb41a2b-b5fa-5669-98bd-54d875b8d9ce",
+              "leftValue": "={{ $('Settings').first().json.live }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "eca64312-8577-543a-8266-7d3e78a7f8e3",
+      "name": "Ask D3-Nano",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        840,
+        -109
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cs.siu.edu/v1/decisions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ ({model:\"D3-Nano\",input:$json.request,questions:[{\"name\":\"topic\",\"type\":\"choice\",\"instructions\":\"Which queue best fits the request? VPN belongs to network.\",\"choices\":[{\"value\":\"network\"},{\"value\":\"printing\"},{\"value\":\"other\"}]},{\"name\":\"clear\",\"type\":\"predicate\",\"instructions\":\"Does the requester identify one specific issue involving a VPN, network or printer?\"}]}) }}"
+      }
+    },
+    {
+      "id": "89ec3ae1-09c6-5a53-b5d2-7d2291b74301",
+      "name": "Sample decision",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        109
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $('Settings').first().json.fault ? {\"answers\":[{\"name\":\"clear\",\"type\":\"predicate\",\"probability\":0.18},{\"name\":\"topic\",\"type\":\"choice\",\"choice\":\"network\"}]} : {\"answers\":[{\"name\":\"topic\",\"type\":\"choice\",\"choice\":\"network\"},{\"name\":\"clear\",\"type\":\"predicate\",\"probability\":0.96}]} }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "13ed2a9d-3442-5b8f-b230-91576766cb00",
+      "name": "Read answers",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1050,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ca21b8da-dd1d-5c2f-88f4-dafebdc26ce8",
+              "name": "topic",
+              "value": "={{ ($json.answers.find(a => a.name === \"topic\" && a.type === \"choice\") || {}).choice || \"other\" }}",
+              "type": "string"
+            },
+            {
+              "id": "ebc9ebb3-41fc-558d-9dee-3d0e278083ff",
+              "name": "clarity",
+              "value": "={{ ($json.answers.find(a => a.name === \"clear\" && a.type === \"predicate\") || {}).probability ?? -1 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "88bab323-f583-5374-86fe-d9f568e94713",
+      "name": "Route ticket",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1260,
+        0
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "87380be2-29bc-572f-9202-86e774c7cb12",
+                    "leftValue": "={{ $json.topic === \"network\" && $json.clarity >= $('Settings').first().json.threshold && $json.clarity <= 1 && $json.clarity >= 0 }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "network"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c6a4c4e8-aed2-500a-a962-9682e5af61a7",
+                    "leftValue": "={{ $json.topic === \"printing\" && $json.clarity >= $('Settings').first().json.threshold && $json.clarity <= 1 && $json.clarity >= 0 }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "printing"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "review"
+        }
+      }
+    },
+    {
+      "id": "2b6822c4-8ea9-5a3c-8d27-dda57ae8cda3",
+      "name": "Network queue",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1470,
+        -176
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "44a3df16-c51d-5328-9d05-2c155f7f6b12",
+              "name": "mode",
+              "value": "={{ $('Settings').first().json.live ? \"live\" : \"offline\" }}",
+              "type": "string"
+            },
+            {
+              "id": "03d13ed9-ec45-5536-bf2e-42b3d705a34a",
+              "name": "ticket_id",
+              "value": "={{ $('Choose ticket').first().json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "1876e078-b3c5-51c4-a276-45926cf4ebf5",
+              "name": "topic",
+              "value": "={{ $json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "28e933f0-7970-52fd-90e7-35f84e8c7cce",
+              "name": "clarity",
+              "value": "={{ $json.clarity }}",
+              "type": "number"
+            },
+            {
+              "id": "b22efca2-be7e-59e4-b126-c4255142f08e",
+              "name": "threshold",
+              "value": "={{ $('Settings').first().json.threshold }}",
+              "type": "number"
+            },
+            {
+              "id": "9a9a282a-30ed-5063-b9f4-1bc63a3e3922",
+              "name": "route",
+              "value": "network",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4da4504a-8eb6-530e-a8e0-2579c8f76d15",
+      "name": "Printing queue",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1470,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0c2ff938-476e-576e-8fd6-ccc7686a5901",
+              "name": "mode",
+              "value": "={{ $('Settings').first().json.live ? \"live\" : \"offline\" }}",
+              "type": "string"
+            },
+            {
+              "id": "7fbb37b2-f2e9-51d8-8fec-8f29aef917b8",
+              "name": "ticket_id",
+              "value": "={{ $('Choose ticket').first().json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "9a23e9fb-86aa-5afc-a523-8d3ae743b72f",
+              "name": "topic",
+              "value": "={{ $json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "21a99018-2734-59f8-937d-4e2bbd6b4376",
+              "name": "clarity",
+              "value": "={{ $json.clarity }}",
+              "type": "number"
+            },
+            {
+              "id": "17e0dbd6-964a-50cb-a5d4-62da27d4377a",
+              "name": "threshold",
+              "value": "={{ $('Settings').first().json.threshold }}",
+              "type": "number"
+            },
+            {
+              "id": "a4557c86-d41d-502e-b26d-7aacb730d724",
+              "name": "route",
+              "value": "printing",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3e2d8492-feca-5558-a167-352d2de94218",
+      "name": "Human review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1470,
+        176
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ce53f61b-412b-5f88-805b-faf5d5b5681c",
+              "name": "mode",
+              "value": "={{ $('Settings').first().json.live ? \"live\" : \"offline\" }}",
+              "type": "string"
+            },
+            {
+              "id": "49a45d55-43ee-5e8a-b3bf-d737db8f8c29",
+              "name": "ticket_id",
+              "value": "={{ $('Choose ticket').first().json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "a1784edc-f6ec-5cdf-95e0-0efc09df28a3",
+              "name": "topic",
+              "value": "={{ $json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "3101c5db-65eb-5a27-88af-2c18ca8f8829",
+              "name": "clarity",
+              "value": "={{ $json.clarity }}",
+              "type": "number"
+            },
+            {
+              "id": "80b4f3a4-f5c2-5d9b-8a24-b153e813b629",
+              "name": "threshold",
+              "value": "={{ $('Settings').first().json.threshold }}",
+              "type": "number"
+            },
+            {
+              "id": "63d79802-f8bf-5ef7-881e-09f6cada4756",
+              "name": "route",
+              "value": "review",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e6fba544-5d6f-54a3-a952-2425f9c3f18a",
+      "name": "Result",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Choose ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose ticket": {
+      "main": [
+        [
+          {
+            "node": "Live run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live run?": {
+      "main": [
+        [
+          {
+            "node": "Ask D3-Nano",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sample decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask D3-Nano": {
+      "main": [
+        [
+          {
+            "node": "Read answers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample decision": {
+      "main": [
+        [
+          {
+            "node": "Read answers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read answers": {
+      "main": [
+        [
+          {
+            "node": "Route ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route ticket": {
+      "main": [
+        [
+          {
+            "node": "Network queue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Printing queue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Human review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Network queue": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Printing queue": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human review": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {}
+}
