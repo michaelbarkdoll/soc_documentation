@@ -1,0 +1,66 @@
+# AI Gateway Labs validation record
+
+[Lab directory](README.md) · [Offline test runner](verify.py) · [Hosted checks](https://github.com/michaelbarkdoll/soc_documentation/actions/workflows/lab-ci.yml) · [Hermes test record](13-hermes/validation.json)
+
+## Scope on December 12, 2026
+
+All 13 labs completed an offline demonstration, local web form checks and two live SIU gateway cases. The results below apply to the included examples. A completed API request can still return a wrong answer. Use the independent checks in each guide.
+
+| Environment | Verified scope | Result |
+| --- | --- | --- |
+| Windows, Python 3.14.5 | Command line, tests and local HTTP forms | 116 tests and 74 inputs passed |
+| Ubuntu 22.04 under WSL, Python 3.10.12 | Same suite on the minimum Python line | 116 tests and 74 inputs passed |
+| Ubuntu 24.04 under VirtualBox 7.2.8, Python 3.12.3 | Fresh x86-64 guest with a separate copy of the code | 116 tests and 74 inputs passed |
+| Hosted macOS, Windows and Linux | Offline suite with no SIU key | Initial hosted run pending. Follow the workflow above. |
+| SIU gateway from Windows | 13 default and 13 alternate runs | 26 completed runs with 45 successful responses |
+| Lab 12 container | Docker build on Ubuntu 24.04, non-root UID 65534, networking disabled at runtime | 9 tests passed. VPN search returned D1, FIFO search D2 and vision returned Cancel then Save. No API requests. |
+| Lab 13 real desktop | Ubuntu 24.04.5 guest with X11, GTK 3, Openbox and AT-SPI | A supervised Save action was independently verified. See limits below. |
+
+### Repeat the offline checks
+
+From `API/labs` run `py -3 verify.py` on Windows or `python3 verify.py` on macOS or Linux. No external packages, network access to SIU or key are required. The suite uses ephemeral loopback ports. It checks the JSON report, runs each lab's unit tests, loads the default and every sample in the local web interface, compares the loaded text to its fixture, submits each form and verifies rejection of a missing form token. It does not grade the educational quality of a response.
+
+## Live cases
+
+Run the default with `python3 run.py 08 --live` and the alternate with `python3 run.py 08 --live --text "From Gate to Library"`. On Windows replace `python3` with `py -3`. Change the lab number and use the first alternate in each lab's **Load a sample input** list, except in Lab 12 where the paired input appears below. The response count is shown as default plus alternate. Counts exclude exploratory retries and the separate desktop investigation.
+
+| Lab | Alternate input or topic | Responses | Observation |
+| --- | --- | --- | --- |
+| [01](01-tutor/README.md) | Hint 2 with prior history | 1 + 1 | Both hints addressed the boundary error. The intentionally broken function passed 3 of 6 cases. |
+| [02](02-help-desk/README.md) | Classroom outage | 2 + 1 | The VPN ticket went to the network queue. The classroom outage went to review. |
+| [03](03-semantic-search/README.md) | Print an assignment | 1 + 1 | Over five questions, TF-IDF ranked the correct passage first once and embeddings did so four times. Mean reciprocal ranks were 0.200 and 0.867. |
+| [04](04-ask-your-database/README.md) | Spring 2026 open seats | 1 + 1 | Enrollment and open-seat queries matched the reference rows. Fall totals were CS101 49, CS201 42 and CS240 37. |
+| [05](05-knowledge/README.md) | Reasoning settings | 3 + 3 | The off-campus question selected A1. The reasoning question selected C1. |
+| [06](06-vision/README.md) | `alt` | 2 + 2 | Holo4 identified Cancel before Save. Label F1 was 1.0 and both order checks passed. The description still needs a human reader. |
+| [07](07-code-review/README.md) | `catalog` | 1 + 1 | The model identified two labeled grade defects and three catalog defects without false positives on those two examples. |
+| [08](08-navigator/README.md) | Gate to Library with stairs allowed | 1 + 1 | The step-free route measured 628 m. Allowing stairs reduced the route to 520 m. |
+| [09](09-research/README.md) | Does a cache always reduce latency? | 4 + 4 | The narrow search missed S2 on the first question. Expanding it recovered the missing evidence. |
+| [10](10-reasoning/README.md) | `logic 1` | 3 + 3 | All three efforts returned three probes on the search task. The independent scorer also accepted all three logic answers. |
+| [11](11-os-simulator/README.md) | `rr 1` | 1 + 1 | With a quantum of two, P4 waited 4 ticks versus 8 under priority scheduling. A generated FCFS comparison contained a numerical error. |
+| [12](12-platform/README.md) | Paired code and vision jobs | 1 + 3 | The VPN search returned D1. The second trial routed one code job and one vision job. Both completed and peer history remained empty. |
+| [13](13-hermes/README.md) | `cancel` | 1 + 1 | Holo4 selected Save at index 17 and Cancel at 11 in separate simulations. Neither sent desktop input. |
+
+For the second Lab 12 run, use this complete input as one string.
+
+```text
+auto What is a Python list comprehension? | vision Read the two buttons left to right.
+```
+
+### Cases worth discussing in class
+
+- **Lab 03** has five labeled questions. The first-place counts measure this collection. Use held-out queries before drawing conclusions about other material.
+- **Lab 10** exercised `low`, `high` and `xhigh` on `Qwen4-35B-A3B-128K`. Two tasks do not establish a ranking of reasoning levels.
+- **Lab 11** produced a claim that FCFS mean turnaround was 7.75 ticks. Recomputing it gives 8.75. The mean wait is 5.5. The simulator labels model commentary as unverified. A short output budget also truncated a quantum-one explanation. The rerun completed with a 2,048-token allowance.
+- **Lab 13** used Hermes Agent 1.0.2 through its embedded `AIAgent` interface, `cua-driver` 0.52.0 and a temporary host relay restricted to SIU Holo4 and the mock task. The SIU key stayed on the host. The guest logged exactly one `EVENT Save` after one approval. A request with two screenshots returned HTTP 400 **after** the click had occurred. A fresh attempt with one image and an accessibility-tree follow-up completed with three HTTP 200 responses. Inspect the application before retrying an uncertain action.
+
+## Teaching files and accessibility
+
+- **13 Word handouts.** Word’s Accessibility Checker reported “Good to go” for every document. The files use a single first-level heading, nine second-level headings, native lists, descriptive links, document titles, English language metadata and 12-point or larger text.
+- **13 two-page PDFs.** All passed the PDF/UA-1 check in veraPDF. PAC 2026 reported that its PDF/UA and WCAG 2.2 requirements were fulfilled for each file, with no Quality or AI warnings. Findings in earlier versions were resolved before the final check.
+- **13 PowerPoint decks.** Each has eight slides with speaker notes. All 104 slides and 26 handout pages were visually reviewed. No PAC result applies to PowerPoint or Word.
+
+## Remaining validation
+
+- A human review with assistive technology, including screen-reader reading order and keyboard navigation, is still needed before claiming full accessibility conformance. Recheck any instructor edits and PDF re-exports.
+- The student command-line setup for Hermes with a direct credential, native Windows or macOS desktop drivers, Apple silicon guests and a real Cancel action remain unverified. Only the separate Ubuntu Save trial established an actual desktop action.
+- Live tests used the SIU gateway from the Windows host. The offline checks do not establish live connectivity on other networks, client machines or VPN configurations. Test with your own authorized account before class.

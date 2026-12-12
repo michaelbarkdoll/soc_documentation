@@ -1,0 +1,38 @@
+{
+  "question": "Can a model name the right controls and still mislead someone using the interface?",
+  "objectives": [
+    "Separate screenshot transcription from description.",
+    "Measure missed, extra and misordered controls.",
+    "Identify claims that need manual verification."
+  ],
+  "stages": [
+    [
+      "Annotate",
+      "Read the mock dialog and record each label from left to right."
+    ],
+    [
+      "Transcribe",
+      "Send the synthetic screenshot to Holo4 without the reference labels."
+    ],
+    [
+      "Describe",
+      "Let Qwen4 draft a description from the observed text."
+    ],
+    [
+      "Verify",
+      "Compare the labels, order and description against the original image."
+    ]
+  ],
+  "exercise": [
+    "Run audit with the fixed example. Record the heading and button order.",
+    "Compare Save, Cancel. Explain why a perfect F1 score hides an error.",
+    "Remove a label, add an extra one and rewrite the description for a reader."
+  ],
+  "evidence": [
+    "An annotated dialog with two controls",
+    "A table comparing precision, recall and order",
+    "A corrected description with manual checks"
+  ],
+  "pitfall": "A screenshot cannot establish keyboard focus order or the names that assistive software announces.",
+  "discussion": "If both buttons are named correctly but reversed in the description, what should the evaluation report?"
+}

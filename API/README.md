@@ -1,6 +1,6 @@
 # SIU AI API user guide
 
-[SIU website](https://soc.siu.edu/resources/ai-api-gateway.php) | [Model guides](model-guides/README.md) | [Example files](#18-included-files) | [Test results](client-checks.md) | [Troubleshooting](#16-troubleshooting)
+[SIU website](https://soc.siu.edu/resources/ai-api-gateway.php) | [Model guides](model-guides/README.md) | [AI Gateway Labs](labs/README.md) | [Example files](#18-included-files) | [Test results](client-checks.md) | [Troubleshooting](#16-troubleshooting)
 
 The School of Computing runs a LiteLLM gateway for SIU users. Connect to the campus network or [SIU VPN](https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/) and have your individually assigned API key ready.
 

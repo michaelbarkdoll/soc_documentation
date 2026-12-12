@@ -1,0 +1,38 @@
+{
+  "question": "Can search recover a passage when the question shares none of its words?",
+  "objectives": [
+    "Split documents into traceable passages.",
+    "Rank vectors with cosine similarity.",
+    "Measure the position of the first relevant result."
+  ],
+  "stages": [
+    [
+      "Ingest",
+      "Preserve the source of each paragraph."
+    ],
+    [
+      "Represent",
+      "Compare word counts with learned embeddings."
+    ],
+    [
+      "Rank",
+      "Sort chunks by cosine similarity."
+    ],
+    [
+      "Evaluate",
+      "Find the first relevant chunk for each labeled question."
+    ]
+  ],
+  "exercise": [
+    "Predict what someone working from home needs.",
+    "Compare the first three results across methods.",
+    "Add two unseen questions and score the rankings."
+  ],
+  "evidence": [
+    "Ranked chunks with source IDs",
+    "A reciprocal rank calculation",
+    "One explained retrieval error"
+  ],
+  "pitfall": "The hand-built offline vocabulary already knows the example questions.",
+  "discussion": "How would you evaluate a search when two different passages both help?"
+}

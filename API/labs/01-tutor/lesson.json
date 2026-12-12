@@ -1,0 +1,38 @@
+{
+  "question": "Why does a program pass three tests and still miscount a class?",
+  "objectives": [
+    "Trace a boundary case by hand.",
+    "Test one revision without executing arbitrary code.",
+    "Judge a hint against the trace."
+  ],
+  "stages": [
+    [
+      "Contract",
+      "A score of 70 earns a pass."
+    ],
+    [
+      "Parse",
+      "Read the loop as a syntax tree."
+    ],
+    [
+      "Trace",
+      "Compare the counter before and after each score."
+    ],
+    [
+      "Coach",
+      "Ask Qwen4 for one question about the evidence."
+    ]
+  ],
+  "exercise": [
+    "Predict the count for [69, 70, 71].",
+    "Run the starter and inspect the first failure.",
+    "Change one condition and add a new test."
+  ],
+  "evidence": [
+    "A before and after test report",
+    "An annotated trace for 70",
+    "One hint scored for usefulness"
+  ],
+  "pitfall": "A plausible explanation can conflict with the counter trace.",
+  "discussion": "What should a tutor say when every supplied test passes?"
+}

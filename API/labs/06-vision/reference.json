@@ -1,0 +1,8 @@
+{
+  "filename": "dialog.png",
+  "title": "Save changes?",
+  "message": "Your draft has unsaved changes.",
+  "buttons": ["Cancel", "Save"],
+  "width": 720,
+  "height": 316
+}

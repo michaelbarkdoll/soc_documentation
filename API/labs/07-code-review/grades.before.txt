@@ -1,0 +1,11 @@
+def passed(score):
+    """Scores of 70 or more pass."""
+    return score >= 70
+
+
+def feedback(name, log=None):
+    """Start a new list unless the caller supplies one."""
+    if log is None:
+        log = []
+    log.append(name)
+    return log

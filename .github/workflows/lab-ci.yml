@@ -1,0 +1,43 @@
+name: SIU AI labs offline checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "API/labs/**"
+      - "!API/labs/**/*.md"
+      - "API/labs/05-knowledge/corpus.md"
+      - ".github/workflows/lab-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  student-examples:
+    name: ${{ matrix.os }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.12"]
+        include:
+          # Keep the minimum supported Python on an image that provides it.
+          - os: ubuntu-24.04
+            python: "3.10"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: API/labs
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check unit tests, offline examples and local web forms
+        working-directory: API/labs
+        env:
+          PYTHONUTF8: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -X utf8 verify.py

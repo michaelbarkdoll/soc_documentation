@@ -1,0 +1,66 @@
+[
+  {
+    "id": "S1",
+    "title": "Warm-start queue experiment",
+    "topic": "cache",
+    "facet": "latency",
+    "finding": "With a warm response cache, median latency fell from 840 ms to 260 ms for 120 repeated queries.",
+    "limit": "The sample excluded one-off requests."
+  },
+  {
+    "id": "S2",
+    "title": "Refresh intervals and corrections",
+    "topic": "cache",
+    "facet": "freshness",
+    "finding": "The cache served stale answers for 9 of 100 requests during an update, compared with 0 of 100 on direct lookup.",
+    "limit": "The simulated update was larger than a routine correction."
+  },
+  {
+    "id": "S3",
+    "title": "Warm-up under a novel workload",
+    "topic": "cache",
+    "facet": "latency",
+    "finding": "With a cold response cache, median latency rose from 810 ms to 860 ms across 120 distinct queries.",
+    "limit": "Each query ran once on an empty cache."
+  },
+  {
+    "id": "S4",
+    "title": "Ablation of a second search stage",
+    "topic": "rerank",
+    "facet": "quality",
+    "finding": "Enabling reranking raised the number of relevant top results from 32 to 41 on 50 labeled questions.",
+    "limit": "One reviewer assigned all relevance labels."
+  },
+  {
+    "id": "S5",
+    "title": "Resource cost of reranking",
+    "topic": "rerank",
+    "facet": "latency",
+    "finding": "A reranker added 85 ms to the median request time in the 50-question benchmark.",
+    "limit": "The machine served one request at a time."
+  },
+  {
+    "id": "S6",
+    "title": "Shortening an index",
+    "topic": "index",
+    "facet": "storage",
+    "finding": "Deduplication reduced the text index from 18 MB to 12 MB in a fixed snapshot.",
+    "limit": "The comparison omitted the cost of generating the new index."
+  },
+  {
+    "id": "S7",
+    "title": "Testing a document index",
+    "topic": "index",
+    "facet": "quality",
+    "finding": "Deduplication retained a relevant top result for 17 of 20 questions, down from 18 of 20.",
+    "limit": "The test collection covered one subject."
+  },
+  {
+    "id": "S8",
+    "title": "Latency during an unrelated resize",
+    "topic": "display",
+    "facet": "latency",
+    "finding": "A desktop window resize added 20 ms of display latency in a 30-frame replay.",
+    "limit": "Only one screen size was tested."
+  }
+]

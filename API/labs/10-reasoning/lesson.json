@@ -1,0 +1,38 @@
+{
+  "question": "Does extra reasoning improve the answer enough to justify the wait?",
+  "objectives": [
+    "Hold the prompt and output budget constant.",
+    "Score answers with deterministic checks.",
+    "Compare matched responses and explain missing data."
+  ],
+  "stages": [
+    [
+      "Define",
+      "Fix six tasks, a scoring key and the response format."
+    ],
+    [
+      "Rotate",
+      "Move each effort level through the request order."
+    ],
+    [
+      "Measure",
+      "Log accuracy, elapsed seconds and reported tokens."
+    ],
+    [
+      "Compare",
+      "Count wins, losses, ties and missing pairs against low."
+    ]
+  ],
+  "exercise": [
+    "Trace binary search for 18 in an array of even numbers.",
+    "Run search 1 with all three reasoning levels.",
+    "Separate formatting failures from incorrect answers."
+  ],
+  "evidence": [
+    "Midpoint indices 7, 11 and 9 yield three probes.",
+    "Offline fixtures pass four of six tasks at each level.",
+    "Three trials rotate each level through each position."
+  ],
+  "pitfall": "Repeating a prompt improves timing estimates but adds no new problem types.",
+  "discussion": "How would you measure the benefit of extra effort on previously unseen tasks?"
+}

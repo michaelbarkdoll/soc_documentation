@@ -1,0 +1,13 @@
+**
+!run.py
+!gateway.py
+!shared/
+!shared/dialog.png
+!12-platform/
+!12-platform/lab.py
+!12-platform/test_lab.py
+shared/*
+!shared/dialog.png
+12-platform/*
+!12-platform/lab.py
+!12-platform/test_lab.py
