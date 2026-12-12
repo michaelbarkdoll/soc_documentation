@@ -32,6 +32,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pinned Python libraries
-        run: python -m pip install --only-binary=:all: -r requirements.txt
+        run: 'python -m pip install --only-binary=:all: -r requirements.txt'
       - name: Exercise offline retrieval, boundary cases and local web forms
         run: python -X utf8 -B verify.py
