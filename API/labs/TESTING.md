@@ -2,7 +2,23 @@
 
 [Lab directory](README.md) · [Offline test runner](verify.py) · [Hosted checks](https://github.com/michaelbarkdoll/soc_documentation/actions/workflows/lab-ci.yml) · [Hermes test record](13-hermes/validation.json)
 
-## Scope on December 12, 2026
+## Lab 14 and the expanded collection · December 12, 2026
+
+[Lab 14](14-hermes-desktop/README.md) has a no-code student route and an optional Python comparison for instructors. The following checks cover different parts of that workflow.
+
+| Environment | What was checked | Result |
+| --- | --- | --- |
+| Windows (Python 3.14.5), WSL Ubuntu (Python 3.10.12) and a fresh Ubuntu 24.04.5 VirtualBox guest (Python 3.12.3) | Offline launcher, forms and tests for 14 labs | 126 tests and 77 web inputs passed on each. |
+| Chrome on Windows | Practice page served locally, without gateway access | Wrong counts and an unrelated citation were rejected. The downloaded Markdown contained the checked tally and recommendation. Unchanged allowed just one simulated Save. Reordered and Duplicate Save blocked the action. |
+| SIU Qwen4 via the instructor launcher | Tally, recommendation and claim audit | The tally matched 18 unique tickets and six Cedar printing requests. The audit rejected a faulty counting rule. The report mentioned Maple ticket R202 before correcting itself, so the citation check flagged the response. |
+| Hermes Agent 1.0.2 in Ubuntu, SIU Qwen4 at low effort | Embedded chat and file previews | Both chat turns completed. The tally matched. A 55-word draft was labeled 60 words. In separate previews a wrong weekday and an incorrect room assignment were caught before saving. |
+| Supervised Ubuntu guest with SIU Holo4 | Real indexed click in the GTK practice window | One approval produced one `EVENT Save`. A subsequent request containing two images was blocked by the test relay. The click had already happened. No retry was needed. |
+
+The guest used a temporary, restricted relay on the Windows host. The SIU key remained on that host. The relay's safeguards are specific to the trial. Do not assume a stock installation will block every unwanted request. Native Hermes Desktop installers and direct credential setup on Windows, macOS and Linux remain unverified. The optional computer use exercise is limited to an instructor-prepared guest.
+
+The Lab 14 PDF passed veraPDF PDF/UA-1 and the PAC 2026 PDF/UA and WCAG 2.2 checks. PAC reported no Quality or AI issues. Word's Accessibility Checker reported “Good to go.” The two handout pages and 13 instructor slides with notes were visually reviewed. A human assistive technology review remains open.
+
+## Original Labs 01–13 · December 12, 2026
 
 All 13 labs completed an offline demonstration, local web form checks and two live SIU gateway cases. The results below apply to the included examples. A completed API request can still return a wrong answer. Use the independent checks in each guide.
 
@@ -54,7 +70,7 @@ auto What is a Python list comprehension? | vision Read the two buttons left to 
 - **Lab 11** produced a claim that FCFS mean turnaround was 7.75 ticks. Recomputing it gives 8.75. The mean wait is 5.5. The simulator labels model commentary as unverified. A short output budget also truncated a quantum-one explanation. The rerun completed with a 2,048-token allowance.
 - **Lab 13** used Hermes Agent 1.0.2 through its embedded `AIAgent` interface, `cua-driver` 0.52.0 and a temporary host relay restricted to SIU Holo4 and the mock task. The SIU key stayed on the host. The guest logged exactly one `EVENT Save` after one approval. A request with two screenshots returned HTTP 400 **after** the click had occurred. A fresh attempt with one image and an accessibility-tree follow-up completed with three HTTP 200 responses. Inspect the application before retrying an uncertain action.
 
-## Teaching files and accessibility
+## Teaching files and accessibility for Labs 01–13
 
 - **13 Word handouts.** Word’s Accessibility Checker reported “Good to go” for every document. The files use a single first-level heading, nine second-level headings, native lists, descriptive links, document titles, English language metadata and 12-point or larger text.
 - **13 two-page PDFs.** All passed the PDF/UA-1 check in veraPDF. PAC 2026 reported that its PDF/UA and WCAG 2.2 requirements were fulfilled for each file, with no Quality or AI warnings. Findings in earlier versions were resolved before the final check.
@@ -64,5 +80,5 @@ auto What is a Python list comprehension? | vision Read the two buttons left to 
 ## Remaining validation
 
 - A human review with assistive technology, including screen-reader reading order and keyboard navigation, is still needed before claiming full accessibility conformance. Recheck any instructor edits and PDF re-exports.
-- The student command-line setup for Hermes with a direct credential, native Windows or macOS desktop drivers, Apple silicon guests and a real Cancel action remain unverified. Only the separate Ubuntu Save trial established an actual desktop action.
+- The student command-line setup for Hermes with a direct credential, native Windows or macOS desktop drivers, Apple silicon guests and a real Cancel action remain unverified. Only the supervised Ubuntu Save trials established actual desktop actions.
 - Live tests used the SIU gateway from the Windows host. The offline checks do not establish live connectivity on other networks, client machines or VPN configurations. Test with your own authorized account before class.

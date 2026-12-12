@@ -4,7 +4,7 @@ Documentation for School of Computing services and labs.
 
 ## SIU AI API
 
-**[AI Gateway Labs](API/labs/README.md)** includes 13 undergraduate projects with Python examples, student handouts and instructor slides. See [lab validation and platform coverage](API/labs/TESTING.md).
+**[AI Gateway Labs](API/labs/README.md)** includes 14 undergraduate projects with student handouts and instructor slides. For a first activity without programming, try [Hermes Desktop and weekly reporting](API/labs/14-hermes-desktop/README.md). See [lab validation and platform coverage](API/labs/TESTING.md).
 
 - [SIU AI API user guide](API/README.md) — connect to the gateway, send a first request and set up your application.
 - [Qwen4 reasoning settings](API/README.md#24-choose-a-qwen4-reasoning-effort) — choose `low`, `high` or `xhigh`.

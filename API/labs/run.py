@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('lab', type=int, choices=range(1, 14), help='Lab number, e.g. 03')
+    parser.add_argument('lab', type=int, choices=range(1, 15), help='Lab number, e.g. 03')
     parser.add_argument('--live', action='store_true', help='Send requests to SIU with your own key')
     parser.add_argument('--text', help='Replace the sample input')
     modes = parser.add_mutually_exclusive_group()

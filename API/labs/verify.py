@@ -68,5 +68,5 @@ if __name__ == '__main__':
         raise SystemExit('Run without -O for validation.')
     os.environ.pop('SIU_AI_KEY', None)
     print(sys.platform, sys.version.split()[0], flush=True)
-    totals = [check(f'{i:02d}') for i in range(1,14)]
-    print('Passed all 13 labs. Unit tests:', sum(a for a,b in totals), 'Web inputs:', sum(b for a,b in totals))
+    totals = [check(f'{i:02d}') for i in range(1,15)]
+    print(f'Passed all {len(totals)} labs. Unit tests:', sum(a for a,b in totals), 'Web inputs:', sum(b for a,b in totals))

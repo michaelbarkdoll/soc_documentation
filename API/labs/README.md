@@ -2,11 +2,13 @@
 
 [Gateway setup](../README.md) · [Model guides](../model-guides/README.md) · [Test results and limits](TESTING.md) · [Download the repository ZIP](https://github.com/michaelbarkdoll/soc_documentation/archive/refs/heads/master.zip)
 
-Choose a project, predict what should happen and run the example locally. Then change the program, write a test and compare your result with a model served by SIU. Each guide includes a worked example, programming assignment, assessment rubric and extension.
+Choose one of 14 projects, predict what should happen and run an example locally. Each guide includes a worked example, assignment, assessment rubric and extension.
+
+**Prefer a chat interface?** [Lab 14. No-code automation with Hermes Desktop](14-hermes-desktop/README.md) takes 60–90 minutes. Check a weekly report, then optionally approve one click in a practice VM. For offline practice, extract the ZIP and double-click `API/labs/14-hermes-desktop/practice.html`. Skip the Python setup below.
 
 **First visit?** Start with [Lab 01](01-tutor/README.md) if you know Python loops, [Lab 03](03-semantic-search/README.md) if you want to work with vectors or [Lab 08](08-navigator/README.md) if you have studied graphs. You can complete the offline portion of every project without a key.
 
-## Run your first lab
+## Run your first Python lab
 
 1. Install [Python](https://www.python.org/downloads/) 3.10 or newer with SQLite support. The main examples use the standard library. The optional container and supervised desktop activities have separate setup steps.
 2. At the [repository root](https://github.com/michaelbarkdoll/soc_documentation), choose **Code → Download ZIP**. Extract the ZIP, then open the extracted folder containing `API` and `ASA` in a terminal. If you use Git, clone the repository and open `soc_documentation` instead.
@@ -68,6 +70,14 @@ Hours are estimates for the programming and evaluation work. Choose the project 
 | [12. Enterprise AI service platform](12-platform/README.md) | Implement queue, access, recovery and routing policies in a local service. | 20–40 | [Word](12-platform/handout.docx) · [PDF](12-platform/handout.pdf) · [Slides](12-platform/instructor.pptx) |
 | [13. Computer use with Hermes and Holo4](13-hermes/README.md) | Validate proposed clicks and observe a supervised GUI action in a VM. | 8–12 | [Word](13-hermes/handout.docx) · [PDF](13-hermes/handout.pdf) · [Slides](13-hermes/instructor.pptx) |
 
+### No-code automation
+
+| Project | What you will do | Time | Materials |
+| --- | --- | --- | --- |
+| [14. No-code automation with Hermes Desktop](14-hermes-desktop/README.md) | Verify a report from fictional CSV data, review a file change and practice safe approval decisions. | 60–90 min plus 15–20 min optional | [Word](14-hermes-desktop/handout.docx) · [PDF](14-hermes-desktop/handout.pdf) · [Slides](14-hermes-desktop/instructor.pptx) |
+
+Use the [sample tickets](14-hermes-desktop/requests.csv) and [local browser activity](14-hermes-desktop/practice.html). For a supervised desktop session, follow the [instructor setup](14-hermes-desktop/instructor.md).
+
 ## Compare with the live gateway
 
 Connect on campus or through [SIU VPN](https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/). Use the [access instructions](../README.md#23-list-the-models-your-key-can-use) to check which models your individual key can use. Run one example at a time from `API/labs`.
@@ -81,19 +91,19 @@ Enter your key at the **hidden terminal prompt**. If `SIU_AI_KEY` is already set
 
 | Purpose | Model | Labs |
 | --- | --- | --- |
-| Generate, explain or review | [Qwen4-35B-A3B-128K](../model-guides/qwen4-35b-a3b-128k.md) | 01, 02, 04–12 |
+| Generate, explain or review | [Qwen4-35B-A3B-128K](../model-guides/qwen4-35b-a3b-128k.md) | 01, 02, 04–12, 14 |
 | Classify and route | [D3-Nano](../model-guides/d3-nano.md) | 02, 12 |
 | Embed text | [Qwen3-Embedding-4B](../model-guides/qwen3-embedding-4b.md) | 03, 05, 09 |
 | Rerank candidates | [Qwen3-Reranker-4B](../model-guides/qwen3-reranker-4b.md) | 05, 09, 12 |
-| Interpret the synthetic dialog | [Holo4-27B](../model-guides/holo4-27b.md) | 06, 12, 13 |
+| Interpret the synthetic dialog | [Holo4-27B](../model-guides/holo4-27b.md) | 06, 12, 13, 14 (optional) |
 
 **Qwen4 supports `low`, `high` and `xhigh`.** Lab 10 compares them with three requests per task per trial. Start with `search 1`. In Lab 13, the runner only simulates a decision. Real desktop input requires the [separate supervised guest exercise](13-hermes/README.md#3-prepare-a-disposable-desktop).
 
 ## Teach and assess
 
-- Each PowerPoint has eight slides with speaker notes. Use the opening question for a prediction, demonstrate the local run and ask students to explain one mismatch before making a change.
+- Each PowerPoint has speaker notes. Use the opening question for a prediction, demonstrate the local run and ask students to explain one mismatch before making a change.
 - Distribute the two-page Word or tagged PDF handout alongside the Markdown guide. Use the guide's rubric to assess changes, reproducible tests and evidence. A convincing model response alone cannot establish correctness.
-- Before class, run `py -3 verify.py` or `python3 verify.py` from this folder. This checks all 13 projects without contacting SIU. See [validation details](TESTING.md) for exact coverage, findings and remaining checks.
+- Before class, run `py -3 verify.py` or `python3 verify.py` from this folder. This checks all 14 projects without contacting SIU. Lab 14's optional instructor comparison is independent of Hermes Desktop. See [validation details](TESTING.md) for exact coverage, findings and remaining checks.
 
 ## Troubleshooting
 

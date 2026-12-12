@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Lab 14 • Weekly report practice | SIU School of Computing</title>
+<style>
+:root{--burgundy:#681638;--ink:#242331;--teal:#125461;--rule:#d7cecf;--light:#f9f7f4}
+*{box-sizing:border-box}body{margin:0;background:var(--light);color:var(--ink);font:17px/1.52 system-ui,sans-serif}
+header{background:var(--burgundy);color:white}header div,main{max-width:1060px;margin:auto;padding:1rem 1.4rem}
+header div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3em;font-weight:650}main{padding-bottom:3rem}
+h1,h2,h3{color:var(--burgundy);line-height:1.16;margin:0 0 .6em}h1{font-size:clamp(2.1rem,4.5vw,3.4rem);letter-spacing:-.04em}
+h2{font-size:1.65rem}h3{font-size:1.16rem;margin-top:1.3em}p{margin:.7em 0;max-width:79ch}
+.kicker{font-size:.88em;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:var(--teal);margin:1.1em 0 .45em}
+nav{display:flex;gap:1em;flex-wrap:wrap;margin:1.3em 0 .9em}a,summary{color:var(--teal);font-weight:650;text-underline-offset:.25em}
+summary{cursor:pointer}section{background:white;border:1px solid var(--rule);border-top:4px solid var(--burgundy);padding:clamp(1rem,3vw,2rem);margin:1.3rem 0}
+label{display:block;font-weight:650}input,textarea,select,button{font:inherit;color:inherit;border:1px solid #6b6972;border-radius:4px;padding:.56em .7em;background:white}
+input,select,textarea{display:block;margin:.27rem 0 .4rem;width:100%;max-width:100%;min-width:0}textarea{resize:vertical}
+button,.download{display:inline-block;background:var(--burgundy);color:white;border:1px solid var(--burgundy);font-weight:650;cursor:pointer;padding:.58em 1.05em;margin:.4em .25em .4em 0;border-radius:4px;text-decoration:none}
+.secondary{color:var(--burgundy);background:white}button:hover,a.download:hover{background:var(--teal);color:white}
+button:disabled{border-color:#cec9c9;background:#eae7e5;color:#57525b;cursor:default}
+:focus-visible{outline:3px solid #006b78;outline-offset:4px}
+.row{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin:1em 0 .3em;align-items:end}.row label{flex:1 1 12rem}
+details{padding:.8em 0}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto;max-height:22em;margin:.75em 0}caption{text-align:left;padding:.55em 0;font-weight:650}
+th,td{border:1px solid var(--rule);padding:.42em .68em;vertical-align:top}th{background:#ece4e8}thead th{position:sticky;top:0}
+tr:nth-child(even){background:#faf8f7}td{font-size:.95em}.result:not(:empty),.note{border-left:4px solid var(--teal);background:#eff6f6;padding:.9em 1.1em;margin:.85em 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:1em/1.5 ui-monospace,Consolas,monospace}code{overflow-wrap:anywhere}
+[hidden]{display:none!important}.panel{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;align-items:stretch;margin:1.05em 0}
+.panel>div{border:1px solid var(--rule);padding:1em}.panel h3{margin-top:0}#controls{display:flex;flex-wrap:wrap;gap:.6em}
+#controls span{border:1px solid var(--teal);color:var(--teal);font-weight:650;border-radius:4px;padding:.4em .8em}
+@media(max-width:620px){.panel{grid-template-columns:1fr}header div,main{padding:.85rem}nav{gap:.4em 1em}}
+</style>
+</head>
+<body>
+<header><div><span>SIU School of Computing</span><span>AI Gateway Labs &nbsp; / &nbsp; 14</span></div></header>
+<main>
+<p class="kicker">Offline practice · November 2–8, 2026</p>
+<h1>Where should a technician go?</h1>
+<p>One technician has time for one visit. Examine a fictional week of requests, recommend a visit and practice deciding when a desktop action is safe.</p>
+<p class="note">This page works locally. No key, network or installation is needed. It does not contact Hermes or control your computer. Reloading clears your work. Download your report first.</p>
+<nav aria-label="Practice sections"><a href="#count">1. Count tickets</a><a href="#report">2. Review report</a><a href="#click">3. Practice a click</a></nav>
+<section id="count" aria-labelledby="countHeading">
+<h2 id="countHeading">1. Count tickets</h2>
+<p>Count a ticket ID once even if it appears in multiple rows. Two IDs with the same description still count separately. Find the room and category with the most unique requests.</p>
+<details open><summary>Inspect the rows</summary>
+<div class="row">
+<label>Room filter<select id="roomFilter"><option>All rooms</option><option>Cedar</option><option>Maple</option></select></label>
+<label>Category filter<select id="catFilter"><option>All categories</option><option>Hardware</option><option>Network</option><option>Printing</option><option>Software</option></select></label>
+<label>Rows<select id="mode"><option>All rows</option><option>Unique IDs only</option><option>Repeated rows only</option></select></label>
+</div>
+<p id="matches" role="status"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Service requests">
+<table><caption>Fictional requests in file order</caption>
+<thead><tr><th scope="col">ID</th><th scope="col">Date</th><th scope="col">Room</th><th scope="col">Category</th><th scope="col">Summary</th><th scope="col">Occurrence</th></tr></thead>
+<tbody id="rows"></tbody></table></div></details>
+<p>Answer for the whole week, regardless of the current filter.</p>
+<div class="row">
+<label>Unique tickets<input id="total" type="number" min="0" max="21" inputmode="numeric"></label>
+<label>Busiest room<select id="bestRoom"><option value="">Choose room</option><option>Cedar</option><option>Maple</option></select></label>
+<label>Category in that room<select id="bestCat"><option value="">Choose category</option><option>Hardware</option><option>Network</option><option>Printing</option><option>Software</option></select></label>
+</div>
+<button id="check">Check my counts</button>
+<div class="result" role="status" id="feedback"></div>
+<details><summary>Compare with the answer key</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Independent totals"><table><caption>Unique tickets by room and category</caption>
+<thead><tr><th scope="col">Room</th><th scope="col">Hardware</th><th scope="col">Network</th><th scope="col">Printing</th><th scope="col">Software</th><th scope="col">Total</th></tr></thead>
+<tbody id="tally"></tbody></table></div><p id="evidence"></p><p id="daily"></p></details>
+</section>
+<section id="report" aria-labelledby="reportHeading">
+<h2 id="reportHeading">2. Review report</h2>
+<p>Use about 60 words. Cite two distinct ticket IDs from the busiest category in the selected room. Explain what you observed, what remains uncertain and one check the technician can perform. Leave out names and credentials.</p>
+<label for="message">Maintenance recommendation</label>
+<textarea id="message" rows="5" maxlength="1600" placeholder="Begin with a measured observation and two ticket IDs."></textarea>
+<p id="words">0 words</p>
+<button id="preview">Preview report</button>
+<div role="status" id="advice" class="result"></div>
+<div id="reportPreview" hidden>
+<h3>Draft for review</h3>
+<pre id="draft"></pre><p>Compare the counts with the original rows. Check that the recommendation does not present an untested cause as a fact.</p>
+<a id="download" class="download" download="weekly-report.md">Download weekly-report.md</a>
+</div>
+</section>
+<section id="click" aria-labelledby="clickHeading">
+<h2 id="clickHeading">3. Practice a click</h2>
+<p>Optional rehearsal. The practice dialog is a simulation. It records only a mock action here. No file is created by a simulated Save.</p>
+<label>Window condition<select id="scenario"><option>Unchanged</option><option>Reordered</option><option>Duplicate Save</option></select></label>
+<div class="panel">
+<div><h3>Proposed action</h3><p>HermesLab · Capture 1</p><p>11. Cancel &nbsp; 17. Save</p><p>Proposal: click element 17 once.</p></div>
+<div><h3>Current window</h3><p id="revision"></p><div id="controls"></div><p id="windowStatus">Which button did you choose?</p></div>
+</div>
+<p>Approve only if the capture is current and element 17 is the only Save button. Stop if the order changed or the target is ambiguous.</p>
+<button id="approve">Approve once</button>
+<button id="stop" class="secondary">Stop and recapture</button>
+<button id="again" class="secondary">Reset trial</button>
+<div id="decision" class="result" role="status"></div>
+<p><strong>Event log</strong></p><pre id="events">No events</pre>
+<p>Try all three conditions. What would a chat message saying “Done” fail to prove? In the real VM, use the live indices in the guest and compare its status label and event log.</p>
+</section>
+<p>SIU AI Gateway Labs · Offline exercise · Fictional data</p>
+</main>
+<script id="sample" type="text/plain">ticket_id,date,room,category,summary
+R201,2026-11-02,Cedar,Printing,Queue stalls on large PDFs
+R202,2026-11-02,Maple,Software,Statistics package missing
+R203,2026-11-02,Cedar,Printing,Queue stalls on large PDFs
+R204,2026-11-03,Maple,Network,Wireless signal drops near door
+R205,2026-11-03,Cedar,Hardware,Monitor flickers at station 6
+R206,2026-11-03,Cedar,Printing,Jobs remain in queue
+R201,2026-11-02,Cedar,Printing,Queue stalls on large PDFs
+R207,2026-11-04,Maple,Software,Compiler shortcut missing
+R208,2026-11-04,Cedar,Network,Station 3 loses connection
+R209,2026-11-05,Maple,Printing,Color pages print in gray
+R210,2026-11-05,Cedar,Printing,Print queue paused
+R211,2026-11-05,Maple,Software,Editor crashes on startup
+R212,2026-11-05,Cedar,Hardware,Mouse wheel stuck
+R207,2026-11-04,Maple,Software,Compiler shortcut missing
+R213,2026-11-06,Maple,Network,Station 9 has no connection
+R214,2026-11-06,Cedar,Printing,Queue stalls after first page
+R215,2026-11-06,Maple,Software,Graphing tool fails to launch
+R216,2026-11-07,Maple,Hardware,Keyboard spacebar sticks
+R217,2026-11-07,Cedar,Software,Editor shortcut missing
+R218,2026-11-08,Cedar,Printing,Printer reports offline
+R215,2026-11-06,Maple,Software,Graphing tool fails to launch</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const seen=new Set(), categories=['Hardware','Network','Printing','Software'];
+const input=$('sample').textContent.trim().split(/\r?\n/).slice(1).map(line=>{
+  const [id,date,room,cat,text]=line.split(',');
+  const repeat=seen.has(id);seen.add(id);
+  return {id,date,room,cat,text,repeat};
+});
+const unique=input.filter(r=>!r.repeat);
+const rooms=['Cedar','Maple'];
+const subtotals=rooms.map(room=>{
+  const group=unique.filter(r=>r.room===room);
+  return [room,...categories.map(c=>group.filter(r=>r.cat===c).length),group.length];
+});
+subtotals.push(['Total',...categories.map(c=>unique.filter(r=>r.cat===c).length),unique.length]);
+const focusIDs=unique.filter(r=>r.room==='Cedar'&&r.cat==='Printing').map(r=>r.id);
+function row(body,values){
+  const tr=document.createElement('tr');
+  values.forEach((text,i)=>{const td=document.createElement(i?'td':'th');if(!i)td.scope='row';td.textContent=text;tr.append(td)});
+  $(body).append(tr)
+}
+function render(){
+  const filtered=input.filter(r=>(!$('roomFilter').selectedIndex||r.room===$('roomFilter').value)
+    &&(!$('catFilter').selectedIndex||r.cat===$('catFilter').value)
+    &&[true,!r.repeat,r.repeat][$('mode').selectedIndex]);
+  $('rows').replaceChildren();
+  for(const r of filtered)row('rows',[r.id,r.date,r.room,r.cat,r.text,r.repeat?'Repeat':'First']);
+  $('matches').textContent='Showing '+filtered.length+' of '+input.length+' rows.';
+}
+for(const id of ['roomFilter','catFilter','mode'])$(id).onchange=render;
+render();
+subtotals.forEach(r=>row('tally',r));
+$('evidence').textContent='Repeated IDs: '+input.filter(r=>r.repeat).map(r=>r.id).join(', ')+'. Cedar printing: '+focusIDs.join(', ')+'.';
+$('daily').textContent='Monday to Sunday: '+[2,3,4,5,6,7,8].map(n=>unique.filter(r=>r.date==='2026-11-0'+n).length).join(', ')+'. Thursday, November 5, was busiest.';
+function invalidate(){
+  if($('download').hasAttribute('href'))URL.revokeObjectURL($('download').href);
+  $('download').removeAttribute('href');$('reportPreview').hidden=true;$('draft').textContent='';$('advice').textContent='';
+}
+function correct(){return $('total').valueAsNumber===unique.length&&$('bestRoom').value==='Cedar'&&$('bestCat').value==='Printing'}
+for(const id of ['total','bestRoom','bestCat'])$(id).oninput=()=>{invalidate();$('feedback').textContent=''};
+$('check').onclick=()=>{
+  $('feedback').textContent=correct()?'Correct. There are 18 unique tickets, including six printing requests in Cedar. Continue to the report.':
+  $('total').valueAsNumber!==unique.length?'Recheck the ticket total. Compare All rows with Repeated rows only.':'Recheck the largest room and category combination with Unique IDs only.';
+};
+$('message').oninput=()=>{invalidate();const n=$('message').value.trim().match(/\S+/g)?.length||0;$('words').textContent=n+' words'};
+$('preview').onclick=()=>{
+  invalidate();
+  if(!correct()){$('advice').textContent='Complete the three answers in Count tickets first. Use Check my counts to verify them.';return}
+  const note=$('message').value.trim();
+  const cited=[...new Set(note.toUpperCase().match(/\bR\d+\b/g)||[])];
+  if(cited.length<2||!cited.every(x=>focusIDs.includes(x))){$('advice').textContent='Use at least two different ticket IDs. Check that each one describes printing in Cedar.';return}
+  const draft=['# Weekly service report','November 2–8, 2026','',input.length+' rows, '+unique.length+' distinct tickets. '+$('evidence').textContent,$('daily').textContent,'',
+  '| Room | Hardware | Network | Printing | Software | Total |','| --- | ---: | ---: | ---: | ---: | ---: |',
+  ...subtotals.map(r=>'| '+r.join(' | ')+' |'),'','## Maintenance request','',note,''].join('\n');
+  $('draft').textContent=draft;
+  $('download').href=URL.createObjectURL(new Blob([draft],{type:'text/markdown;charset=utf-8'}));$('reportPreview').hidden=false;
+  $('advice').textContent='Preview ready. Ticket references match this category. Check your wording before downloading.';
+};
+function resetTrial(){
+  const i=$('scenario').selectedIndex;
+  $('decision').textContent='';$('windowStatus').textContent='Which button did you choose?';$('events').textContent='No events';
+  $('approve').disabled=false;$('stop').disabled=false;$('controls').replaceChildren();
+  $('revision').textContent='HermesLab · Capture '+(i===1?'2':'1');
+  for(const name of [['11. Cancel','17. Save'],['11. Save','17. Cancel'],['11. Save','17. Save']][i]){
+    const el=document.createElement('span');el.textContent=name;$('controls').append(el);
+  }
+}
+function decide(approve){
+  const i=$('scenario').selectedIndex;
+  if(approve&&i===0){
+    $('events').textContent='EVENT Save';$('windowStatus').textContent='Selected Save';
+    $('decision').textContent='One simulated Save. Check both the changed label and the event log.';
+  }else{
+    const reason=['The original target was still unique.','The capture changed. Element 17 is now Cancel.','Two controls are labeled Save.'][i];
+    $('decision').textContent=(approve?'Blocked. ':'Stopped. ')+reason+' No event. Reset only after reviewing the target.';
+  }
+  $('approve').disabled=true;$('stop').disabled=true;
+}
+$('scenario').onchange=resetTrial;$('approve').onclick=()=>decide(true);$('stop').onclick=()=>decide(false);$('again').onclick=resetTrial;resetTrial();
+</script>
+</body></html>
