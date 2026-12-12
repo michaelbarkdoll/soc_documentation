@@ -1,0 +1,37 @@
+[
+  {
+    "inputs": [
+      8,
+      0
+    ],
+    "expected": 8
+  },
+  {
+    "inputs": [
+      8,
+      4
+    ],
+    "expected": 4
+  },
+  {
+    "inputs": [
+      8,
+      -1
+    ],
+    "expected": "ValueError"
+  },
+  {
+    "inputs": [
+      8,
+      8
+    ],
+    "expected": "ValueError"
+  },
+  {
+    "inputs": [
+      0,
+      0
+    ],
+    "expected": "ValueError"
+  }
+]

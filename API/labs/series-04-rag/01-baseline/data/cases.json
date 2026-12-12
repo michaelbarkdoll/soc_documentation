@@ -1,0 +1,30 @@
+[
+  {
+    "inputs": [
+      "Collect in  48 HOURS.",
+      "48 hours"
+    ],
+    "expected": true
+  },
+  {
+    "inputs": [
+      "Alder desk",
+      "alder   desk"
+    ],
+    "expected": true
+  },
+  {
+    "inputs": [
+      "24 hours",
+      "48 hours"
+    ],
+    "expected": false
+  },
+  {
+    "inputs": [
+      "anything",
+      "  "
+    ],
+    "expected": false
+  }
+]

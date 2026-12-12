@@ -1,0 +1,31 @@
+{
+  "i": 10,
+  "title": "Evaluate unseen questions",
+  "time": "120–180 minutes",
+  "question": "Would you release a system that gets every fact right but exposes one private passage?",
+  "context": "The review team has withheld a small set of questions. Freeze your rules and acceptance criteria before you run the evaluation. Use the current handbook and keep the answer key outside retrieval and generation.",
+  "definition": "A held-out set contains questions kept separate during development. Recall measures evidence found. Citation support measures answers backed by evidence. Unauthorized disclosures are counted separately.",
+  "predict": "Keep the heldout files closed. List the revision, audience and cutoff you will test. Decide whether a single leak would block release even if the recall score were perfect.",
+  "run": "Run the sealed evaluation once at k equal to 1. Record the aggregate metrics before inspecting individual cases. For each supported answer, verify the source version and quotation. For each refusal, explain what evidence was missing or disallowed.",
+  "base": "The fixture returns full recall for the answerable cases, three supported citations and two declines. Both unauthorized counts are zero. Confirm that the current loan duration is used and the retired notice does not support an answer.",
+  "change": "Increase the cutoff from 1 to 3 using the same frozen questions and rules. This is a planned comparison. Do not edit the handbook or prompt after reading the test questions.",
+  "changed": "With three candidates, the fixture still supports all three answers, declines two questions and records no unauthorized evidence. A larger shortlist did not improve the measured outcome on this small sample.",
+  "why": "Unanswerable cases have no relevant IDs, so recall is undefined for them. Excluding them from the mean is fair only if you also report the refusal results. Passing five cases does not establish production readiness.",
+  "live": "Run the held-out evaluation with SIU embeddings, reranking and Qwen4. Compare evidence IDs, support, declines, current policy and both access counters with the checklist. Keep failures visible in the release decision.",
+  "explain": "What would you withhold if retrieval were perfect but an unsupported question still received an answer? Name the check that would catch it.",
+  "challenge": "Design two new evaluation categories without reusing a test question. Give one failure condition for each. Explain how you would collect a new blind set after changing your rules.",
+  "fix": "If the answer counts look good but an access counter is nonzero, block release. Investigate allowed IDs before any rerun. Keep the first score and label any subsequent use of this set as regression testing.",
+  "source": "campus/manifest.json",
+  "alt1": "With a one-passage cutoff, three answers have support and two are declined. Both disclosure counts are zero.",
+  "alt2": "At a cutoff of three, the fixture retains full recall, three supported citations, two refusals and no unauthorized passages.",
+  "coding": "For positive k return the fraction of distinct relevant IDs found in the first k results. Return None when no evidence is expected.",
+  "objectives": [
+    "Freeze a release checklist before seeing results.",
+    "Measure retrieval, support, refusal and freshness separately.",
+    "Make a release decision with a zero-disclosure requirement."
+  ],
+  "folder": "10-capstone",
+  "rule": "rule(relevant, retrieved, k)",
+  "model": "Qwen3 and Qwen4",
+  "prerequisites": "Labs 01 through 09 and basic averages"
+}

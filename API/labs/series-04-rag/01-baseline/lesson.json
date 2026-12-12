@@ -1,0 +1,31 @@
+{
+  "i": 1,
+  "title": "Measure unaided answers",
+  "time": "60–90 minutes",
+  "question": "Would you lend a camera for as long as a chatbot suggests?",
+  "context": "At fictional Juniper Ridge College a student wants a camera for a weekend. Before you give the model a handbook, find out how often its unaided answers agree with the college.",
+  "definition": "A baseline is a score before an intervention. A reference answer is a fact you checked independently. Here a match means the expected phrase appears in the answer.",
+  "predict": "Open campus/sources/loans.html. Read the sentence inside the page. Open rooms.pdf in the same directory. Record the loan duration and reservation desk before you look at any model output.",
+  "run": "Open campus/dev.json in a text editor. Follow A and B across question, relevant and expected. Keep the expected answers on the grading side. In the browser, compare the two response rows with your notes.",
+  "base": "The camera answer says 24 hours but the policy says 48 hours. The booking answer contains Alder desk. One of two phrases matches, so the baseline is 50%.",
+  "change": "Add the evening shuttle question to the same two questions. Check its boarding location in campus/sources/shuttle.md first. A refusal counts as a miss when a source contains the answer.",
+  "changed": "One of three answers matches. The third response admits uncertainty. The original two scores did not change. The denominator increased to three.",
+  "why": "Even a correct guess provides no evidence. A refusal avoids inventing a stop, but it still leaves a student with an answerable question. Track both outcomes.",
+  "live": "Send just the development questions to Qwen4. Record how many answers match, how many decline and one statement you could not verify. Keep the handbook and answer key out of the prompt.",
+  "explain": "Would the answer “Do not return it after 48 hours” pass the phrase check? Explain why you would still need a reader.",
+  "challenge": "Write a question about returning accessories. Record the exact answer, source ID and a plausible but incomplete response. Score it by hand, then add a test that exposes a weakness in the rule.",
+  "fix": "If the score changes unexpectedly, check whether you used --live or the changed set. Only the offline fixtures reproduce the displayed counts.",
+  "source": "campus/dev.json",
+  "alt1": "The offline grader accepts the desk name and rejects the camera duration. One of two answers matches.",
+  "alt2": "Adding the shuttle question leaves one match across three questions.",
+  "coding": "Normalize case and whitespace, then check for a nonempty reference phrase inside the response.",
+  "objectives": [
+    "Write two answerable questions and one deliberately unsupported one.",
+    "Check each expected phrase against an approved passage.",
+    "Score unaided answers and explain the limits of phrase matching."
+  ],
+  "folder": "01-baseline",
+  "rule": "rule(answer, expected)",
+  "model": "Qwen4",
+  "prerequisites": "Python strings, lists and functions"
+}

@@ -1,0 +1,31 @@
+{
+  "i": 3,
+  "title": "Choose passage boundaries",
+  "time": "75–105 minutes",
+  "question": "What if the number 48 ends one passage and the word hours starts the next?",
+  "context": "A student asks how long a camera loan lasts. The search engine can return a passage containing the right number while leaving its unit behind.",
+  "definition": "A chunk is a slice of text. Overlap repeats words across neighboring slices. An embedding is a list of numbers used to compare meaning. The stride is the distance between starts.",
+  "predict": "Count the words in the first sentence of loans.html. Mark words 8 and 9. Write which of two consecutive 8-word windows would contain both the quantity and unit without overlap.",
+  "run": "Look at the windows for each size. Find the source offsets for 48 and hours. Compare the highest similarity with the text that would be sent to the answer writer.",
+  "base": "With zero overlap, three small chunks and two large chunks cover the 24 words. Only one of the five contains the complete phrase. The short split separates 48 from hours.",
+  "change": "Repeat four words at each boundary. Calculate the new starts for size 8. Compare words 5 through 12 with the first eight words. Leave the question and source unchanged.",
+  "changed": "The combined count rises to seven chunks. Two now carry the complete phrase. One is the overlapping short window and one is the original long window.",
+  "why": "The change adds two chunk entries. Repetition can restore context while giving a repeated source more chances to occupy the shortlist.",
+  "live": "Use Qwen3 to embed both passage sizes and the loan question. Compare the top window for each size with its exact wording. Record the offsets and whether the complete phrase survived.",
+  "explain": "Would you prefer the highest scoring passage if it has only the number? Give a reason that depends on the answer the student needs.",
+  "challenge": "On paper use 10-word windows with 2 words of overlap. List every span until the last word, calculate the stride and identify all spans containing the duration.",
+  "fix": "An overlap equal to the size would advance zero words. Keep overlap nonnegative and smaller than size. Recount the last partial window only once.",
+  "source": "campus/sources/loans.html",
+  "alt1": "Five windows use zero overlap. One preserves the complete camera loan duration.",
+  "alt2": "Four repeated words yield seven windows. Two contain both the number and the unit.",
+  "coding": "Return the distance between consecutive window starts. Reject negative overlap or overlap at least as large as size with ValueError.",
+  "objectives": [
+    "Calculate the next window start by hand.",
+    "Compare 8-word and 16-word chunks on one question.",
+    "Measure how often a complete fact survives each split."
+  ],
+  "folder": "03-chunks",
+  "rule": "rule(size, overlap)",
+  "model": "Qwen3 embeddings",
+  "prerequisites": "List slices and Lab 02"
+}

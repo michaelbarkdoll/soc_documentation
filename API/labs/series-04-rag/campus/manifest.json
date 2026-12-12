@@ -1,0 +1,8 @@
+[
+  {"source":"LOAN","version":1,"file":"loans.html","locator":"main","access":"public","revisions":[1]},
+  {"source":"ROOM","version":1,"file":"rooms.pdf","locator":"page 1","access":"public","revisions":[1,2]},
+  {"source":"BUS","version":1,"file":"shuttle.md","locator":"paragraph 1","access":"public","revisions":[1]},
+  {"source":"NOTICE","version":1,"file":"notice.html","locator":"main","access":"public","revisions":[1,2]},
+  {"source":"REPAIR","version":1,"file":"repair.md","locator":"paragraph 1","access":"staff","revisions":[1,2]},
+  {"source":"LOAN","version":2,"file":"loans-v2.html","locator":"main","access":"public","revisions":[2]}
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "inputs": [
+      [
+        "a",
+        3,
+        1
+      ],
+      [
+        "a",
+        3,
+        1
+      ]
+    ],
+    "expected": true
+  },
+  {
+    "inputs": [
+      [
+        "a",
+        3,
+        1
+      ],
+      [
+        "b",
+        3,
+        1
+      ]
+    ],
+    "expected": false
+  },
+  {
+    "inputs": [
+      [
+        "a",
+        3,
+        1
+      ],
+      [
+        "a",
+        4,
+        1
+      ]
+    ],
+    "expected": false
+  },
+  {
+    "inputs": [
+      [
+        "a",
+        3,
+        1
+      ],
+      [
+        "a",
+        3,
+        2
+      ]
+    ],
+    "expected": false
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "inputs": [
+      " 48 hours ",
+      "Return in 48 hours."
+    ],
+    "expected": true
+  },
+  {
+    "inputs": [
+      "48 HOURS",
+      "48 hours"
+    ],
+    "expected": false
+  },
+  {
+    "inputs": [
+      "24 hours",
+      "48 hours"
+    ],
+    "expected": false
+  },
+  {
+    "inputs": [
+      "  ",
+      "48 hours"
+    ],
+    "expected": false
+  }
+]

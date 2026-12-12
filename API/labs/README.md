@@ -4,6 +4,8 @@
 
 **[Series 3. AI Application Development](series-03-langchain/README.md)** follows one fictional course planner through 12 Python labs. Use LangChain to verify course facts and LangGraph to restore two conversations after a restart. [Start Lab 01](series-03-langchain/01-connect/walkthrough.md) or [download the illustrated Series 3 ZIP](../downloads/SIU-AI-Gateway-S03-Illustrated.zip).
 
+**[Series 4. Enterprise Knowledge Systems](series-04-rag/README.md)** adds ten labs. Build an assistant for a fictional campus handbook, trace its citations and check what happens when a policy changes or a student asks for a staff record. [Start Lab 01](series-04-rag/01-baseline/walkthrough.md) or [download the illustrated Series 4 ZIP](../downloads/SIU-AI-Gateway-S04-Illustrated.zip). The original 15 labs have their own download below.
+
 **[Series 5. AI Testing and Evaluation](series-05-evaluation/README.md)** adds ten labs. Decide whether to release a revised SIU knowledge assistant. Reproduce a parking pass error, test citations and refusals, compare Qwen4 trials and catch a regression with pytest. [Start the illustrated walkthrough](series-05-evaluation/01-baseline/walkthrough.md) or [download all 10 Series 5 labs](../downloads/SIU-AI-Gateway-S05-Illustrated.zip).
 
 **[Series 6. AI Infrastructure and Operations](series-06-infrastructure/README.md)** adds ten labs. Trace a Qwen4 request, serve a small model on Linux and recover a local deployment. [Start Lab 01](series-06-infrastructure/01-trace/walkthrough.md) or [download the illustrated Series 6 ZIP](../downloads/SIU-AI-Gateway-S06-Illustrated.zip).

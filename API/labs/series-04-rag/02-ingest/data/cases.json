@@ -1,0 +1,30 @@
+[
+  {
+    "inputs": [
+      "ROOM",
+      1
+    ],
+    "expected": "ROOM@1"
+  },
+  {
+    "inputs": [
+      "LOAN",
+      1
+    ],
+    "expected": "LOAN@1"
+  },
+  {
+    "inputs": [
+      "LOAN",
+      2
+    ],
+    "expected": "LOAN@2"
+  },
+  {
+    "inputs": [
+      "NOTICE",
+      12
+    ],
+    "expected": "NOTICE@12"
+  }
+]

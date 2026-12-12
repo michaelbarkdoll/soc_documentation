@@ -1,0 +1,31 @@
+{
+  "i": 5,
+  "title": "Compare three search methods",
+  "time": "90–120 minutes",
+  "question": "Will a search for a video workstation find a policy about an editing suite?",
+  "context": "Three students phrase their requests in different ways. Compare the same three questions against the same sources before choosing a search method.",
+  "definition": "Keyword search rewards shared terms. Dense search compares embeddings. Hybrid search combines ranks. Recall at k is the fraction of relevant IDs found in the first k results.",
+  "predict": "Read questions A, B and C in campus/dev.json and underline words they share with their source. Predict which one has the least literal overlap. Give each method the same three questions.",
+  "run": "Read across each question and mark where its trusted ID appears. At k equal to 1, count a hit only when that ID is first. Divide the number of hits by three and compare the displayed scores.",
+  "base": "At k equal to 1 the keyword method finds two of three targets. Dense and hybrid find all three on this small fixture. A score of 0.667 means two hits rounded to three decimal places.",
+  "change": "Increase k to 2 without adding a source or changing the query wording. Find the previous miss and check whether the expected ID is now in the first two positions.",
+  "changed": "At k equal to 2 all three methods find the reference IDs. One extra candidate can change recall even though the ranked lists themselves stay fixed.",
+  "why": "Reciprocal rank fusion adds 1 divided by 60 plus the rank, with the entire sum in the denominator, once for each list. It rewards high positions without comparing unrelated raw scores.",
+  "live": "Embed the same passages and questions with Qwen3. Record one keyword ranking and one dense ranking for the same question. Recompute the winning hybrid score and compare with the trace.",
+  "explain": "Would you send both passages to an answer writer if the first one is already correct? Discuss extra reading cost and possible distraction.",
+  "challenge": "Compare a passage at ranks 1 and 4 with one at ranks 2 and 2. Compute both sums by hand before using your rule. What does the result tell you about agreement between searches?",
+  "fix": "If every method seems to tie, check k first. If your fusion scores look too large, use one-based positions and add 60 inside each denominator.",
+  "source": "campus/dev.json",
+  "alt1": "At a cutoff of one, keyword search finds two of three targets. Dense and hybrid find all three.",
+  "alt2": "At a cutoff of two the three methods recover every target on this question set.",
+  "coding": "Sum reciprocal ranks, adding 60 to each positive rank before taking its reciprocal. Raise ValueError if either rank is below 1.",
+  "objectives": [
+    "Compare the same queries under three retrieval methods.",
+    "Compute reciprocal rank fusion using one-based ranks.",
+    "Distinguish a miss at position one from missing evidence."
+  ],
+  "folder": "05-hybrid",
+  "rule": "rule(keyword_rank, dense_rank)",
+  "model": "Qwen3 embeddings",
+  "prerequisites": "Fractions, ranked lists and Lab 04"
+}
