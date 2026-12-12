@@ -1,0 +1,28 @@
+"""Run the reference checks, or add --student to check starter.py."""
+import argparse
+
+p = argparse.ArgumentParser()
+p.add_argument("--student", action="store_true")
+if p.parse_args().student:
+    from starter import trainable as subject
+else:
+    from solved import trainable as subject
+
+cases = [
+    ((4,), 4483),
+    ((2,), 2435),
+    ((8,), 8579),
+    ((1,), ValueError)
+]
+for args, expected in cases:
+    try:
+        actual = subject(*args)
+    except NotImplementedError:
+        raise SystemExit("Finish the TODO in starter.py, save it and try again.") from None
+    except ValueError:
+        if expected is ValueError:
+            continue
+        raise
+    if actual != expected:
+        raise SystemExit(f"Input {args!r} expected {expected!r}, got {actual!r}")
+print("Lab 05 coding exercise passed", len(cases), "cases.")

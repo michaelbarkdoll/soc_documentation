@@ -1,0 +1,44 @@
+{
+  "title": "Train a small LoRA adapter",
+  "minutes": 75,
+  "prerequisite": "Lab 04 and a verified CPU setup.",
+  "question": "Which weights actually change when the classifier learns?",
+  "objectives": [
+    "Distinguish frozen and trainable parameters.",
+    "Read the loss over six epochs.",
+    "Compare local predictions with Qwen4 on validation."
+  ],
+  "stages": [
+    [
+      "Freeze",
+      "Start with the same seeded base."
+    ],
+    [
+      "Adapt",
+      "Train query and value updates and a copy of the classifier."
+    ],
+    [
+      "Compare",
+      "Read the loss trace and the three validation rows."
+    ]
+  ],
+  "exercise": [
+    "Locate the training call in experiment.py and the optimizer step in engine.py.",
+    "Count the six loss readings. Subtract the last from the first.",
+    "Read the same validation ID across the three systems. Identify one change or explain one agreement."
+  ],
+  "evidence": [
+    "Counts for two ranks",
+    "First and final loss values",
+    "A validation disagreement or a matching prediction"
+  ],
+  "pitfall": "Lower loss on training tickets does not by itself establish better predictions on new incidents.",
+  "discussion": "What fraction of trainable parameters belongs to the classifier at each rank? Why does that fraction change?",
+  "change": "Restart from the same base at rank 2 instead of rank 4. Hold the learning rate, seed, data and epoch count fixed.",
+  "solution": "Rank 4 trains 4,096 low-rank values and 387 head values. Rank 2 trains 2,048 plus the same 387. Compare validation before interpreting the smaller training loss.",
+  "first_alt": "The rank 4 run trains 4,483 parameters. The table compares the base, adapter and Qwen4.",
+  "change_alt": "Rank 2 trains 2,435 parameters and shows a new six-epoch loss trace.",
+  "live": "Ask Qwen4 for the nine validation routes. Compare its predictions with the untuned and adapted local outputs.",
+  "verify": "Check the low-rank change flag and 30 optimizer steps. Rank 4 has 4,483 trainable parameters. Rank 2 has 2,435.",
+  "fix": "If you see a replay label, remove --fixture after installing the toolkit. A saved result is not evidence that your CPU updated a weight."
+}

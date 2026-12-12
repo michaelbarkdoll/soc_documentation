@@ -1,0 +1,145 @@
+{
+  "local": {
+    "tokens": {
+      "V01": [
+        "[CLS]",
+        "i",
+        "forgot",
+        "the",
+        "password",
+        "for",
+        "the",
+        "grading",
+        "system",
+        ".",
+        "[SEP]"
+      ],
+      "V02": [
+        "[CLS]",
+        "my",
+        "log",
+        "##in",
+        "verification",
+        "code",
+        "has",
+        "expired",
+        ".",
+        "[SEP]"
+      ],
+      "V03": [
+        "[CLS]",
+        "my",
+        "phone",
+        "cannot",
+        "find",
+        "the",
+        "campus",
+        "wireless",
+        "network",
+        ".",
+        "[SEP]"
+      ],
+      "V04": [
+        "[CLS]",
+        "a",
+        "booklet",
+        "print",
+        "job",
+        "is",
+        "stuck",
+        "in",
+        "the",
+        "queue",
+        ".",
+        "[SEP]"
+      ],
+      "V05": [
+        "[CLS]",
+        "the",
+        "printer",
+        "gives",
+        "me",
+        "blank",
+        "pages",
+        ".",
+        "[SEP]"
+      ],
+      "V06": [
+        "[CLS]",
+        "the",
+        "wi",
+        "-",
+        "fi",
+        "connection",
+        "drops",
+        "along",
+        "the",
+        "walkway",
+        ".",
+        "[SEP]"
+      ],
+      "V07": [
+        "[CLS]",
+        "printer",
+        "paper",
+        "is",
+        "jammed",
+        "by",
+        "the",
+        "feeder",
+        ".",
+        "[SEP]"
+      ],
+      "V08": [
+        "[CLS]",
+        "the",
+        "new",
+        "student",
+        "account",
+        "cannot",
+        "sign",
+        "in",
+        ".",
+        "[SEP]"
+      ],
+      "V09": [
+        "[CLS]",
+        "there",
+        "is",
+        "no",
+        "wired",
+        "internet",
+        "in",
+        "the",
+        "conference",
+        "hall",
+        ".",
+        "[SEP]"
+      ]
+    },
+    "base": [
+      "printing",
+      "network",
+      "network",
+      "network",
+      "printing",
+      "network",
+      "printing",
+      "printing",
+      "printing"
+    ]
+  },
+  "siu": {
+    "Qwen4": [
+      "access",
+      "access",
+      "network",
+      "printing",
+      "printing",
+      "network",
+      "printing",
+      "access",
+      "network"
+    ]
+  }
+}

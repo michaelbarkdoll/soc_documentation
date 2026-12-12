@@ -1,0 +1,20 @@
+[
+  {
+    "id": "V01",
+    "group": "grades",
+    "text": "I forgot the password for the grading system.",
+    "label": "access"
+  },
+  {
+    "id": "V03",
+    "group": "phone",
+    "text": "My phone cannot find the campus wireless network.",
+    "label": "network"
+  },
+  {
+    "id": "V04",
+    "group": "book",
+    "text": "A booklet print job is stuck in the queue.",
+    "label": "printing"
+  }
+]

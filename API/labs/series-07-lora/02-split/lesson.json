@@ -1,0 +1,44 @@
+{
+  "title": "Keep related tickets together",
+  "minutes": 45,
+  "prerequisite": "Lab 01 and Python sets.",
+  "question": "Can changing a few words let the same incident leak into a test?",
+  "objectives": [
+    "Assign whole scenario groups to one split.",
+    "Verify the checksum of nine approved labels.",
+    "Catch an intentional overlap before training."
+  ],
+  "stages": [
+    [
+      "Group",
+      "Keep each paraphrase with its original scenario."
+    ],
+    [
+      "Seal",
+      "Check the reviewed test file against a fixed SHA-256 digest."
+    ],
+    [
+      "Audit",
+      "Make the mail group appear in two splits and confirm the stop."
+    ]
+  ],
+  "exercise": [
+    "Find T13 and T14 in development.json and compare their group values.",
+    "Read groups.json and locate mail. Check whether it appears under validation.",
+    "Compare the printed test digest with seal.json. Explain why the human review still matters."
+  ],
+  "evidence": [
+    "Counts for all three splits",
+    "The checksum prefix and group check",
+    "A blocked overlap and its correction"
+  ],
+  "pitfall": "Randomly splitting individual rows can place paraphrases of the same incident on both sides.",
+  "discussion": "Construct a second version of a training ticket. Where can it go if the wording changes completely but the incident stays the same?",
+  "change": "Add mail to validation in memory while it still belongs to training. The audit must block the split.",
+  "solution": "Thirty training rows cover 15 groups. Nine validation and nine test rows each have nine different groups. T13 and T14 both describe mail access, so they stay together.",
+  "first_alt": "Thirty training, nine validation and nine sealed test tickets belong to disjoint scenario groups.",
+  "change_alt": "The split stops because mail would appear twice. Three pairs are checked against Qwen4 suggestions.",
+  "live": "Have Qwen4 pair six training paraphrases. Compare each suggested pair with the group assignments. No test ticket goes to SIU in this lab.",
+  "verify": "Expect 30, 9 and 9 tickets with 15, 9 and 9 groups. The reviewed digest starts with 6d356cd13701. The changed example must say Blocked.",
+  "fix": "If the checksum differs, recover the approved heldout.json from a fresh ZIP. Never edit the expected digest to make the warning disappear."
+}

@@ -1,0 +1,8 @@
+{
+  "ranks": [
+    2,
+    4
+  ],
+  "criterion": "validation macro F1, ties prefer lower rank",
+  "alternate_rank": 8
+}

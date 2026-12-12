@@ -1,0 +1,6 @@
+{
+  "rank": 4,
+  "epochs": 6,
+  "lr": 0.005,
+  "alternate_rank": 2
+}

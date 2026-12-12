@@ -1,0 +1,56 @@
+[
+  {
+    "id": "H01",
+    "group": "library",
+    "text": "My library portal account locks after a successful password reset.",
+    "label": "access"
+  },
+  {
+    "id": "H02",
+    "group": "alumni",
+    "text": "My sign-in code for the alumni portal never arrives.",
+    "label": "access"
+  },
+  {
+    "id": "H03",
+    "group": "auditorium",
+    "text": "The guest wireless network disappears near the auditorium.",
+    "label": "network"
+  },
+  {
+    "id": "H04",
+    "group": "poster",
+    "text": "My poster sits in the plotter queue without printing.",
+    "label": "printing"
+  },
+  {
+    "id": "H05",
+    "group": "archive",
+    "text": "The archive printer leaves a gray stripe on each page.",
+    "label": "printing"
+  },
+  {
+    "id": "H06",
+    "group": "courtyard",
+    "text": "The courtyard Wi-Fi loses its connection every few minutes.",
+    "label": "network"
+  },
+  {
+    "id": "H07",
+    "group": "copier",
+    "text": "The copier jams each time I print on both sides.",
+    "label": "printing"
+  },
+  {
+    "id": "H08",
+    "group": "payroll",
+    "text": "The payroll site says my login has expired.",
+    "label": "access"
+  },
+  {
+    "id": "H09",
+    "group": "dorm",
+    "text": "My wired dorm jack shows no internet connection.",
+    "label": "network"
+  }
+]

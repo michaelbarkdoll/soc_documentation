@@ -1,0 +1,38 @@
+[
+  {
+    "id": "A01",
+    "source": "T13",
+    "text": "The login system will not accept my email password.",
+    "label": "access"
+  },
+  {
+    "id": "A02",
+    "source": "T21",
+    "text": "My campus account is blocked, so I cannot sign in.",
+    "label": "access"
+  },
+  {
+    "id": "A03",
+    "source": "T01",
+    "text": "This wired connection gives my computer no internet.",
+    "label": "network"
+  },
+  {
+    "id": "A04",
+    "source": "T17",
+    "text": "There is still no internet after I restarted the router.",
+    "label": "network"
+  },
+  {
+    "id": "A05",
+    "source": "T03",
+    "text": "My print jobs stay stuck in the printer queue.",
+    "label": "printing"
+  },
+  {
+    "id": "A06",
+    "source": "T08",
+    "text": "The printer is low on toner and the pages look faint.",
+    "label": "printing"
+  }
+]

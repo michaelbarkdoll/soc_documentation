@@ -1,0 +1,44 @@
+{
+  "title": "Choose a customization strategy",
+  "minutes": 45,
+  "prerequisite": "Basic Python lists and terminal commands.",
+  "question": "Does a help desk need to train a model to route three tickets?",
+  "objectives": [
+    "Compare a fixed instruction with a retrieved example.",
+    "Record predictions from both SIU routes.",
+    "Name a reason to try local tuning."
+  ],
+  "stages": [
+    [
+      "Prompt",
+      "State the three categories and predict the route for V01."
+    ],
+    [
+      "Retrieve",
+      "Find the most similar training text by word overlap."
+    ],
+    [
+      "Compare",
+      "Use the same three tickets for Qwen4 and D3-Nano."
+    ]
+  ],
+  "exercise": [
+    "Read the three tickets in data.json. Write down access, network or printing for each.",
+    "Count matches in each column before looking at the retrieval table.",
+    "Underline the words that V01 and T15 share. Explain why the example is relevant."
+  ],
+  "evidence": [
+    "A three-row prediction table",
+    "The matching example for V01",
+    "A reason to keep or change the simplest approach"
+  ],
+  "pitfall": "A three-ticket tie cannot establish how either system handles ambiguous requests.",
+  "discussion": "The email service works over cellular data but fails on campus Wi-Fi. Which route would you try first, and what evidence would change it?",
+  "change": "Show the three retrieved training tickets alongside the validation IDs.",
+  "solution": "V01 asks about a forgotten password. T15 describes a similar class login. Both point to access. All three methods got three correct, so the tie gives no measured reason to add retrieval here.",
+  "first_alt": "All three routing methods agree with the expected labels for the three validation probes.",
+  "change_alt": "V01 retrieves T15, V03 retrieves T11 and V04 retrieves T03.",
+  "live": "Ask Qwen4 to classify the probes twice, with and without retrieved training examples. Ask D3-Nano for one choice per probe.",
+  "verify": "V01 maps to access, V03 to network and V04 to printing. Both Qwen4 columns and D3-Nano agree in the reference run.",
+  "fix": "If D3 returns an error, check that its model ID is listed and that the request goes to /v1/decisions. A chat endpoint cannot substitute for this comparison."
+}

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+assets/
+runs/
+*.pt
+*.bin
+*.safetensors
+*.ckpt
+*.onnx
+*.pth
+.env*
