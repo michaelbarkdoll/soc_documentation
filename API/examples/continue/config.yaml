@@ -3,18 +3,19 @@ version: 1.0.0
 schema: v1
 
 models:
-  - name: SIU Qwen 3.8 27B
+  - name: SIU Qwen4
     provider: openai
-    model: replace_with_model_id_from_v1_models
+    model: Qwen4-35B-A3B-128K
     apiBase: https://api.cs.siu.edu/v1
     apiKey: "${{ secrets.SIU_AI_KEY }}"
     roles:
       - chat
       - edit
       - apply
-    useResponsesApi: false
+    defaultCompletionOptions:
+      contextLength: 131072
+      maxTokens: 4096
 
-    # Add this only after the department confirms native tool calling works
-    # with the published model alias:
+    # Optional. Test tool calls in a disposable project before relying on them.
     # capabilities:
     #   - tool_use

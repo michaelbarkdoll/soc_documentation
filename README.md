@@ -4,9 +4,11 @@ Documentation for School of Computing services and labs.
 
 ## SIU AI API
 
-- [SIU AI API end-user guide](API/README.md) — setup instructions, client
-  configuration, examples, troubleshooting, and security guidance.
-- [Accessible PDF guide](API/SIU_AI_API_End_User_Guide_Word_Accessible.pdf)
+- [SIU AI API user guide](API/README.md) — connect to the gateway, send a first request and set up your application.
+- [Qwen4 reasoning settings](API/README.md#24-choose-a-qwen4-reasoning-effort) — choose `low`, `high` or `xhigh`.
+- [Model guides and examples](API/model-guides/README.md) — try chat, screenshot analysis, embeddings, reranking and classification.
+- [Qwen4 client test results](API/client-checks.md) — see which applications and API routes were tested.
+- [Earlier accessible PDF edition](API/SIU_AI_API_End_User_Guide_Word_Accessible.pdf) — use the Markdown guide above for current model settings.
 
 ## Lab documentation
 

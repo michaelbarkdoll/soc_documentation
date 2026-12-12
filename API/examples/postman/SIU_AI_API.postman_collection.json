@@ -31,7 +31,7 @@
           "host": ["{{base_url}}"],
           "path": ["models"]
         },
-        "description": "Run this first. Copy the Qwen 3.8 27B public model ID into the model_id environment variable."
+        "description": "Run this first. Confirm that Qwen4-35B-A3B-128K appears in data. If you use a different chat model, set model_id to its exact ID."
       },
       "response": []
     },
@@ -56,6 +56,7 @@
       ],
       "request": {
         "method": "POST",
+        "description": "This request omits reasoning_effort. To set it for Qwen4, add reasoning_effort at the top level of the JSON body with a string value of low, high or xhigh. Avoid medium.",
         "header": [
           {
             "key": "Content-Type",

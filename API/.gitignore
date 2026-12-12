@@ -1,0 +1,11 @@
+# Local credentials and copies of example environments
+.env
+.env.*
+!.env.example
+litellm-api-key.txt
+
+# Local Python and Node environments
+.venv*/
+__pycache__/
+*.py[cod]
+node_modules/

@@ -1,9 +1,9 @@
-# Copy to ~/.codex/config.toml, then replace the model placeholder.
+# Merge into ~/.codex/config.toml. Place the first four settings above any tables.
 # This requires a working OpenAI Responses-compatible /v1/responses route.
-model = "replace_with_model_id_from_v1_models"
+model = "Qwen4-35B-A3B-128K"
 model_provider = "siu"
-model_context_window = 32768
-model_auto_compact_token_limit = 28000
+model_context_window = 131072
+model_auto_compact_token_limit = 120000
 
 [model_providers.siu]
 name = "SIU AI"

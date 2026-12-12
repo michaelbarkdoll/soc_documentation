@@ -1,0 +1,4 @@
+# Optional. This sends an output cap with each request for this model.
+- name: openai/Qwen4-35B-A3B-128K
+  extra_params:
+    max_tokens: 4096
