@@ -1,0 +1,11 @@
+# Keep the fingerprinted offline exercises byte-identical to the tested ZIP.
+[0-9][0-9]-*/*.py -text whitespace=cr-at-eol
+# Shared Python modules, Markdown and the remaining text files use LF across client platforms.
+*.md text eol=lf
+/*.py text eol=lf
+lesson.json text eol=lf
+[0-9][0-9]-*/data.json -text whitespace=cr-at-eol
+*.png binary
+*.pptx binary
+*.docx binary
+*.pdf binary

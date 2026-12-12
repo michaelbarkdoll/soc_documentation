@@ -1,0 +1,23 @@
+{
+  "title": "Trace a Qwen4 request",
+  "predict": "How long did the call take? Does it meet a 500 ms target?",
+  "base": {
+    "start_ms": 100,
+    "end_ms": 460,
+    "prompt_tokens": 30,
+    "completion_tokens": 12
+  },
+  "change": {
+    "end_ms": 820
+  },
+  "edge": {
+    "start_ms": 290
+  },
+  "expected": [
+    360,
+    720,
+    170
+  ],
+  "task": "Classify a 720 ms request against a 500 ms maximum. Choose SLOW if it exceeds the maximum, otherwise OK.",
+  "answer": "SLOW"
+}

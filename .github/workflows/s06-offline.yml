@@ -1,0 +1,50 @@
+name: Series 6 offline checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "API/labs/series-06-infrastructure/**"
+      - ".github/workflows/s06-offline.yml"
+      - "API/downloads/SIU-AI-Gateway-S06-Illustrated.zip"
+  pull_request:
+    paths:
+      - "API/labs/series-06-infrastructure/**"
+      - ".github/workflows/s06-offline.yml"
+      - "API/downloads/SIU-AI-Gateway-S06-Illustrated.zip"
+permissions:
+  contents: read
+jobs:
+  series-06:
+    name: Series 6 · ${{ matrix.os }} · Python ${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04, macos-latest]
+        python: ["3.12"]
+        include:
+          - os: ubuntu-24.04
+            python: "3.10"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            API/labs/series-06-infrastructure
+            API/downloads
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check the source tree without credentials
+        working-directory: API/labs/series-06-infrastructure
+        run: python -B verify.py
+      - name: Extract the student ZIP
+        run: python -m zipfile -e API/downloads/SIU-AI-Gateway-S06-Illustrated.zip extracted
+      - name: Run the same checks in the download
+        working-directory: extracted/API/labs/series-06-infrastructure
+        run: python -B verify.py

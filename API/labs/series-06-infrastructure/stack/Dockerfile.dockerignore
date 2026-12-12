@@ -1,0 +1,12 @@
+**
+!lab.py
+!operations.py
+!gateway.py
+!web.py
+!02-client/
+02-client/**
+!02-client/data.json
+!stack/
+stack/**
+!stack/bootstrap.py
+!stack/proxy.yaml

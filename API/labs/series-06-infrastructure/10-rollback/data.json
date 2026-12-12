@@ -1,0 +1,33 @@
+{
+  "title": "Roll back and verify recovery",
+  "predict": "Which release should receive the next request after a failed check?",
+  "base": {
+    "releases": [
+      "blue",
+      "green"
+    ],
+    "healthy": [
+      true,
+      false
+    ]
+  },
+  "change": {
+    "healthy": [
+      true,
+      true
+    ]
+  },
+  "edge": {
+    "healthy": [
+      false,
+      false
+    ]
+  },
+  "expected": [
+    "blue",
+    "green",
+    "stop"
+  ],
+  "task": "An earlier BLUE release is healthy. The new GREEN release failed its readiness check. Which release can serve traffic safely now? Choose BLUE or GREEN.",
+  "answer": "BLUE"
+}

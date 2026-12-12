@@ -1,0 +1,21 @@
+{
+  "title": "Diagnose a broken Compose deployment",
+  "predict": "Will the client reach a proxy listening only on port 18633?",
+  "base": {
+    "configured_port": 18639,
+    "expected_port": 18633
+  },
+  "change": {
+    "configured_port": 18633
+  },
+  "edge": {
+    "configured_port": 18634
+  },
+  "expected": [
+    false,
+    true,
+    false
+  ],
+  "task": "The client uses port 18639. The proxy listens only on port 18633. Classify the port configuration as MATCH or MISMATCH.",
+  "answer": "MISMATCH"
+}

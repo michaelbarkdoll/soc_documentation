@@ -1,0 +1,22 @@
+{
+  "title": "Limit concurrent work and fallback requests",
+  "predict": "How many jobs can finish if the first job needs a fallback?",
+  "base": {
+    "jobs": 5,
+    "slots": 2,
+    "budget": 4
+  },
+  "change": {
+    "budget": 6
+  },
+  "edge": {
+    "budget": 0
+  },
+  "expected": [
+    3,
+    5,
+    0
+  ],
+  "task": "Three of four requests were spent. One must stay reserved for fallback. For a new primary request choose DEFER or ADMIT without exceeding that limit.",
+  "answer": "DEFER"
+}

@@ -1,0 +1,65 @@
+name: siu-s06
+x-runtime: &runtime
+  network_mode: host
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:rw,nosuid,nodev,size=256m,mode=1777"]
+  restart: "no"
+  labels:
+    edu.siu.lab: s06-infrastructure
+  logging:
+    driver: none
+  ulimits:
+    core: 0
+x-health: &health
+  interval: 5s
+  timeout: 3s
+  retries: 3
+  start_period: 30s
+x-network: &network
+  NO_PROXY: "127.0.0.1,localhost"
+  HTTPS_PROXY: "${S06_HTTPS_PROXY:-}"
+  S06_RELAY_PORT: "${S06_RELAY_PORT:-}"
+
+services:
+  client:
+    <<: *runtime
+    image: siu-s06-client:1
+    stop_signal: SIGINT
+    stop_grace_period: 5s
+    build:
+      context: ..
+      dockerfile: stack/Dockerfile
+      target: client
+      network: none
+    environment:
+      <<: *network
+      S06_BIND: "127.0.0.1"
+      S06_PROXY_PORT: "${S06_PROXY_PORT:-18633}"
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-B", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:18632/health',timeout=2)"]
+
+  proxy:
+    <<: *runtime
+    image: siu-s06-proxy:1
+    build:
+      context: ..
+      dockerfile: stack/Dockerfile
+      target: proxy
+      network: host
+      args:
+        HTTPS_PROXY: "${S06_HTTPS_PROXY:-}"
+    environment:
+      <<: *network
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      LITELLM_TELEMETRY: "False"
+      LITELLM_MODE: "PRODUCTION"
+      LITELLM_LOG: "ERROR"
+      DISABLE_ADMIN_UI: "True"
+      DO_NOT_TRACK: "1"
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-B", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:18633/health/liveliness',timeout=2)"]

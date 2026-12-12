@@ -1,0 +1,133 @@
+{
+  "number": "07",
+  "folder": "07-limits",
+  "title": "Limit concurrent work and fallback requests",
+  "time": "60–80 minutes",
+  "prerequisites": "Use integer arithmetic, minimum and maximum values, and the retry timeline from Lab 06.",
+  "question": "How many of five jobs finish if one of four attempts must remain available for fallback?",
+  "objectives": [
+    "Reserve one attempt for a local fallback.",
+    "Distinguish simultaneous work from total work.",
+    "Explain why extra slots cannot create more budget."
+  ],
+  "glossary": [
+    [
+      "Concurrency",
+      "How many jobs can be active at one time."
+    ],
+    [
+      "Slot",
+      "Capacity for one active job."
+    ],
+    [
+      "Budget",
+      "The total number of attempts available for this exercise."
+    ],
+    [
+      "Fallback",
+      "A second local path used after the first path fails."
+    ]
+  ],
+  "stages": [
+    [
+      "Reserve",
+      "Keep one attempt available for fallback."
+    ],
+    [
+      "Admit",
+      "Count how many jobs fit the remaining budget."
+    ],
+    [
+      "Schedule",
+      "Use no more than the available slots at once."
+    ],
+    [
+      "Review",
+      "Report completed and deferred work separately."
+    ]
+  ],
+  "prediction": "Five jobs share two slots and four attempts. After reserving one attempt, how many jobs can finish?",
+  "commands": {
+    "run": "python3 lab.py 07",
+    "change": "python3 lab.py 07 --change",
+    "error": "python3 lab.py 07 --error",
+    "verify": "python3 lab.py 07 --test",
+    "live": "python3 lab.py 07 --live",
+    "ui": "python3 lab.py 07 --web",
+    "student": "python3 lab.py 07 --student",
+    "solved": "python3 lab.py 07 --solved",
+    "cleanup": "Press Ctrl+C in the terminal running --web."
+  },
+  "exercise": [
+    "Subtract the fallback reservation from the total budget.",
+    "Group the admitted jobs into rounds of at most two active jobs.",
+    "Increase the budget to six. Keep the number of slots unchanged."
+  ],
+  "expected": "Four attempts leave room for three jobs and one fallback. Two jobs must wait.",
+  "changed": "Six attempts allow five jobs and one fallback. The concurrency limit remains two.",
+  "live": "Ask Qwen4 whether to start fresh work after three of four attempts have been spent and one is reserved. Expect DEFER.",
+  "challenge": "Give the worker one attempt and then zero. Show that neither run admits fresh work or returns a negative count.",
+  "evidence": [
+    "An admission calculation for each budget.",
+    "A tested completion rule and a zero-budget example.",
+    "A schedule, live decision and explanation of the reservation."
+  ],
+  "rubric": [
+    [
+      20,
+      "Reservation arithmetic"
+    ],
+    [
+      30,
+      "Completion rule and boundary tests"
+    ],
+    [
+      30,
+      "Slot schedule and live policy evidence"
+    ],
+    [
+      20,
+      "Reasoning about limits and deferred work"
+    ]
+  ],
+  "pitfall": "Two slots limit simultaneous work. A slot can be reused when its job finishes.",
+  "discussion": "If you added a third slot without changing the budget, what could actually improve?",
+  "fixes": [
+    [
+      "You report two completions in both runs",
+      "Apply the slot limit to concurrent jobs, then reuse slots."
+    ],
+    [
+      "The zero-budget result is negative",
+      "Clamp the remaining allowance to zero before comparing it with demand."
+    ]
+  ],
+  "solution": "Subtract the one reserved attempt, enforce a floor of zero and cap by demand. Slot count changes when jobs run. The request budget limits how many jobs can finish.",
+  "images": {
+    "start": {
+      "caption": "Separate demand from capacity.",
+      "alt": "Five jobs share two slots and a budget of four attempts. One attempt is reserved."
+    },
+    "result": {
+      "caption": "Count jobs that fit.",
+      "alt": "With four attempts, the system can complete three jobs and defer two."
+    }
+  },
+  "student": "Count completed jobs. Reserve one request for a fallback. Do not exceed jobs.",
+  "fault": "No requests remain. Defer new work, including fallback.",
+  "answer": "DEFER",
+  "result": {
+    "Finished": 3,
+    "Spent": 4,
+    "Peak in flight": 2,
+    "Deferred": 2
+  },
+  "change_result": {
+    "Finished": 5,
+    "Spent": 6,
+    "Peak in flight": 2,
+    "Deferred": 0
+  },
+  "code_file": "07-limits/starter.py",
+  "stack": []
+}

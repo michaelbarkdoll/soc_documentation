@@ -4,6 +4,8 @@
 
 **[Series 5. AI Testing and Evaluation](series-05-evaluation/README.md)** adds ten labs. Decide whether to release a revised SIU knowledge assistant. Reproduce a parking pass error, test citations and refusals, compare Qwen4 trials and catch a regression with pytest. [Start the illustrated walkthrough](series-05-evaluation/01-baseline/walkthrough.md) or [download all 10 Series 5 labs](../downloads/SIU-AI-Gateway-S05-Illustrated.zip).
 
+**[Series 6. AI Infrastructure and Operations](series-06-infrastructure/README.md)** adds ten labs. Trace a Qwen4 request, serve a small model on Linux and recover a local deployment. [Start Lab 01](series-06-infrastructure/01-trace/walkthrough.md) or [download the illustrated Series 6 ZIP](../downloads/SIU-AI-Gateway-S06-Illustrated.zip).
+
 **[Series 7. AI Model Customization](series-07-lora/README.md)** adds eight projects on routing synthetic help desk tickets. Compare Qwen4 and D3-Nano, train a small LoRA adapter on your CPU, verify rollback and write a model card. [Download the separate Series 7 ZIP](../downloads/SIU-AI-Gateway-S07-Illustrated.zip) or [start the first walkthrough](series-07-lora/01-baselines/walkthrough.md). The original 15-project collection remains available below.
 
 [Gateway setup](../README.md) · [Model guides](../model-guides/README.md) · [Test results and limits](TESTING.md) · [Download the repository ZIP](https://github.com/michaelbarkdoll/soc_documentation/archive/refs/heads/master.zip)

@@ -1,0 +1,53 @@
+{
+  "title": "Read a redacted operations dashboard",
+  "predict": "Will one slow request trigger the 500 ms latency alert?",
+  "base": {
+    "latencies": [
+      120,
+      160,
+      200,
+      240,
+      680
+    ]
+  },
+  "change": {
+    "latencies": [
+      120,
+      160,
+      200,
+      240,
+      260
+    ]
+  },
+  "edge": {
+    "latencies": [
+      900,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ]
+  },
+  "expected": [
+    680,
+    260,
+    10
+  ],
+  "task": "Service p95 is 680 ms, and the limit is 500 ms. Choose ALERT if p95 exceeds the limit or OK otherwise.",
+  "answer": "ALERT"
+}

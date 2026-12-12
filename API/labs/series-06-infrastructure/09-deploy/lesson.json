@@ -1,0 +1,142 @@
+{
+  "number": "09",
+  "folder": "09-deploy",
+  "title": "Diagnose a broken Compose deployment",
+  "time": "80–110 minutes",
+  "prerequisites": "Work on a dedicated Linux Docker host and understand the client, proxy and health checks from prior labs.",
+  "question": "How can a valid Compose deployment send its client to the wrong port?",
+  "objectives": [
+    "Inspect the host and port in a local service connection.",
+    "Diagnose a mismatch using readiness evidence.",
+    "Restore the correct configuration and verify recovery."
+  ],
+  "glossary": [
+    [
+      "Compose",
+      "Docker’s tool for defining and running related containers together."
+    ],
+    [
+      "Port",
+      "A number identifying a network endpoint on a host."
+    ],
+    [
+      "Configuration",
+      "Settings that determine how a program operates."
+    ],
+    [
+      "Loopback",
+      "An address such as 127.0.0.1 that refers to the current machine."
+    ]
+  ],
+  "stages": [
+    [
+      "Deploy",
+      "Start the dedicated project and check its initial health."
+    ],
+    [
+      "Change",
+      "Introduce one controlled local mismatch."
+    ],
+    [
+      "Locate",
+      "Compare the configured port with the expected destination."
+    ],
+    [
+      "Restore",
+      "Apply the known good settings and repeat the same checks."
+    ]
+  ],
+  "prediction": "The client targets port 18639 while the local proxy expects 18633. Which value should change?",
+  "commands": {
+    "run": "python3 lab.py 09",
+    "change": "python3 lab.py 09 --change",
+    "error": "python3 lab.py 09 --error",
+    "verify": "python3 lab.py 09 --test",
+    "live": "python3 lab.py 09 --live",
+    "ui": "python3 lab.py 09 --web",
+    "student": "python3 lab.py 09 --student",
+    "solved": "python3 lab.py 09 --solved",
+    "stack": "python3 lab.py 09 --stack",
+    "cleanup": "Press Ctrl+C in the terminal running --web."
+  },
+  "exercise": [
+    "Compare the configured and expected ports digit by digit.",
+    "Record the first decision before changing any setting.",
+    "Correct only the configured port and verify the new decision."
+  ],
+  "expected": "18639 and 18633 differ. The port check returns False.",
+  "changed": "Both values are 18633. The port check returns True.",
+  "live": "Ask Qwen4 to compare the two fictional port numbers. Expect MISMATCH. Verify recovery on your own local stack.",
+  "challenge": "Set both fixture ports to the same unused number. Explain why equality can pass even when no service listens there.",
+  "evidence": [
+    "Healthy, broken and restored local observations.",
+    "A tested port check and one counterexample.",
+    "The model’s diagnosis, your own evidence and cleanup result."
+  ],
+  "rubric": [
+    [
+      20,
+      "Baseline and fault prediction"
+    ],
+    [
+      30,
+      "Port equality rule with a counterexample"
+    ],
+    [
+      30,
+      "Real failure, restored health and live diagnosis"
+    ],
+    [
+      20,
+      "Justified fix and project-only cleanup"
+    ]
+  ],
+  "pitfall": "An integer can be a valid port number while still pointing to the wrong service.",
+  "discussion": "Which extra observation would distinguish matching configuration from a reachable endpoint?",
+  "fixes": [
+    [
+      "A local status check fails before the exercise",
+      "Resolve the initial host or port conflict before introducing a fault."
+    ],
+    [
+      "The corrected fixture passes but the client fails",
+      "Check the deployed configuration and probe the real client again."
+    ]
+  ],
+  "solution": "Compare the two numbers, then verify reachability. Correcting 18639 to 18633 removes the simulated mismatch. A separate probe establishes whether the service actually responds.",
+  "images": {
+    "start": {
+      "caption": "Compare the last digits.",
+      "alt": "The configured port is 18639 while the expected port is 18633."
+    },
+    "result": {
+      "caption": "Identify the failed connection check.",
+      "alt": "The two different ports fail the equality test."
+    }
+  },
+  "student": "Return whether the configured and expected port numbers match.",
+  "fault": "The probe failed. Inspect the client port before restarting.",
+  "answer": "MISMATCH",
+  "result": {
+    "Client target": 18639,
+    "Proxy port": 18633,
+    "Ready": false,
+    "HTTP status": 503
+  },
+  "change_result": {
+    "Client target": 18633,
+    "Proxy port": 18633,
+    "Ready": true,
+    "HTTP status": 200
+  },
+  "code_file": "09-deploy/starter.py",
+  "stack": [
+    "python3 stack/stack.py up",
+    "python3 stack/stack.py status",
+    "python3 stack/stack.py break",
+    "python3 stack/stack.py rollback",
+    "python3 stack/stack.py status",
+    "python3 lab.py 09 --stack",
+    "python3 stack/stack.py down"
+  ]
+}

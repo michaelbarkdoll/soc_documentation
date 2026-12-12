@@ -1,0 +1,21 @@
+{
+  "title": "Package a non-root client",
+  "predict": "Can a non-root process be ready without its runtime secret?",
+  "base": {
+    "uid": 10001,
+    "mounted": true
+  },
+  "change": {
+    "mounted": false
+  },
+  "edge": {
+    "uid": 0
+  },
+  "expected": [
+    true,
+    false,
+    false
+  ],
+  "task": "A service is ready only with a positive uid and a runtime secret. uid is 10001. The secret is missing. Choose READY or BLOCK.",
+  "answer": "BLOCK"
+}

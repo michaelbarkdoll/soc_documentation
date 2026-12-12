@@ -1,0 +1,131 @@
+{
+  "number": "06",
+  "folder": "06-queue",
+  "title": "Recover a queue after a timeout or 429",
+  "time": "55–75 minutes",
+  "prerequisites": "Read a Python list and follow a loop with a stopping condition.",
+  "question": "Does a third response help if the queue allows only two attempts?",
+  "objectives": [
+    "Track attempts in a local queue.",
+    "Distinguish a timeout from HTTP 429.",
+    "Stop when a request succeeds or a retry limit is reached."
+  ],
+  "glossary": [
+    [
+      "Queue",
+      "Work waiting to be processed."
+    ],
+    [
+      "Timeout",
+      "The caller stopped waiting before it received a result."
+    ],
+    [
+      "HTTP 429",
+      "A response indicating too many requests."
+    ],
+    [
+      "Retry-After",
+      "A response field indicating how long to wait before trying again."
+    ]
+  ],
+  "stages": [
+    [
+      "Take",
+      "Select one job from the local queue."
+    ],
+    [
+      "Attempt",
+      "Read one simulated event and count it."
+    ],
+    [
+      "Wait",
+      "Advance the virtual clock only if another attempt is allowed."
+    ],
+    [
+      "Stop",
+      "End at success or the attempt limit."
+    ]
+  ],
+  "prediction": "The event list is timeout, 429, 200. Which events can a worker see with a two-attempt limit?",
+  "commands": {
+    "run": "python3 lab.py 06",
+    "change": "python3 lab.py 06 --change",
+    "error": "python3 lab.py 06 --error",
+    "verify": "python3 lab.py 06 --test",
+    "live": "python3 lab.py 06 --live",
+    "ui": "python3 lab.py 06 --web",
+    "student": "python3 lab.py 06 --student",
+    "solved": "python3 lab.py 06 --solved",
+    "cleanup": "Press Ctrl+C in the terminal running --web."
+  },
+  "exercise": [
+    "Follow the timeout and add one second to the virtual clock.",
+    "Read the 429. Wait two virtual seconds before the third attempt.",
+    "Cap the worker at two attempts. Mark the event it cannot reach."
+  ],
+  "expected": "The third attempt reaches 200. The two waits total three virtual seconds.",
+  "changed": "Two attempts end at 429. The worker never consumes the success event.",
+  "live": "Ask Qwen4 what to do after a fictional 429 with Retry-After of two seconds and an attempt remaining. Expect WAIT. Send no retry traffic.",
+  "challenge": "Move 200 to the first position. Count how many later events the worker should consume and how long it should wait.",
+  "evidence": [
+    "A timeline of attempts and virtual waits.",
+    "A tested stopping rule with early success.",
+    "A live policy label and an explanation of when replay is unsafe."
+  ],
+  "rubric": [
+    [
+      20,
+      "Correct event sequence and wait units"
+    ],
+    [
+      30,
+      "Bounded loop with early exit"
+    ],
+    [
+      30,
+      "Two limits and live policy evidence"
+    ],
+    [
+      20,
+      "Distinction between a timeout and a rejection"
+    ]
+  ],
+  "pitfall": "A timeout leaves the outcome unknown. Repeating an operation that writes data could apply it twice.",
+  "discussion": "What evidence would allow you to retry a request that created an order?",
+  "fixes": [
+    [
+      "The worker reports four attempts",
+      "Count the first attempt against the limit."
+    ],
+    [
+      "The failed run reports success",
+      "Stop reading events once the limit has been reached."
+    ]
+  ],
+  "solution": "Count each consumed event, including the first. Stop on 200 or exhaustion. The two-attempt worker stops before success even though 200 exists later in the fixture.",
+  "images": {
+    "start": {
+      "caption": "Read the event list in order.",
+      "alt": "The local job encounters a timeout, a 429 and a 200. It allows three attempts."
+    },
+    "result": {
+      "caption": "Find the successful attempt.",
+      "alt": "The third local attempt reaches 200 after two simulated waits."
+    }
+  },
+  "student": "Count attempts through the first 200, the end of events or the attempt limit.",
+  "fault": "Two timeouts spent the limit. Park the job for review.",
+  "answer": "WAIT",
+  "result": {
+    "Attempts": 3,
+    "Virtual clock": "3 s",
+    "Job": "complete"
+  },
+  "change_result": {
+    "Attempts": 2,
+    "Virtual clock": "1 s",
+    "Job": "parked"
+  },
+  "code_file": "06-queue/starter.py",
+  "stack": []
+}

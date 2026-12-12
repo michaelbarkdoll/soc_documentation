@@ -1,0 +1,140 @@
+{
+  "number": "10",
+  "folder": "10-rollback",
+  "title": "Roll back and verify recovery",
+  "time": "90–120 minutes",
+  "prerequisites": "Complete the local proxy, health and Compose tasks. Use a dedicated Linux Docker host.",
+  "question": "When a new release fails, which version should serve requests and how will you verify it?",
+  "objectives": [
+    "Choose the newest healthy release.",
+    "Compare a restored alias with one direct SIU probe.",
+    "Verify that only the lab’s resources were removed."
+  ],
+  "glossary": [
+    [
+      "Release",
+      "A named version of a service and its settings."
+    ],
+    [
+      "Rollback",
+      "Restoring an earlier known good version."
+    ],
+    [
+      "Probe",
+      "A small request with a result you can independently check."
+    ],
+    [
+      "Teardown",
+      "Stopping and removing the resources created for one project."
+    ]
+  ],
+  "stages": [
+    [
+      "Identify",
+      "Match each release with its own health result."
+    ],
+    [
+      "Decide",
+      "Search from newest to oldest and stop if none is healthy."
+    ],
+    [
+      "Recover",
+      "Restore the healthy path and verify its behavior."
+    ],
+    [
+      "Close",
+      "Remove only this lab project and verify its state."
+    ]
+  ],
+  "prediction": "Blue is older and healthy. Green is newer and failed. Which version should handle the next job?",
+  "commands": {
+    "run": "python3 lab.py 10",
+    "change": "python3 lab.py 10 --change",
+    "error": "python3 lab.py 10 --error",
+    "verify": "python3 lab.py 10 --test",
+    "live": "python3 lab.py 10 --live",
+    "ui": "python3 lab.py 10 --web",
+    "student": "python3 lab.py 10 --student",
+    "solved": "python3 lab.py 10 --solved",
+    "stack": "python3 lab.py 10 --stack",
+    "cleanup": "Press Ctrl+C in the terminal running --web."
+  },
+  "exercise": [
+    "Pair blue with the first health flag and green with the second.",
+    "Inspect green first, then move to blue if necessary.",
+    "Make both flags true and see which version wins."
+  ],
+  "expected": "Green fails. Blue is the newest healthy choice.",
+  "changed": "Both versions pass. Green is newer, so the decision changes to green.",
+  "live": "Ask Qwen4 to choose between healthy blue and failed green. Expect BLUE. After local recovery compare the direct and proxy paths.",
+  "challenge": "Set both health flags to false. Verify that your rule returns stop and explain why a blind rollback could fail.",
+  "evidence": [
+    "An incident timeline with a decision at each checkpoint.",
+    "Your tested selection function and no-healthy case.",
+    "A tiny recovered-path comparison and scoped teardown evidence."
+  ],
+  "rubric": [
+    [
+      20,
+      "Timeline and decision points"
+    ],
+    [
+      30,
+      "Newest healthy selection and safe stop"
+    ],
+    [
+      30,
+      "Recovery, direct and aliased evidence"
+    ],
+    [
+      20,
+      "Scope, teardown and incident explanation"
+    ]
+  ],
+  "pitfall": "An older release can also be unhealthy. Require evidence before sending traffic to it.",
+  "discussion": "Which evidence would make you stop the rollout even if both health probes pass?",
+  "fixes": [
+    [
+      "The oldest version wins every time",
+      "Search in reverse release order while keeping the matching health flags."
+    ],
+    [
+      "The local probe fails after rollback",
+      "Check the dedicated project’s status and alias mapping before considering another campus call."
+    ]
+  ],
+  "solution": "Read from the newest release backward. The first healthy pair wins. Stop if no pair qualifies. Verify the restored client and proxy before comparing one request on each path.",
+  "images": {
+    "start": {
+      "caption": "Pair each release with its health.",
+      "alt": "Blue is healthy and newer green has failed. The releases appear in deployment order."
+    },
+    "result": {
+      "caption": "Choose the most recent healthy release.",
+      "alt": "The failed green release is skipped and blue is selected."
+    }
+  },
+  "student": "Choose the newest healthy release from oldest to newest. Otherwise return \"stop\".",
+  "fault": "Both releases failed. Stop sending and investigate.",
+  "answer": "BLUE",
+  "result": {
+    "Latest": "green",
+    "Selected": "blue",
+    "Action": "roll back"
+  },
+  "change_result": {
+    "Latest": "green",
+    "Selected": "green",
+    "Action": "keep"
+  },
+  "code_file": "10-rollback/starter.py",
+  "stack": [
+    "python3 stack/stack.py up",
+    "python3 stack/stack.py status",
+    "python3 stack/stack.py break",
+    "python3 stack/stack.py rollback",
+    "python3 stack/stack.py status",
+    "python3 lab.py 10 --stack",
+    "python3 stack/stack.py down"
+  ]
+}

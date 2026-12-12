@@ -1,0 +1,133 @@
+{
+  "number": "03",
+  "folder": "03-proxy",
+  "title": "Compare a proxy alias with a direct call",
+  "time": "75–100 minutes",
+  "prerequisites": "Read a Python dictionary and run the Lab 02 client on a dedicated Linux Docker host.",
+  "question": "If a local name and a direct request reach the same model, what evidence should agree?",
+  "objectives": [
+    "Resolve a model alias with an exact lookup.",
+    "Keep local and campus credentials separate.",
+    "Compare a direct call and a call through LiteLLM."
+  ],
+  "glossary": [
+    [
+      "Proxy",
+      "A service that accepts a request and forwards it to another service."
+    ],
+    [
+      "Alias",
+      "A local name that refers to a configured model."
+    ],
+    [
+      "Upstream",
+      "The destination that receives the forwarded request."
+    ]
+  ],
+  "stages": [
+    [
+      "Read",
+      "Locate the name requested by the client."
+    ],
+    [
+      "Resolve",
+      "Look for an exact entry in the local route table."
+    ],
+    [
+      "Forward",
+      "Use the configured upstream and its own credential."
+    ],
+    [
+      "Compare",
+      "Check the answer and route independently."
+    ]
+  ],
+  "prediction": "The local table has one entry named campus-chat. Where will the proxy send a request named retired?",
+  "commands": {
+    "run": "python3 lab.py 03",
+    "change": "python3 lab.py 03 --change",
+    "error": "python3 lab.py 03 --error",
+    "verify": "python3 lab.py 03 --test",
+    "live": "python3 lab.py 03 --live",
+    "ui": "python3 lab.py 03 --web",
+    "student": "python3 lab.py 03 --student",
+    "solved": "python3 lab.py 03 --solved",
+    "stack": "python3 lab.py 03 --stack",
+    "cleanup": "Press Ctrl+C in the terminal running --web."
+  },
+  "exercise": [
+    "Read the alias and locate its exact key in routes.",
+    "Write down the upstream model ID, including the context suffix.",
+    "Switch to retired. Verify that the lookup stops locally."
+  ],
+  "expected": "campus-chat resolves to Qwen4-35B-A3B-128K.",
+  "changed": "retired has no entry. The rule returns unmapped.",
+  "live": "Ask Qwen4 for the capital of Japan. Expect Tokyo. With the stack running, compare one direct answer with one through campus-chat.",
+  "challenge": "Try Campus-Chat in a copy of the fixture. Decide whether changing letter case should silently select a route.",
+  "evidence": [
+    "An annotated direct path and proxy path with credential names only.",
+    "An exact lookup function with a missing-name test.",
+    "A comparison of the two answers and a routing limitation."
+  ],
+  "rubric": [
+    [
+      20,
+      "Both request paths and credential boundaries"
+    ],
+    [
+      30,
+      "Exact lookup and local rejection"
+    ],
+    [
+      30,
+      "Observed direct and aliased results"
+    ],
+    [
+      20,
+      "Explanation of what matching answers prove"
+    ]
+  ],
+  "pitfall": "Two models can both answer Tokyo. Check the route table before attributing either answer to a model.",
+  "discussion": "Which setting would you inspect if the direct call worked and the alias failed?",
+  "fixes": [
+    [
+      "A retired name still resolves",
+      "Remove the default model from your lookup and return unmapped for a missing key."
+    ],
+    [
+      "Only the proxy path fails",
+      "Check its health, local token and the exact configured alias before making another call."
+    ]
+  ],
+  "solution": "Resolve campus-chat by exact key. A missing name has no destination. Compare Tokyo on both paths, then consult the configured mapping to establish the intended upstream.",
+  "images": {
+    "start": {
+      "caption": "Read the alias and its route table.",
+      "alt": "The client requests campus-chat. The table maps that name to Qwen4-35B-A3B-128K."
+    },
+    "result": {
+      "caption": "Follow the configured name.",
+      "alt": "The local lookup resolves campus-chat to Qwen4-35B-A3B-128K."
+    }
+  },
+  "student": "Look up the exact alias. Return \"unmapped\" if it is missing.",
+  "fault": "The alias is absent. Check the exact spelling before sending.",
+  "answer": "TOKYO",
+  "result": {
+    "Alias": "campus-chat",
+    "Upstream model": "Qwen4-35B-A3B-128K",
+    "Decision": "route"
+  },
+  "change_result": {
+    "Alias": "retired",
+    "Upstream model": "unmapped",
+    "Decision": "stop"
+  },
+  "code_file": "03-proxy/starter.py",
+  "stack": [
+    "python3 stack/stack.py up",
+    "python3 stack/stack.py status",
+    "python3 lab.py 03 --stack",
+    "python3 stack/stack.py down"
+  ]
+}

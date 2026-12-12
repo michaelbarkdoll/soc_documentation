@@ -1,0 +1,133 @@
+{
+  "number": "05",
+  "folder": "05-routing",
+  "title": "Route chat and embedding requests",
+  "time": "75–100 minutes",
+  "prerequisites": "Read JSON fields, compare decimal numbers and use the isolated proxy from Lab 03.",
+  "question": "Which request can rank a rollback note, and which one can name the action to take?",
+  "objectives": [
+    "Route a task to the correct API path.",
+    "Match each route to its input and result fields.",
+    "Compare a ranked note with a chat decision."
+  ],
+  "glossary": [
+    [
+      "Endpoint",
+      "The address and request method for an operation."
+    ],
+    [
+      "Embedding",
+      "A list of numbers representing a passage."
+    ],
+    [
+      "Cosine similarity",
+      "A score for how closely two vectors point in the same direction."
+    ]
+  ],
+  "stages": [
+    [
+      "Classify",
+      "Decide whether you need a vector or text."
+    ],
+    [
+      "Route",
+      "Select the API path that handles that task."
+    ],
+    [
+      "Rank",
+      "Compare the query vector with each candidate."
+    ],
+    [
+      "Explain",
+      "Check a chat label against the matching note."
+    ]
+  ],
+  "prediction": "A student asks which note describes restoring service. Should the first request return a sentence or vectors?",
+  "commands": {
+    "run": "python3 lab.py 05",
+    "change": "python3 lab.py 05 --change",
+    "error": "python3 lab.py 05 --error",
+    "verify": "python3 lab.py 05 --test",
+    "live": "python3 lab.py 05 --live",
+    "ui": "python3 lab.py 05 --web",
+    "student": "python3 lab.py 05 --student",
+    "solved": "python3 lab.py 05 --solved",
+    "stack": "python3 lab.py 05 --stack",
+    "cleanup": "Press Ctrl+C in the terminal running --web."
+  },
+  "exercise": [
+    "Read the task named embed. Choose the endpoint that returns vectors.",
+    "Find the model ID and the output type for the first task.",
+    "Change to chat, compare both paths and reject an unsupported task locally."
+  ],
+  "expected": "embed maps to /v1/embeddings. The expected response contains vectors.",
+  "changed": "chat maps to /v1/chat/completions. The expected response contains a message.",
+  "live": "Embed a recovery query and two candidate notes. Expect the rollback note ahead of the cafeteria note. Ask Qwen4 to name the recovery action and check for ROLLBACK.",
+  "challenge": "Try a third task called summarize. Decide how to handle it before sending data. Explain why an unknown task should have no default route.",
+  "evidence": [
+    "A route table with model, path, request and result fields.",
+    "Your tested router with an unknown-task case.",
+    "The two ranks, chat label and your explanation."
+  ],
+  "rubric": [
+    [
+      20,
+      "Correct task and response types"
+    ],
+    [
+      30,
+      "Routing code and unsupported case"
+    ],
+    [
+      30,
+      "Live ranking and chat evidence"
+    ],
+    [
+      20,
+      "Reasoned comparison and limitations"
+    ]
+  ],
+  "pitfall": "An embedding is a numerical representation. To use it for search, compare it with the other vectors.",
+  "discussion": "Could a high similarity score prove that a rollback has already succeeded?",
+  "fixes": [
+    [
+      "No message appears in an embedding response",
+      "Inspect the vectors in data, then compare them."
+    ],
+    [
+      "The wrong note ranks first",
+      "Match each vector to its input index and check the ordering of the scores."
+    ]
+  ],
+  "solution": "Route embed and chat separately. Vector similarity identifies the closer note. The chat label is an independent interpretation of the incident.",
+  "images": {
+    "start": {
+      "caption": "Find the requested task.",
+      "alt": "The task is embed. Choose a route that returns a numerical representation."
+    },
+    "result": {
+      "caption": "Check the embedding path.",
+      "alt": "The router selects /v1/embeddings for the embed task."
+    }
+  },
+  "student": "Map embed and chat to their API paths. Return \"unsupported\" otherwise.",
+  "fault": "No audio route exists here. Choose embed or chat.",
+  "answer": "ROLLBACK",
+  "result": {
+    "Model": "Qwen3-Embedding-4B",
+    "Route": "/v1/embeddings",
+    "Output": "vector"
+  },
+  "change_result": {
+    "Model": "Qwen4-35B-A3B-128K",
+    "Route": "/v1/chat/completions",
+    "Output": "text"
+  },
+  "code_file": "05-routing/starter.py",
+  "stack": [
+    "python3 stack/stack.py up",
+    "python3 stack/stack.py status",
+    "python3 lab.py 05 --stack",
+    "python3 stack/stack.py down"
+  ]
+}
