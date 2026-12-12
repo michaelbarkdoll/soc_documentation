@@ -4,19 +4,22 @@
 
 ## Lab 14 and the expanded collection · December 12, 2026
 
-[Lab 14](14-hermes-desktop/README.md) has a no-code student route and an optional Python comparison for instructors. The following checks cover different parts of that workflow.
+[Lab 14](14-hermes-desktop/README.md) has a no-code student route and an optional Python comparison for instructors. The [Lab 14 test record](14-hermes-desktop/validation.json) includes model settings, the report checksum, unsuccessful attempts and the scope of each test.
 
 | Environment | What was checked | Result |
 | --- | --- | --- |
 | Windows (Python 3.14.5), WSL Ubuntu (Python 3.10.12) and a fresh Ubuntu 24.04.5 VirtualBox guest (Python 3.12.3) | Offline launcher, forms and tests for 14 labs | 126 tests and 77 web inputs passed on each. |
+| [GitHub Actions run 48999641251](https://github.com/michaelbarkdoll/soc_documentation/actions/runs/48999641251) | Offline suite at [441a546](https://github.com/michaelbarkdoll/soc_documentation/commit/441a546a13e46a7334589594174d9785fa18d130) | All four jobs passed. Python 3.12 ran on macOS, Windows and Ubuntu. Ubuntu 24.04 also ran Python 3.10. |
 | Chrome on Windows | Practice page served locally, without gateway access | Wrong counts and an unrelated citation were rejected. The downloaded Markdown contained the checked tally and recommendation. Unchanged allowed just one simulated Save. Reordered and Duplicate Save blocked the action. |
 | SIU Qwen4 via the instructor launcher | Tally, recommendation and claim audit | The tally matched 18 unique tickets and six Cedar printing requests. The audit rejected a faulty counting rule. The report mentioned Maple ticket R202 before correcting itself, so the citation check flagged the response. |
 | Hermes Agent 1.0.2 in Ubuntu, SIU Qwen4 at low effort | Embedded chat and file previews | Both chat turns completed. The tally matched. A 55-word draft was labeled 60 words. In separate previews a wrong weekday and an incorrect room assignment were caught before saving. |
+| Hermes Webapp 1.0.2 in Chrome connected to the Ubuntu guest | Both student chat prompts in one session, Qwen4 at low effort | The table, six Cedar IDs and busiest date matched. The draft cited R201 and R210 but suggested clearing print jobs. No action was taken. The relay stripped the default tools before forwarding requests. An empty generic tool list in the test configuration did not disable every Webapp action. |
+| Hermes file tools in the guest, SIU Qwen4 | The final run used the guide's two file prompts, a reviewed recommendation and a 6,144-token output limit. | Five requests completed. Only reads were offered before review. After approval, Hermes checked the destination and created one `weekly-report.md`. Its contents matched the preview byte for byte. The input hash was unchanged. |
 | Supervised Ubuntu guest with SIU Holo4 | Real indexed click in the GTK practice window | One approval produced one `EVENT Save`. A subsequent request containing two images was blocked by the test relay. The click had already happened. No retry was needed. |
 
-The guest used a temporary, restricted relay on the Windows host. The SIU key remained on that host. The relay's safeguards are specific to the trial. Do not assume a stock installation will block every unwanted request. Native Hermes Desktop installers and direct credential setup on Windows, macOS and Linux remain unverified. The optional computer use exercise is limited to an instructor-prepared guest.
+The guest used a temporary, restricted relay on the Windows host. The SIU key remained on that host. The relay's safeguards are specific to the trial. Do not assume a stock installation will block every unwanted request. The Webapp showed **Providers & Keys → Advanced → Custom Endpoints**, **Actions** and a single **File Operations** switch for read, write, patch and search. The file creation and real click used embedded Hermes in the guest. The Webapp trial covered chat and menu navigation. Native Hermes Desktop installers and direct credential setup on Windows, macOS and Linux remain unverified.
 
-The Lab 14 PDF passed veraPDF PDF/UA-1 and the PAC 2026 PDF/UA and WCAG 2.2 checks. PAC reported no Quality or AI issues. Word's Accessibility Checker reported “Good to go.” The two handout pages and 13 instructor slides with notes were visually reviewed. A human assistive technology review remains open.
+The Lab 14 PDF passed veraPDF PDF/UA-1 and the PAC 2026 PDF/UA and WCAG 2.2 checks. PAC reported no Quality or AI issues. Word's Accessibility Checker reported “Good to go.” The two handout pages and 13 instructor slides with notes were visually reviewed. All 42 teaching downloads across 14 labs matched the reviewed SHA-256 hashes. A human assistive technology review remains open.
 
 ## Original Labs 01–13 · December 12, 2026
 

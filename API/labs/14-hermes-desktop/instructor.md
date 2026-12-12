@@ -40,6 +40,8 @@ Discuss what evidence would change the priority. A widespread outage with a sing
 
 **Try a second audit.** In a separate Hermes chat, Qwen4 labeled a 55-word recommendation as 60 words. The draft met the request for *about* 60 words. Its claim about its own length was wrong. Ask students which part needs correcting. In file previews, one reply called November 5 a Friday and another placed a network ticket in the wrong room. Have students cross-check dates and individual cells even when the grand total matches.
 
+**Review the proposed action.** A live Webapp draft correctly cited R201 and R210, then suggested clearing print jobs. Ask which part of the recommendation could discard someone else's work. Have students rewrite it as a read-only check of the queue and device status. The ticket count supports a visit. It grants no authority to change the printer or its queue.
+
 ## Optional instructor comparison
 
 These commands use the shared [launcher](../run.py) with Python 3.10 or later. Run them from `API/labs`. The [comparison script](lab.py) calculates the tally independently. It does not operate Hermes, control a desktop or create a report. The [test suite](test_lab.py) runs offline.

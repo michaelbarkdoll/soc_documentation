@@ -45,8 +45,8 @@ If your computer lacks a compatible build, use a course workstation or the offli
 ### Connect the practice agent to SIU
 
 1. Connect on campus or through [SIU VPN](https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/). Use only the supplied tickets. The gateway receives the text and tool results included in model requests.
-2. Select the instructor's practice agent on the intended machine. To create one in a clean account, choose **New agent** on the Agents page, name it **Weekly report** and verify **Create on**. In **Agent settings → Tools**, turn off tools for this agent. Keep **YOLO** off.
-3. Open **Settings → Providers → Custom Endpoints**. Check **Applies to** when shown. Add the endpoint below using the [Hermes Desktop settings guide](https://hermesagent.com/docs/user-guide/desktop) and [SIU gateway instructions](../../README.md).
+2. Select the instructor's practice agent on the intended machine. To create one in a clean account, choose **New agent** on the Agents page, name it **Weekly report** and verify **Create on**. In the tested Hermes Webapp 1.0.2 interface, open the agent's menu in Chats and choose **View and manage agent → Actions**. Other builds may show **Agent settings → Tools**. Switch off the actions in the On list for the counting exercise. Set **Ask before acting** to **Manual**. Confirm the active agent and check the list again. If you cannot turn tools off, use the offline exercise.
+3. Open **Settings → Providers & Keys → Advanced → Custom Endpoints → New endpoint**. Some builds show **Providers → Custom Endpoints**. Check **Applies to** when shown. Add the endpoint below using the [Hermes Desktop settings guide](https://hermesagent.com/docs/user-guide/desktop) and [SIU gateway instructions](../../README.md).
 
    | Field | Value |
    | --- | --- |
@@ -57,7 +57,7 @@ If your computer lacks a compatible build, use a course workstation or the offli
    | Model | `Qwen4-35B-A3B-128K` |
 
 4. Use **Test**, which sends a small request. Save the endpoint and select the SIU model in the model picker. If a reasoning choice appears, start with **low**. [Qwen4 accepts low, high and xhigh](../../model-guides/qwen4-35b-a3b-128k.md). Check that auxiliary models and fallbacks stay on SIU.
-5. Choose **New session**, select the practice agent and confirm the model. Existing chats can retain earlier tools. Keep desktop control, terminal access, browsing, messaging and scheduled jobs off throughout the report exercise.
+5. Choose **New chat** or **New session**, select the practice agent and confirm the model. Existing chats can retain earlier tools. Keep desktop control, terminal access, browsing, messaging and scheduled jobs off throughout the report exercise.
 
 **Budget.** Plan for one connection test, two chat messages and two file messages. A message can lead to several model requests, including tool results. Avoid automatic retries. If a limit or unexpected provider appears, stop and finish locally.
 
@@ -100,16 +100,16 @@ Write a brief recommendation of about 60 words. Cite two ticket IDs from the win
 **Hermes file automation.** Use a disposable environment prepared for file tools. A selected folder gives the agent a starting location. It does not limit access to that folder. The [file toolset](https://hermesagent.com/docs/reference/toolsets-reference) includes read, write, search and patch operations. A request to wait for approval cannot enforce a pause. Ordinary writes may proceed without a dialog. If the environment is unsuitable, follow the manual route.
 
 1. On the agent's machine, make a new empty folder called `WeeklyReport` outside the repository. Copy in only `requests.csv`. Keep the original separate. If the destination already contains a report, choose a fresh folder.
-2. In the practice agent's tools, enable only **File**. If individual controls are available, allow only the file read and write operations. Start a **new session** with that agent. Choose `WeeklyReport` using the workspace folder picker. Open the file browser with **Ctrl+J** on Windows or Linux, or **Command+J** on macOS. Confirm the machine, folder and single input.
+2. In the practice agent's **Actions**, enable only **File Operations** (called **File** in some versions). The tested panel groups read, write, search and patch. If your instructor can restrict individual operations, allow only reads until review. Start a **new session** with that agent. Choose `WeeklyReport` using the workspace folder picker. Open the file browser with **Ctrl+J** on Windows or Linux, or **Command+J** on macOS. Confirm the machine, folder and single input.
 3. Send this instruction with your checked recommendation below it.
 
    > Read only requests.csv in this folder. Count each ticket_id once. Preview weekly-report.md as Markdown with a title, date range, original and unique counts, repeated IDs, a room-by-category table with totals, daily counts, busiest date, IDs for the largest cell and my recommendation below. Stop after the preview. Do not create or change files.
 
-4. Verify the draft, paths and activity log. Check in the file manager that only the input remains. If a file appeared early, stop and record the unexpected action. If the preview is correct, send this separate instruction.
+4. Verify the draft, paths and activity log. Check in the file manager that only the input remains. If a file appeared early, stop and record the unexpected action. When the preview is correct, send the separate instruction below. If changing tools requires a new session, select the same folder again and paste the approved preview below the instruction.
 
    > Create only weekly-report.md in this folder, using the approved preview exactly. If the destination exists, stop. Leave requests.csv unchanged. Do not run programs or send the report elsewhere. Report the filename when done.
 
-5. If asked, allow only the intended operation once. Deny requests for an unrelated tool, path or ongoing permission. End the session and turn file tools off again.
+5. If asked, allow only the intended operation once. Deny requests for an unrelated tool, path or ongoing permission. End the session and turn file tools off again. The [tested VM workflow](../TESTING.md) used an instructor-controlled restriction on writes until review. If you need this guarantee and your setup lacks it, use manual save.
 
 ### B. Verify the result
 
