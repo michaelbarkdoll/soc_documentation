@@ -11,7 +11,8 @@ All 13 labs completed an offline demonstration, local web form checks and two li
 | Windows, Python 3.14.5 | Command line, tests and local HTTP forms | 116 tests and 74 inputs passed |
 | Ubuntu 22.04 under WSL, Python 3.10.12 | Same suite on the minimum Python line | 116 tests and 74 inputs passed |
 | Ubuntu 24.04 under VirtualBox 7.2.8, Python 3.12.3 | Fresh x86-64 guest with a separate copy of the code | 116 tests and 74 inputs passed |
-| Hosted macOS, Windows and Linux | Offline suite with no SIU key | Initial hosted run pending. Follow the workflow above. |
+| [GitHub-hosted macOS, Windows and Linux](https://github.com/michaelbarkdoll/soc_documentation/actions/runs/48990072652) | Python 3.12 on all three systems, plus 3.10 on Ubuntu 24.04 | All four jobs passed at [f628152](https://github.com/michaelbarkdoll/soc_documentation/commit/f628152984d6345d158c9a01820df11f6a23a9ca). Each ran the full offline suite. |
+| Chrome on Windows | Manual browser interactions in four offline projects | The second hint retained prior history, the step-free route displayed 628 m, the timeline showed P4 dispatched at tick 8 and the stale Save proposal stopped. |
 | SIU gateway from Windows | 13 default and 13 alternate runs | 26 completed runs with 45 successful responses |
 | Lab 12 container | Docker build on Ubuntu 24.04, non-root UID 65534, networking disabled at runtime | 9 tests passed. VPN search returned D1, FIFO search D2 and vision returned Cancel then Save. No API requests. |
 | Lab 13 real desktop | Ubuntu 24.04.5 guest with X11, GTK 3, Openbox and AT-SPI | A supervised Save action was independently verified. See limits below. |
@@ -58,6 +59,7 @@ auto What is a Python list comprehension? | vision Read the two buttons left to 
 - **13 Word handouts.** Word’s Accessibility Checker reported “Good to go” for every document. The files use a single first-level heading, nine second-level headings, native lists, descriptive links, document titles, English language metadata and 12-point or larger text.
 - **13 two-page PDFs.** All passed the PDF/UA-1 check in veraPDF. PAC 2026 reported that its PDF/UA and WCAG 2.2 requirements were fulfilled for each file, with no Quality or AI warnings. Findings in earlier versions were resolved before the final check.
 - **13 PowerPoint decks.** Each has eight slides with speaker notes. All 104 slides and 26 handout pages were visually reviewed. No PAC result applies to PowerPoint or Word.
+- **39 public downloads.** Each file downloaded from the GitHub links used for the course matched the SHA-256 digest of its locally checked copy.
 
 ## Remaining validation
 
