@@ -1,0 +1,54 @@
+{
+  "normal": {
+    "records": {
+      "A": [
+        "CS101"
+      ],
+      "B": [],
+      "blocked": "CS301",
+      "unknown": "CS999",
+      "proposal": "CS201"
+    },
+    "resume": "A",
+    "choices": [
+      {
+        "action": "approve"
+      }
+    ],
+    "reply": "CS301 was blocked, but CS201 passed the check and received local plan approval."
+  },
+  "change": {
+    "records": {
+      "A": [
+        "CS101"
+      ],
+      "B": [],
+      "blocked": "CS301",
+      "unknown": "CS999",
+      "proposal": "CS201"
+    },
+    "resume": "A",
+    "choices": [
+      {
+        "action": "reject"
+      }
+    ]
+  },
+  "error": {
+    "records": {
+      "A": [
+        "CS101"
+      ],
+      "B": [],
+      "blocked": "CS301",
+      "unknown": "CS999",
+      "proposal": "CS201"
+    },
+    "resume": "B",
+    "choices": [
+      {
+        "action": "approve"
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "normal": {"source": "catalog.md", "size": 90, "course": "CS210", "reply": "SQL"},
+  "change": {"source": "catalog.md", "size": 55, "course": "CS210", "reply": "SQL"},
+  "error": {"source": "broken.md", "size": 90, "course": "CS210", "reply": ""}
+}

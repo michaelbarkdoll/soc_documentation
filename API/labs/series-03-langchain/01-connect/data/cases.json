@@ -1,0 +1,14 @@
+{
+  "normal": {
+    "course": "CS101",
+    "reply": "CS101 introduces Python through short programs."
+  },
+  "change": {
+    "course": "CS210",
+    "reply": "CS210 explores how databases organize and query information."
+  },
+  "error": {
+    "course": "CS999",
+    "reply": ""
+  }
+}

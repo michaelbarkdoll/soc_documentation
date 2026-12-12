@@ -1,0 +1,50 @@
+{
+  "id": "04",
+  "title": "Check prerequisites with a read-only tool",
+  "minutes": 85,
+  "question": "Who decides whether a student may take Algorithms?",
+  "context": "A learner has completed CS101 and wants CS301. Ask Qwen4 to propose a lookup. Validate the proposed arguments, then let a local catalog rule decide whether the learner meets the prerequisite.",
+  "prerequisites": "Lab 03 or experience with typed records, Python lists and function calls.",
+  "predict": "CS301 requires CS201. A learner has completed only CS101. Predict the decision and the missing course before asking for a lookup.",
+  "normal": "One call is proposed. The local tool returns Blocked and lists CS201 as missing. Its decision comes from the catalog rule.",
+  "change": "The completed list now includes CS201. The requested course stays CS301. Decision changes to Eligible and Missing reads None.",
+  "error": "The proposal supplies a string where a list is required. Look for Invalid arguments. No eligibility decision appears.",
+  "live": "Qwen4 proposes a native check_prerequisite call for CS301. Python validates the name, count and arguments, then runs the same read-only rule as the offline example.",
+  "edit": "In matches_request, validate proposed with PrerequisiteInput.model_validate. Convert the result with model_dump and compare it with expected.",
+  "verify": "The unfinished starter declines every lookup. After the edit, look for Blocked on Original, Eligible on Change and Invalid arguments on Error.",
+  "explain": "What would happen if the model added CS201 to the completed list? Explain why a correctly typed proposal can still be unsafe to use.",
+  "challenge": "Make a copy of the normal fixture. Add CS201 only to the proposed completed list. Predict which check stops the lookup. Restore the fixture and test an unexpected tool name.",
+  "fix": "If a wrong proposal passes, compare both the requested course and the completed list. Checking the course alone lets the proposal change the learner’s history.",
+  "caption": "The read-only checker blocks CS301 when CS201 is missing.",
+  "alt": "The Original result shows one proposed lookup for CS301, completed CS101 and a Blocked decision with CS201 missing.",
+  "change_caption": "Completing CS201 changes the decision for the same course.",
+  "change_alt": "The Change result lists CS101 and CS201 as completed. CS301 is eligible with no missing prerequisite.",
+  "objectives": [
+    "Identify the name and arguments in a native tool call.",
+    "Reject malformed or altered requests before a lookup.",
+    "Explain both decisions using the same catalog rule."
+  ],
+  "steps": [
+    "Read Requested and Completed. Check the CS301 entry in planner/catalog.py.",
+    "Find Tool calls proposed. The program accepts exactly one well-formed call.",
+    "Check the Tool name. The application permits only check_prerequisite.",
+    "Compare Decision and Missing. Find the course that would change the decision."
+  ],
+  "submit": [
+    "Your matches_request implementation and one modified proposal.",
+    "A three-case record including the missing course or rejection reason.",
+    "A short explanation of who proposes the lookup and who decides eligibility."
+  ],
+  "rubric": [
+    "Checks the call name and count.",
+    "Validates argument types and matches the request.",
+    "Explains both catalog outcomes.",
+    "Demonstrates a rejected proposal without an eligibility decision."
+  ],
+  "terms": {
+    "Tool": "A named function the application can make available to a model.",
+    "Argument": "A value supplied to a function, such as the list of completed courses.",
+    "Native tool call": "A structured request in the model response identifying a tool and its arguments.",
+    "Read-only": "A lookup that examines data without modifying courses or enrollment."
+  }
+}

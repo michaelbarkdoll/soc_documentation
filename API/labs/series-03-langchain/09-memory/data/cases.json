@@ -1,0 +1,34 @@
+{
+  "normal": {
+    "records": {
+      "A": [
+        "CS101"
+      ],
+      "B": []
+    },
+    "resume": "A",
+    "course": "CS201",
+    "reply": "You have CS101 on record, so you can plan CS201."
+  },
+  "change": {
+    "records": {
+      "A": [
+        "CS101"
+      ],
+      "B": []
+    },
+    "resume": "B",
+    "course": "CS201",
+    "reply": "Your plan for CS201 needs CS101 first."
+  },
+  "error": {
+    "records": {
+      "A": [
+        "CS101"
+      ],
+      "B": []
+    },
+    "resume": "C",
+    "course": "CS201"
+  }
+}

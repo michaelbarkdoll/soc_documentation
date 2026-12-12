@@ -1,0 +1,39 @@
+name: Series 3 offline course planner
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "API/labs/series-03-langchain/**"
+      - ".github/workflows/series-03.yml"
+  pull_request:
+    paths:
+      - "API/labs/series-03-langchain/**"
+      - ".github/workflows/series-03.yml"
+permissions:
+  contents: read
+jobs:
+  course-planner:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: API/labs/series-03-langchain
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: API/labs/series-03-langchain
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip check
+      - run: python verify.py --ui

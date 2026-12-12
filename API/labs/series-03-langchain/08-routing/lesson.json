@@ -1,0 +1,50 @@
+{
+  "id": "08",
+  "title": "Ask for a missing course code",
+  "minutes": 60,
+  "question": "Should a reply on the last allowed try still count?",
+  "context": "A learner asks about prerequisites without naming a course. Route incomplete requests to a question, accept the last valid answer and stop after two unanswered attempts. The sample replies come from a file so everyone can trace the same conversation.",
+  "prerequisites": "Lab 07 or familiarity with nodes and shared state. Know how Python if statements choose a branch.",
+  "predict": "The first reply is blank. The second gives CS201. Decide whether the graph should check the course or stop when Attempts reaches 2.",
+  "normal": "The graph asks twice, reusing one question. The second reply supplies CS201. The last step is check and the decision is eligible.",
+  "change": "CS301 is present from the start. The route goes from inspect to check with zero questions. The learner lacks CS201, so the request is blocked.",
+  "error": "Both replies are blank. At two attempts the final step is stop. The decision is unresolved and the checker never runs.",
+  "live": "Ask Qwen4 to write a single clarification question. Check that it requests a course code without suggesting an answer. One generated question serves both attempts.",
+  "edit": "In 08-routing/starter.py, edit route. Send a nonempty code to check first. With an empty code, ask only while attempts is below 2. Otherwise stop.",
+  "verify": "Before the edit, Original stops after one attempt. Afterward it accepts CS201 on attempt 2. Error must still stop at 2, and Change must use zero attempts.",
+  "explain": "Why can testing the limit before testing for a code discard a useful final reply?",
+  "challenge": "In a copy of the Original case, make the first reply CS210. Predict the route, run it and count how often inspect executes. Restore the original replies.",
+  "fix": "If Original stops on CS201, move the code check above the limit check. If a blank reply loops, inspect the increment in clarify and the less-than comparison in route.",
+  "caption": "Original. The last permitted reply supplies the code and reaches the checker.",
+  "alt": "Replies are blank then CS201. Attempts is 2. The route finishes at check and the decision is eligible.",
+  "change_caption": "Change. A complete request skips both clarification attempts.",
+  "change_alt": "CS301 goes directly from inspect to check. With zero attempts the result is blocked for missing CS201.",
+  "objectives": [
+    "Route based on a missing field.",
+    "Bound repeated questions to two attempts.",
+    "Distinguish an unresolved question from a failed prerequisite."
+  ],
+  "steps": [
+    "Find Initial code. A blank means the learner has supplied no course to check.",
+    "Read Question and Replies in order. Each slash separates two simulated turns.",
+    "Count ask in Route. Check that the count matches Attempts. Each return to inspect reevaluates the newest reply.",
+    "Find Decision. The checker can evaluate the answer only once it has a code."
+  ],
+  "submit": [
+    "The edited route function.",
+    "A trace of all three cases with question count and final node.",
+    "A short argument for the order of the two conditions."
+  ],
+  "rubric": [
+    "Accepts a valid final reply.",
+    "Stops after two blank replies.",
+    "Skips questions for a complete request.",
+    "Explains the difference between blocked and unresolved."
+  ],
+  "terms": {
+    "Conditional edge": "A connection that chooses the next node using a function of the current state.",
+    "Clarification": "A question that asks for information missing from a request.",
+    "Attempt budget": "The largest number of times a step may ask for a reply.",
+    "Fixture": "Fixed sample data that makes a test repeatable."
+  }
+}

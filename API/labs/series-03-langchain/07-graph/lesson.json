@@ -1,0 +1,51 @@
+{
+  "id": "07",
+  "title": "Build a course-checking graph",
+  "minutes": 65,
+  "question": "If the assistant skips a step, could a fluent answer hide the mistake?",
+  "context": "A fictional learner has completed CS101 and wants to take CS201. Build a LangGraph workflow that cleans the course code, checks prerequisites and explains the result. A record of visited steps makes a missing check visible.",
+  "prerequisites": "Lab 04 or experience calling a LangChain tool. Know how Python functions return dictionaries.",
+  "predict": "The request contains “ cs201 ” with spaces and lowercase letters. If a lookup uses that exact text, which catalog entry will it find? Write down when you would clean the code.",
+  "normal": "The request becomes CS201. The path reads read → check → explain. CS101 satisfies the prerequisite, so Decision is eligible and Missing is none.",
+  "change": "The learner still has CS101 but asks about CS301. The same three nodes run. The catalog blocks CS301 because CS201 is missing.",
+  "error": "CS999 has no catalog entry. Decision is unknown and Missing is unverified. The explanation step returns a warning without asking a model.",
+  "live": "Qwen4 drafts one sentence from the checked fields. Underline the evidence for each claim. If the draft disagrees, keep the tool’s decision and mark the draft for review.",
+  "edit": "Open 07-graph/starter.py. Inside connect, replace the direct read-to-explain edge. Register check as a node and connect read to check, then check to explain.",
+  "verify": "The starter first says unchecked. After your edit, run it again. Node order must include check exactly once. Verify that Change still blocks CS301 and identifies CS201.",
+  "explain": "What does the check node contribute that the explanation node cannot infer from a course title?",
+  "challenge": "With CS301 as the request, try a completed list of [\"CS201\"] in a copy of the Change case. Predict which two fields should switch and whether the recorded path should change. Restore the fixture afterward.",
+  "fix": "If the path goes straight from read to explain, remove the shortcut. Adding a second outgoing edge while keeping the shortcut can run two paths in the same step.",
+  "caption": "Original. The check runs between cleaning the request and drafting an explanation.",
+  "alt": "CS201 follows read, check and explain. Completed CS101 makes it eligible with no missing course.",
+  "change_caption": "Change. The same path now identifies a missing prerequisite for CS301.",
+  "change_alt": "CS301 follows all three nodes. Decision is blocked and Missing is CS201.",
+  "objectives": [
+    "Describe the values exchanged by three graph nodes.",
+    "Wire a typed workflow from START to END.",
+    "Check the draft against a deterministic catalog decision."
+  ],
+  "steps": [
+    "Read Course and Completed. Compare the cleaned code with the original text in 07-graph/data/cases.json.",
+    "Read Node order from left to right. Match each name to the function with that name in solved.py.",
+    "Find Decision and Missing. Look up CS201 in planner/catalog.py and confirm its prerequisite.",
+    "Read Draft last. Circle a claim you can verify without trusting the wording."
+  ],
+  "submit": [
+    "The edited connect function and a sketch of its edges.",
+    "Three rows comparing course, path, decision and missing prerequisite.",
+    "One claim checked against the catalog and a short explanation of the unchecked starter."
+  ],
+  "rubric": [
+    "Connects all three nodes in order.",
+    "Distinguishes eligible, blocked and unknown outcomes.",
+    "Uses the catalog to verify a claim.",
+    "Explains how the trace exposes the skipped check."
+  ],
+  "terms": {
+    "Graph": "A set of processing steps and the paths between them.",
+    "State": "The shared fields that carry a request and its results.",
+    "Node": "A function that reads the current state and returns updates.",
+    "Edge": "A connection that determines which node runs next.",
+    "Reducer": "A rule for combining an update with an existing field. Here, add appends each visited node to the path."
+  }
+}

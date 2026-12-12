@@ -1,0 +1,50 @@
+{
+  "id": "09",
+  "title": "Restore two sessions from SQLite",
+  "minutes": 70,
+  "question": "How can the same course request produce two correct answers after a restart?",
+  "context": "A has completed CS101. B has completed no courses. A short-lived Python process saves both fictional records in one SQLite file and exits. A fresh graph opens the file and receives only a course code. The thread ID selects whose history it should use.",
+  "prerequisites": "Lab 07 and Python dictionaries. Familiarity with a database file helps, but no SQL is required.",
+  "predict": "A and B each ask for CS201. Write which thread should be eligible and name the one fact the program must recover to decide.",
+  "normal": "The writer exits. Thread A restores CS101, adds CS201 eligible to its saved event and leaves B with one event. The new input contained only CS201.",
+  "change": "A fresh rehearsal selects B. Restored says none. B has a saved record with an empty completion list. CS201 is blocked because CS101 is missing. A keeps one event.",
+  "error": "Thread C has no checkpoint. The graph stops before checking eligibility. Contrast this with B, whose saved record contains an empty list.",
+  "live": "Qwen4 summarizes the next step using only the selected thread’s completed courses and decision. Check that the draft addresses A and draws no conclusions about B.",
+  "edit": "Open 09-memory/starter.py. In config_for, replace the constant thread ID with the requested name. Keep thread_id inside configurable.",
+  "verify": "The starter initially looks for new and reports no checkpoint. After your edit, A restores CS101, B restores an empty list, and C still reports a missing checkpoint.",
+  "explain": "What observable difference distinguishes a saved record with no completed courses from a thread that has never existed?",
+  "challenge": "In a temporary copy of the Change case, give B a completed list of [\"CS101\"]. Predict B’s decision and A’s event count before you rerun. Restore the file afterward.",
+  "fix": "A missing checkpoint for A usually means the ID differs between writing and reading. Compare config_for with planner/graphs.py. Each run uses a new temporary file and removes it when the run ends.",
+  "caption": "Original. A new graph restores A’s saved course after the writer exits.",
+  "alt": "A restores CS101 from SQLite. CS201 is eligible. The other thread B still has one event.",
+  "change_caption": "Change. Thread B restores a saved but empty course list.",
+  "change_alt": "B has a saved event but no completed courses. Its CS201 request is blocked. A still has one event.",
+  "objectives": [
+    "Store two independent thread histories in SQLite.",
+    "Recover state after the writer process exits.",
+    "Distinguish an empty completion list from an absent record."
+  ],
+  "steps": [
+    "Wait for Restart to say SQLite reopened. This run starts a second Python process and can take several seconds.",
+    "Compare New input with Restored. Only CS201 was supplied to the new graph. CS101 had to come from the saved record.",
+    "Read History in order. The saved event came from the writer. The second event records the new decision.",
+    "Read Other thread. B should keep exactly one event. Compare that count after selecting Change."
+  ],
+  "submit": [
+    "Your config_for function and an example configuration for thread B.",
+    "A table of A, B and C with restored data, new result and untouched thread count where available.",
+    "An explanation of how the writer exits and the reader recovers state."
+  ],
+  "rubric": [
+    "Uses the requested ID under configurable.",
+    "Demonstrates a process restart.",
+    "Keeps histories independent.",
+    "Distinguishes B’s empty record from C’s missing record."
+  ],
+  "terms": {
+    "SQLite": "A database stored in a local file.",
+    "Checkpoint": "A saved copy of graph state that can be loaded later.",
+    "Thread ID": "A label used to find one conversation’s checkpoints. It does not grant permission to view them.",
+    "Process": "A running copy of a program with its own memory."
+  }
+}

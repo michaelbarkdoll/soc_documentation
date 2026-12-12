@@ -1,0 +1,17 @@
+{
+  "normal": {
+    "course": "CS210",
+    "style": "Use one short sentence for a beginner.",
+    "reply": "CS210 teaches database queries."
+  },
+  "change": {
+    "course": "CS210",
+    "style": "Ask a short practice question.",
+    "reply": "Can you query a table in CS210?"
+  },
+  "error": {
+    "course": "CS210",
+    "style": "Use one sentence.",
+    "reply": " "
+  }
+}

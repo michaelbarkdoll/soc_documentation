@@ -1,0 +1,51 @@
+{
+  "id": "12",
+  "title": "Resume and approve a course plan",
+  "minutes": 100,
+  "question": "After a restart, can the assistant approve the right proposal without changing another learner’s record?",
+  "context": "A has CS101, gets blocked on CS301 and proposes CS201 instead. B asks about an unknown course. The writer exits with A’s review pending. Reopen both histories, select the paused review and prove B’s state stays unchanged.",
+  "prerequisites": "Labs 07–11. Be comfortable with conditional routes, SQLite checkpoints, interrupts and a short Python test.",
+  "predict": "A has a pending review. B has an unknown course. Write what should happen if a saved approval is accidentally addressed to B after restart.",
+  "normal": "A’s history preserves the blocked CS301 request and eligible CS201 replacement. B has CS999 unknown. After reopening SQLite, the reviewer approves CS201. B stays unchanged.",
+  "change": "The same two histories are restored, but the reviewer rejects A’s proposal. B stays unchanged and Approved plan reads none.",
+  "error": "The program selects B, which has no pending review. It sends no approval command. An existing record alone is insufficient to accept a decision.",
+  "live": "Qwen4 contrasts the blocked request and the approved proposal using A’s history alone. Look for any reference to CS999 or a claim of enrollment. Neither is supported.",
+  "edit": "In 12-capstone/starter.py, edit can_resume. Require snapshot.next to equal the one-item tuple (\"review\",) and require at least one entry in snapshot.interrupts.",
+  "verify": "The unfinished starter refuses every review. After your edit Original must approve CS201, Change must reject it, and Error must refuse a command for B.",
+  "explain": "Why do you need a saved interrupt as well as a matching thread ID? Which evidence shows B did not inherit A’s approved plan?",
+  "challenge": "Run python 12-capstone/review.py. Type edit CS210, then approve. Verify the selected plan is CS210 and B is unchanged. Repeat with reject. Explain why your two runs start with the same histories.",
+  "fix": "If the guard refuses A, check the comma in the one-item tuple and inspect snapshot.interrupts. The writer exits before the reader opens SQLite. Wait for the second process to finish.",
+  "caption": "Original. A’s pending proposal survives restart and receives approval.",
+  "alt": "A moves from blocked CS301 to eligible CS201. B has unknown CS999. Only CS201 is approved. B stays unchanged.",
+  "change_caption": "Change. Restoring the same checkpoint also permits rejection.",
+  "change_alt": "After restart the reviewer rejects A’s proposal. Approved plan reads none. B is unchanged.",
+  "objectives": [
+    "Reopen paused and completed threads after process exit.",
+    "Require both the expected node and a pending interrupt.",
+    "Demonstrate an approval, a rejection and a refused resume."
+  ],
+  "steps": [
+    "Read Restart and both histories. Identify a missing prerequisite in A and a missing catalog entry in B.",
+    "Check Resume and Choices. Original directs a scripted approval to A only.",
+    "Find Review and Approved plan. Confirm the course was eligible before approval. The blocked request must never appear as the approved plan.",
+    "Find B after review. The program compares B’s saved values before and after A’s review."
+  ],
+  "submit": [
+    "Your can_resume function and a diagram of the two threads across restart.",
+    "Evidence for the three scripted cases and one typed review.",
+    "A short demonstration explaining the blocked prerequisite, unknown code and approved course.",
+    "A critique of one draft or a proposed test that could catch a misleading claim."
+  ],
+  "rubric": [
+    "Shows two distinct checkpoint histories across process exit.",
+    "Distinguishes a blocked prerequisite from an unknown course.",
+    "Approves only a pending eligible proposal and handles rejection.",
+    "Verifies the untouched thread and explains a failure case."
+  ],
+  "terms": {
+    "Capstone": "A project that combines several earlier skills.",
+    "Snapshot": "A view of saved graph values, pending work and interrupts for one thread.",
+    "Guard": "A condition checked before allowing an action.",
+    "Isolation": "Updating one thread leaves the other thread’s saved values intact."
+  }
+}

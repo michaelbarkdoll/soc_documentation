@@ -1,0 +1,50 @@
+{
+  "id": "11",
+  "title": "Trace a failed catalog lookup",
+  "minutes": 65,
+  "question": "When should an assistant try again instead of asking for a different course code?",
+  "context": "The catalog tool simulates a timeout without waiting for a real service outage. Watch the graph react to one temporary failure, a missing course and two failures in a row. Use the trace to tell what the assistant actually learned.",
+  "prerequisites": "Labs 04 and 08. Understand a read-only tool, a conditional edge and a Python exception.",
+  "predict": "The first lookup times out. A second would find CS201. Predict how the final answer would differ if the program treated the first timeout as a missing prerequisite.",
+  "normal": "The trace shows 1 timeout → 2 eligible. One retry reaches the catalog and verifies CS201. Missing is none.",
+  "change": "The catalog responds normally but has no CS999. Trace is 1 unknown. No retry can fix the same course code in this unchanged catalog.",
+  "error": "Two simulated timeouts exhaust the budget. Final status is timeout and Missing stays unverified. The program can report failure without saying the student is ineligible.",
+  "live": "Qwen4 summarizes the two attempts and suggests a next step. Compare each claim with the local trace. The temporary lookup failure is simulated even in live mode.",
+  "edit": "Open 11-debug/starter.py. In route, return lookup only for a timeout with fewer than two attempts. Return END for every other condition.",
+  "verify": "Initially Original ends at 1 timeout. With your change it reaches 2 eligible. An unknown ID must stop after one attempt. Two timeouts must still stop the graph.",
+  "explain": "Why is an unknown course different from an unavailable catalog? What evidence would you need before saying the learner lacks a prerequisite?",
+  "challenge": "In a copy of the Change case, set timeouts to 1 and leave CS999 in place. Predict both events and verify the final status. Restore the fixture afterward.",
+  "fix": "If you see extra attempts for CS999, check that the retry condition requires both timeout and remaining budget. The local test raises ToolException intentionally. You do not need to disconnect your network.",
+  "caption": "Original. A single retry turns a simulated timeout into a verified result.",
+  "alt": "The first lookup times out and the second finds CS201 eligible. Two attempts leave no missing course.",
+  "change_caption": "Change. An unknown code ends the search after one catalog lookup.",
+  "change_alt": "CS999 returns unknown on attempt one. Simulated timeouts is zero. Missing remains unverified.",
+  "objectives": [
+    "Read graph updates as an ordered trace.",
+    "Retry one simulated tool failure.",
+    "Separate missing data from unavailable evidence."
+  ],
+  "steps": [
+    "Read Course and Simulated timeouts. The second value is the number of failures to inject into this exercise.",
+    "Match the event numbers in Trace to the Attempts count. The first timeout did not establish eligibility.",
+    "Read Final status and Missing together. The second attempt reached the real local catalog check.",
+    "Read Draft and identify which trace event supports its recommendation."
+  ],
+  "submit": [
+    "Your route function and a trace for each of the three cases.",
+    "One new test covering a timeout followed by an unknown course.",
+    "A short explanation of the status a student should see when both attempts fail."
+  ],
+  "rubric": [
+    "Retries the first timeout only.",
+    "Stops immediately for an unknown code.",
+    "Keeps unverified eligibility separate from blocked eligibility.",
+    "Uses an additional trace to justify the policy."
+  ],
+  "terms": {
+    "Trace": "An ordered record of the steps taken and their results.",
+    "Timeout": "A request did not return a result in the allowed time. This exercise simulates that condition.",
+    "ToolException": "A LangChain exception a tool can raise to report a controlled failure.",
+    "Retry": "An additional attempt to complete the same operation."
+  }
+}

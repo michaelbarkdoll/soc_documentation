@@ -1,0 +1,50 @@
+{
+  "id": "02",
+  "title": "Compare prompts and streamed replies",
+  "minutes": 70,
+  "question": "What changes when you ask the same database question in a different style?",
+  "context": "A student needs a short explanation before class and a practice question afterward. Keep the course fixed. Change the instruction and reconstruct each answer as the text arrives.",
+  "prerequisites": "Lab 01 or equivalent experience with Python strings, loops and a chat client.",
+  "predict": "The system asks for a beginner sentence. The human asks about CS210. Which message should change if you want a question about the same course instead?",
+  "normal": "Roles reads system then human. The offline stream delivers 31 pieces. Combining them gives the same sentence as invoke.",
+  "change": "The human question still asks about CS210. The new style produces a practice question ending in a question mark. The offline replay also has 31 pieces.",
+  "error": "One space arrives. Text pieces reads 1 but Stream reads (blank). Comparison reports Review because there is no readable answer.",
+  "live": "Stream one Qwen4 answer. Compare the number of pieces with the offline count. The live run uses one request and omits the extra whole-answer comparison.",
+  "edit": "In collect, remove the slices that keep only the first piece. Count all nonempty pieces and join them in order with an empty separator.",
+  "verify": "The starter shows C and Review. After editing, look for 31 pieces, a complete sentence and Same as invoke. The blank case must still report an error.",
+  "explain": "Both saved replies have the same length. Why does that tell you little about their meaning or the number of pieces in a live stream?",
+  "challenge": "Test collect with the pieces My, a leading space followed by course, and an exclamation mark. Insert two empty pieces. Predict the count and show where the space belongs.",
+  "fix": "If words run together, check whether you stripped each piece. Preserve spaces inside the reply. Strip the assembled text only when checking for a blank answer.",
+  "caption": "The stream rebuilds the CS210 sentence from 31 saved pieces.",
+  "alt": "The Original result lists system then human and 31 text pieces. The complete sentence matches invoke.",
+  "change_caption": "The style asks for a practice question while the course stays fixed.",
+  "change_alt": "The Change result keeps the CS210 question and returns a new question about querying a table.",
+  "objectives": [
+    "Separate the system instruction from the human question.",
+    "Fill a LangChain message template with named values.",
+    "Reconstruct streamed text and compare it with a complete reply."
+  ],
+  "steps": [
+    "Read Roles in order. The system message sets the style and the human message asks about the course.",
+    "Compare Style with Question. Find the style and course placeholders in PROMPT.",
+    "Read the complete Stream aloud. Count its spaces and punctuation as characters.",
+    "Find Comparison. The offline run replays the same answer once with invoke and once with stream."
+  ],
+  "submit": [
+    "A copy of collect with a three-piece test.",
+    "The two styles and the human question they share.",
+    "A short explanation of the blank result and the difference between saved and live streams."
+  ],
+  "rubric": [
+    "Distinguishes roles accurately.",
+    "Keeps the human question fixed between runs.",
+    "Preserves whitespace when rebuilding text.",
+    "Explains why piece count alone cannot validate an answer."
+  ],
+  "terms": {
+    "Role": "A label that tells the model who supplied each message.",
+    "Template": "A reusable message with named spaces for values such as the course code.",
+    "Stream": "A sequence of answer pieces delivered as they become available.",
+    "Invoke": "A method that runs a step and returns its complete result."
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "10",
+  "title": "Pause a plan for human review",
+  "minutes": 75,
+  "question": "If a learner edits an eligible proposal, is the replacement automatically eligible?",
+  "context": "A student wants to change a plan from CS201 to CS210. The graph pauses for an answer, checks the replacement, then asks for a fresh decision. Rehearse with saved choices first, then type your own. Approval changes a fictional plan only.",
+  "prerequisites": "Labs 07 and 09. Know how a thread ID locates saved state and how a conditional edge chooses a route.",
+  "predict": "The learner completed CS101 and requests CS201. Predict how many decisions the reviewer must make to switch to CS210 and approve it.",
+  "normal": "The scripted reviewer edits CS201 to CS210. After a second eligibility check the graph pauses again. A separate approval selects CS210. Responses is 2.",
+  "change": "A single rejection ends the review. History starts with CS201 eligible, yet Approved plan says none. Eligibility alone cannot approve a plan.",
+  "error": "The replacement CS301 requires CS201. The original proposal was never completed. The graph blocks the edit before a second review. No plan is approved.",
+  "live": "Qwen4 turns the decision history into one sentence. Check the direction of the edit and the approved course. The graph has already recorded the decision before drafting.",
+  "edit": "Edit follow_up in 10-approval/starter.py. Return lookup for the edited decision so a replacement gets checked. Return END for every other decision.",
+  "verify": "The starter stops after editing. Your version must show CS210 eligible before approved. Confirm a rejection ends the graph and an edit to CS301 is blocked.",
+  "explain": "What could go wrong if approval for the original plan automatically transferred to an edited course?",
+  "challenge": "Run python 10-approval/review.py in the terminal. Type edit CS210, press Enter, then type reject. Compare this history with the scripted approval. Run again with edit CS301 and explain why there is no second prompt.",
+  "fix": "If a choice has no effect, check that the same thread ID accompanies the pause and the resume command. For typed choices use review.py. The three browser cases always replay saved answers.",
+  "caption": "Original. The reviewer checks the edited course before approving it.",
+  "alt": "History records CS201 eligible, edit CS210, CS210 eligible and approved. Two responses approve CS210.",
+  "change_caption": "Change. An eligible proposal still requires the reviewer’s permission.",
+  "change_alt": "The reviewer rejects CS201 after one response. Approved plan reads none.",
+  "objectives": [
+    "Pause an eligible plan using interrupt.",
+    "Resume with an approval, edit or rejection.",
+    "Recheck an edit before asking for a new decision."
+  ],
+  "steps": [
+    "Read Paused on. The graph checks CS201 before asking the reviewer anything.",
+    "Confirm Choices says Scripted rehearsal. Open 10-approval/data/cases.json and find edit followed by approve.",
+    "Read History left to right. Find the second eligibility result between the edit and approval.",
+    "Compare Responses with Approved plan. One response requested a change. The other authorized CS210."
+  ],
+  "submit": [
+    "Your follow_up function and all three scripted histories.",
+    "A transcript of a choice you typed in review.py using only fictional course codes.",
+    "An explanation of the second check and the stopping rule for rejection."
+  ],
+  "rubric": [
+    "Routes edits through a fresh check.",
+    "Requires a separate approval for an eligible replacement.",
+    "Leaves blocked or rejected plans empty.",
+    "Distinguishes the scripted rehearsal from a typed choice."
+  ],
+  "terms": {
+    "Interrupt": "A pause that stores work until a matching reply arrives.",
+    "Resume command": "A message that supplies the reviewer’s answer to a paused graph.",
+    "In-memory saver": "A temporary store that disappears when the program exits.",
+    "Approval": "A reviewer’s permission to keep a proposal in this exercise. It never enrolls anyone."
+  }
+}

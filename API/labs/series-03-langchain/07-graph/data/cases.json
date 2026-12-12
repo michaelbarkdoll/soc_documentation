@@ -1,0 +1,22 @@
+{
+  "normal": {
+    "course": " cs201 ",
+    "completed": [
+      "CS101"
+    ],
+    "reply": "You can plan CS201 because you completed CS101."
+  },
+  "change": {
+    "course": "CS301",
+    "completed": [
+      "CS101"
+    ],
+    "reply": "Complete CS201 before planning CS301."
+  },
+  "error": {
+    "course": "CS999",
+    "completed": [
+      "CS101"
+    ]
+  }
+}

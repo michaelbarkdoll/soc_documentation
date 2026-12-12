@@ -1,0 +1,17 @@
+{
+  "normal": {
+    "question": "Use the tool to check CS301 for a fictional learner who has completed only CS101.",
+    "request": {"course": "CS301", "completed": ["CS101"]},
+    "reply": {"course": "CS301", "completed": ["CS101"]}
+  },
+  "change": {
+    "question": "Use the tool to check CS301 for a fictional learner who has completed CS101 and CS201.",
+    "request": {"course": "CS301", "completed": ["CS101", "CS201"]},
+    "reply": {"course": "CS301", "completed": ["CS101", "CS201"]}
+  },
+  "error": {
+    "question": "Use the tool to check CS301 for a fictional learner who has completed only CS101.",
+    "request": {"course": "CS301", "completed": ["CS101"]},
+    "reply": {"course": "CS301", "completed": "CS101"}
+  }
+}

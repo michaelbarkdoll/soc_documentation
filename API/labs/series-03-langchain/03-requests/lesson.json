@@ -1,0 +1,50 @@
+{
+  "id": "03",
+  "title": "Validate a typed course request",
+  "minutes": 80,
+  "question": "Should a planning assistant accept a credit limit written as a string of digits?",
+  "context": "A student asks for CS301 in the fall with a 12-credit limit. The next step expects a small record it can trust. Use Pydantic to check the shape, then compare the values with the original request.",
+  "prerequisites": "Lab 02 or familiarity with Python dictionaries, functions and message templates.",
+  "predict": "Compare the number 12 with the text “12”. Both look like twelve on screen. Which one should a strict integer field accept?",
+  "normal": "The assistant extracts CS301, fall and a credit limit of 12. Validation reads Accepted. Check all three against the original question.",
+  "change": "The request changes to spring and 9 credits. Validation still reads Accepted. CS301 stays the same.",
+  "error": "The reply puts quotation marks around 12. Validation reads Rejected. The error names max_credits and int_type before any plan is built.",
+  "live": "Qwen4 extracts the three fields from one fictional question. Check the returned values against the question. A typed reply can still misread the term.",
+  "edit": "In CourseRequest, set strict=True and extra=\"forbid\" inside ConfigDict. Give max_credits a Field with inclusive limits of 1 and 18.",
+  "verify": "Before the edit, the starter accepts the quoted 12 in Error. After the edit it rejects that value while Original and Change still pass.",
+  "explain": "Would a request for CS999 in fall with 12 credits pass the type checks? Explain which separate step should decide whether the course exists.",
+  "challenge": "Try limits of 0, 1, 18 and 19. Then keep a valid credit limit and change only the extracted term to spring. Distinguish a type or range failure from a wrong but well-formed value.",
+  "fix": "If the quoted number is still accepted, check that strict=True is inside model_config. If 18 fails, use le for an inclusive upper limit.",
+  "caption": "The validated record preserves CS301, fall and the 12-credit limit.",
+  "alt": "The Original result pairs the fall request with CS301, a credit limit of 12 and an Accepted status.",
+  "change_caption": "Changing two values tests that extraction follows the question.",
+  "change_alt": "The Change result shows CS301 in spring with a credit limit of 9. Validation is Accepted.",
+  "objectives": [
+    "Extract course, term and credit limit from a chat reply.",
+    "Reject wrong types, extra fields and out-of-range values.",
+    "Compare a validated record with the original question."
+  ],
+  "steps": [
+    "Read Question first and copy the course, term and number onto three lines.",
+    "Match each line with Course, Term and Credit limit.",
+    "Open data/cases.json. In the normal reply, look for 12 without quotation marks.",
+    "Read Validation. Then compare the extracted values with the labeled example to catch a change in meaning."
+  ],
+  "submit": [
+    "Your edited CourseRequest class.",
+    "A table of the four boundary tests and one quoted number.",
+    "One example of a valid record that misreads a request."
+  ],
+  "rubric": [
+    "Extracts all three fields.",
+    "Rejects incompatible types and extra fields.",
+    "Tests both endpoints and both out-of-range values.",
+    "Explains the separate meaning check."
+  ],
+  "terms": {
+    "JSON": "A text format for structured values such as objects, lists, numbers and strings.",
+    "Pydantic": "A Python library that checks data against declared types and rules.",
+    "Schema": "A description of the allowed fields, types and values in a record.",
+    "Strict validation": "A check that rejects incompatible data types instead of converting them."
+  }
+}
