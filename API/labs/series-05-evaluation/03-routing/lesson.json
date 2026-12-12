@@ -1,0 +1,35 @@
+{
+  "title": "Score structured replies and routing",
+  "minutes": 60,
+  "question": "What can go wrong after a JSON reply parses successfully?",
+  "objective": "Score the response format, numeric evidence and routing decision with separate denominators.",
+  "prereq": "Python dictionaries, conditional statements and Lab 01’s passage IDs.",
+  "concepts": {
+    "JSON": "A text format for data. The number 429 differs from the string “429”.",
+    "Contract": "The required fields and types. Here the only key is status, with an HTTP integer or null.",
+    "Routing": "Choosing which service queue should handle a question.",
+    "Denominator": "The number of eligible examples in a fraction."
+  },
+  "predict": "Open 03-routing/data/cases.json. Q4 returns 429 as an integer. Read C1 in the bundled corpus. Which check should fail?",
+  "inspect": [
+    "Read Valid JSON and Status contract. Q5 quotes its number and Q6 has a trailing comma.",
+    "Find Chat API failures. Q7 has no chat reply, but it does have a route. Count its route only.",
+    "For Correct codes, use Q1, Q4, Q5 and Q6. Q2 and Q3 require null, so they belong only in the broader claim score."
+  ],
+  "expected": "The replay gives 5/6 valid JSON, 4/6 contracts, 1/4 correct codes and 6/7 correct routes, with one chat failure.",
+  "change": "Correct only the Q4 claim from 429 to 400, the response for unsupported medium reasoning effort in C1.",
+  "changed": "Correct codes rise to 2/4 and all claims to 4/6. Syntax stays at 5/6 and routing at 6/7.",
+  "live": "D3-Nano routes Q1. Qwen4 extracts a status from E1. Look for limits and the integer 429. Score the two outputs separately from replay.",
+  "fix": "If Q5 passes, check the value type before any conversion. If you get seven chat replies, remove the failed request from that denominator.",
+  "challenge": "Replace Q4 with a duplicate status key. Can a syntactically readable object violate the contract even when the last number is correct?",
+  "submit": "Provide four fractions, a short explanation of Q4 and Q7, and a new test for a misleading number.",
+  "rubric": [
+    "Separate parsing, contract and numeric correctness.",
+    "Use the correct denominator for each route and answer.",
+    "Explain the changed result and supply an edge case."
+  ],
+  "alt": "The offline report shows 5/6 valid JSON, 1/4 correct codes, 6/7 correct routes and one failed chat request.",
+  "alt_change": "After fixing Q4, two of four codes and four of six total claims pass. Six of seven routes remain correct.",
+  "caption": "A readable number can still contradict its source.",
+  "caption_change": "Correcting one claim leaves routing and syntax unchanged."
+}

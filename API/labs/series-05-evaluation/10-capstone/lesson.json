@@ -1,0 +1,35 @@
+{
+  "title": "Decide whether to release",
+  "minutes": 100,
+  "question": "Can a revision improve accuracy and still deserve a hold?",
+  "objective": "Compare two frozen selectors on unseen cases and write a decision supported by errors, uncertainty and examples.",
+  "prereq": "Labs 01–09, paired counts and fractions. Preserve the held-out cases until the policy is frozen.",
+  "concepts": {
+    "Freeze": "A record of exact files and settings made before looking at test results.",
+    "Held-out case": "A question reserved for final evaluation and never used for tuning.",
+    "Wilson interval": "A range showing sampling uncertainty for a proportion under a binomial model.",
+    "Tie": "A paired case where both versions are right or both are wrong."
+  },
+  "predict": "Before opening the held-out file, write down Lab 09’s release conditions. Could one unsupported answer outweigh two improvements?",
+  "inspect": [
+    "Read 09-gate/data/versions.json and 09-gate/data/policy.json. The runner checks 10-capstone/data/freeze.json before evaluating either selector.",
+    "After the first run, open 10-capstone/data/held-out.json. Compare H7, H8 and H9 with the original passages. Mark which errors B fixes and which it shares with A.",
+    "Count only paired outcomes in Wins / losses / ties. Report B’s Wilson interval with the number of questions and explain why a classroom set may differ from real traffic."
+  ],
+  "expected": "A scores 7/10 and B scores 9/10, but B fails 1/4 refusals, so the gate holds.",
+  "change": "Simulate a missing result for H7 in B and recompute the decision without scoring the missing answer.",
+  "changed": "B now scores 9/9 with 0/3 failed refusals, but 1/10 results is missing and the gate still holds.",
+  "live": "Two Qwen4 calls run frozen prompts A and B on the same questions. Compare the live pair separately from local search. Preserve errors and resist tuning on these cases.",
+  "fix": "If a freeze check fails, restore the distributed files from a fresh ZIP. Edit only interval in 10-capstone/starter.py and leave the reference files unchanged.",
+  "challenge": "Draft a new question family for a future independent test. Explain why tuning on H7 would use up the current holdout.",
+  "submit": "Write a release or hold memo with counts, paired changes, two examples, missing results, uncertainty, limitations and a next test.",
+  "rubric": [
+    "Reproduce the frozen pair with honest denominators.",
+    "Explain two cases, paired changes and uncertainty.",
+    "Apply the policy and justify a follow-up test."
+  ],
+  "alt": "The local comparison improves from seven to nine correct out of ten. One bad refusal leads to HOLD. The 95% interval spans 59.6% to 98.2%.",
+  "alt_change": "Nine of nine observed answers are correct but one result is missing. The decision remains HOLD.",
+  "caption": "Two gains leave one critical error unresolved.",
+  "caption_change": "Losing the hardest case creates an apparent perfect score."
+}

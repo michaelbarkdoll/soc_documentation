@@ -1,0 +1,35 @@
+{
+  "title": "Measure retrieval before and after reranking",
+  "minutes": 65,
+  "question": "Can a second ranking stage recover evidence that never reached it?",
+  "objective": "Calculate recall at two cutoffs and mean reciprocal rank on the same answerable questions.",
+  "prereq": "Python lists, indexing, fractions and the passage IDs from Lab 01.",
+  "concepts": {
+    "Shortlist": "The four passages retained after initial retrieval.",
+    "Reranking": "Sorting those same candidates again for relevance.",
+    "Recall at k": "With one target per question, the share of answerable questions whose target appears in the first k positions.",
+    "Mean reciprocal rank (MRR)": "Average of 1 divided by the correct position, using zero for a miss."
+  },
+  "predict": "Find R1 in 04-retrieval/data/rankings.json. If A1 moves from second to first, what happens to recall at one and at two?",
+  "inspect": [
+    "Read R1 before. The target A1 starts second. Its reciprocal rank is 1/2.",
+    "Use indices 1, 0, 3, 2 on that list, starting at zero. Check R1 after. The first result now earns 1.",
+    "Track R2 to R4. Count the missing R4 target as zero. Exclude R5 because a parking question has no relevant passage."
+  ],
+  "expected": "Synthetic recall at one rises from 1/4 to 2/4, and MRR over four positions rises from 0.4375 to 0.6250.",
+  "change": "Raise the recall cutoff from one to two while keeping both candidate orders fixed.",
+  "changed": "Recall at two rises from 2/4 to 3/4. MRR stays at 0.4375 before and 0.6250 after because it still uses all four positions.",
+  "live": "Qwen3 embeds the apartment question and 12 passages, then the SIU reranker reorders the top four. Locate A1 in each list and compute both reciprocal ranks for this one question.",
+  "fix": "If MRR becomes 1.0 after ranking, include misses as zero and keep R2 at position two. Returned indices start at zero, but rank starts at one.",
+  "challenge": "Compute recall at four on both orders. Explain which stage would need to change to recover R4.",
+  "submit": "Report both recall comparisons, the four reciprocal ranks at each stage and one example where reranking hurt.",
+  "rubric": [
+    "Use the same four answerable questions and map returned indices correctly.",
+    "Compute recall and MRR with misses included.",
+    "Explain one gain, one loss and the missing-candidate limit."
+  ],
+  "alt": "At cutoff one the hit count rises from one to two of four. R1 moves A1 from second to first.",
+  "alt_change": "At cutoff two recall rises from two to three of four. The mean reciprocal ranks remain 0.4375 and 0.6250.",
+  "caption": "One apartment question illustrates how rank changes credit.",
+  "caption_change": "A larger cutoff changes recall without changing the lists."
+}

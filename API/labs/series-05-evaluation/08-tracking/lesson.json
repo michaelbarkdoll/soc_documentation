@@ -1,0 +1,36 @@
+{
+  "title": "Trace a decision in MLflow",
+  "minutes": 75,
+  "question": "Can you reconstruct a selection without saving the question or a key?",
+  "objective": "Log two versioned runs in local MLflow and verify each trace using only seven approved fields.",
+  "prereq": "Lab 07, the pinned MLflow installation and permission to write to the extracted lab folder.",
+  "concepts": {
+    "Run": "A record of one experiment with settings and measurements.",
+    "Trace": "An ordered account of operations. A span records one operation.",
+    "Projection": "A new record containing only explicitly chosen fields.",
+    "Hash": "A fingerprint of the exact selector settings."
+  },
+  "predict": "Which fields would let you check whether T1 improved without storing the original message?",
+  "inspect": [
+    "Open 08-tracking/data/example.json. Locate case T1, reference A1 and the review note that must stay out of the log.",
+    "Check Selection, Exact match and Trace read back. The local database is 08-tracking/.tracking/runs.db.",
+    "Run python 08-tracking/view.py and visit http://127.0.0.1:5055. Choose SIU S05, Model training, then Runs. Open replay-A. In Traces, choose T1 to see score-selector.",
+    "Compare the version parameter and exact_match metric with the report. Stop the viewer with Ctrl+C before continuing."
+  ],
+  "expected": "Run replay-A records seven approved fields, selects A2 and scores 0/1 against A1.",
+  "change": "Record version B for the same case and reopen the viewer to compare the runs.",
+  "changed": "Run replay-B selects A1 and scores 1/1, with a new version hash and the same seven-field limit.",
+  "live": "One Qwen4 selection on T1 uses public passages. The child process receives only approved fields. Find the live run by its model name and compare the trace with the replay.",
+  "fix": "If Missing fields is 5, complete project in 08-tracking/starter.py. Keep the raw question, review note and credentials out of the seven fields.",
+  "challenge": "Add a fictional private note to a copy of the input row. Write a test that proves it cannot reach the projected record.",
+  "submit": "Submit the two version hashes, selection changes, seven allowed fields and redaction test. Leave the database on your computer.",
+  "rubric": [
+    "Read back two runs and their traces.",
+    "Verify the projection and test a rejected field.",
+    "Explain what the one-case result can establish."
+  ],
+  "alt": "MLflow reads back run replay-A and span score-selector. Seven fields record A2 and zero correct out of one.",
+  "alt_change": "Run replay-B retains seven fields, changes its hash, selects A1 and scores one out of one.",
+  "caption": "The first run can be verified without storing the message.",
+  "caption_change": "A second version improves this one case."
+}

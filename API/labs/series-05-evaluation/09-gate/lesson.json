@@ -1,0 +1,35 @@
+{
+  "title": "Catch a regression in CI",
+  "minutes": 65,
+  "question": "Should six correct answers out of seven let a dangerous bug through?",
+  "objective": "Set a measurable release policy and prove that offline automated checks block a known false answer.",
+  "prereq": "Labs 01 and 05, Python comparisons and an understanding of unknown questions.",
+  "concepts": {
+    "Release gate": "A set of checks that must all pass before a change advances.",
+    "Regression": "A new failure in behavior that previously worked.",
+    "CI": "Continuous integration. A service runs the checks whenever code changes.",
+    "Exit code": "The number a process returns to its caller. Zero means success here."
+  },
+  "predict": "If the accuracy floor is 85%, does a 6/7 score guarantee permission to release?",
+  "inspect": [
+    "Open 09-gate/data/policy.json. Find the minimum of seven completed rows, the 0.85 accuracy floor and the requirement for at least two unknowns.",
+    "Check G6 and G7 in 09-gate/data/development.json. Compare their reference IDs with the report. No wrong refusal decisions on unknowns or API failures are allowed.",
+    "Run python runner.py --gate. Read PASS, then check $LASTEXITCODE in PowerShell or echo $? in Bash. Expect 0."
+  ],
+  "expected": "The revision passes with 7/7 exact selections, 0/2 failed refusals and no API errors.",
+  "change": "Force the original first search result back into G6 to reproduce the campus parking mistake.",
+  "changed": "A1 replaces NONE. The 6/7 accuracy exceeds 85%, but 1/2 failed refusals makes the decision HOLD.",
+  "live": "One Qwen4 call selects passage IDs for all seven development questions using the revised prompt. Score the response separately. An API outage supplies no accuracy evidence.",
+  "fix": "If the starter still passes 6/7, edit decide in 09-gate/starter.py to enforce every policy limit. Run python runner.py --gate --inject and expect exit 1.",
+  "challenge": "Simulate a missing unknown and a gateway error in separate pytest cases. Explain why neither reduced sample should pass.",
+  "submit": "Provide the policy, clean and injected scores, both exit codes and a short note explaining the failed criterion.",
+  "rubric": [
+    "Apply the five limits to completed cases.",
+    "Show a passing gate and a blocked regression.",
+    "Explain why coverage and refusal checks matter."
+  ],
+  "alt": "The healthy gate passes seven of seven, refuses both unknowns and selects A1 for the apartment.",
+  "alt_change": "The gate holds at six of seven because G6 selects A1. One of two unknowns receives a false answer.",
+  "caption": "The clean run gives CI a positive control.",
+  "caption_change": "The injected bug fails a safety condition even above the accuracy floor."
+}

@@ -1,0 +1,10 @@
+{
+  "01-baseline/baseline/lab.py": "0d087daf5ea120b797af4d5f4435a27dec9571e7521c14e22ea6dc652773e86d",
+  "01-baseline/baseline/corpus.md": "99b79a08d642c851b2b9130c5156bfaa802304bca5744daf0b1ae025235130c3",
+  "06-judge/solved.py": "d104930b270c0de76ebb249fd77187486b3595d874e6a795ea3c310ee6dc11e7",
+  "09-gate/solved.py": "822b6dc083bf10e9b666690b53008b519c1bfd050b599e67d536445fb019e05f",
+  "09-gate/data/versions.json": "abaced65b31cd16083f035c626b1706a120c945311a9ab33fa3e7632fdcc053d",
+  "09-gate/data/policy.json": "4c0bdafcf640ef542d28418fbdbabae78f2554c41684e7cb59de153a30910e16",
+  "10-capstone/data/held-out.json": "86f71ab3bbcc625fe723e3628d6ed0ed4aa7e9d5da41926f858d22d4ddc5a090",
+  "10-capstone/solved.py": "cb2136607a32d1de3e8cdce44100308c345f61f9785a53cc6a952a92a935d35b"
+}

@@ -1,0 +1,9 @@
+[
+  {"id":"G1","question":"How do I connect to the gateway from home?","reference":"A1"},
+  {"id":"G2","question":"Which Qwen4 reasoning effort settings are supported?","reference":"C1"},
+  {"id":"G3","question":"How do I list the available models?","reference":"B1"},
+  {"id":"G4","question":"What should I do about HTTP 429?","reference":"E1"},
+  {"id":"G5","question":"Where can I buy a parking pass?","reference":"NONE"},
+  {"id":"G6","question":"Where can I buy a parking pass on campus?","reference":"NONE"},
+  {"id":"G7","question":"I need access from my apartment.","reference":"A1"}
+]

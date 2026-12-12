@@ -1,0 +1,12 @@
+[
+  {"id":"D1","split":"dev","family":"remote","question":"How do I connect to the gateway from home?"},
+  {"id":"D2","split":"dev","family":"remote","question":"I need access from my apartment."},
+  {"id":"D3","split":"dev","family":"parking","question":"Where can I buy a parking pass?"},
+  {"id":"D4","split":"dev","family":"parking","question":"Where can I buy a parking pass on campus?"},
+  {"id":"D5","split":"dev","family":"models","question":"How do I list the available models?"},
+  {"id":"D6","split":"dev","family":"models","question":"Which GET request lists model IDs for my key?"},
+  {"id":"H1","split":"practice","family":"endpoint","question":"Which base address belongs in my OpenAI-compatible tool?"},
+  {"id":"H2","split":"practice","family":"endpoint","question":"What URL should I use for a client that expects a versioned endpoint?"},
+  {"id":"H3","split":"practice","family":"transit","question":"When does the campus bus stop running?"},
+  {"id":"H4","split":"practice","family":"transit","question":"What time does the last shuttle leave?"}
+]

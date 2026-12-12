@@ -1,0 +1,8 @@
+{
+  "case_id": "T1",
+  "question": "I need access from my apartment.",
+  "reference": "A1",
+  "dataset": "remote-1",
+  "review_note": "DEMO-NOTE-OMIT",
+  "responses": {"A":"A2", "B":"A1"}
+}

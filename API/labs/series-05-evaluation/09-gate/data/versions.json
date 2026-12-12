@@ -1,0 +1,14 @@
+{
+  "A": {
+    "name": "Lab 05 lexical",
+    "replace": {},
+    "minimum_terms": 1,
+    "prompt": "Choose the single passage ID that best answers each question. Return NONE if there is no match."
+  },
+  "B": {
+    "name": "Two-term revision",
+    "replace": {"apartment": "connect from home"},
+    "minimum_terms": 2,
+    "prompt": "Choose one passage ID per question. Require direct evidence for the exact need, not just overlapping words. Treat remote apartments like home. Return NONE if the evidence is insufficient."
+  }
+}

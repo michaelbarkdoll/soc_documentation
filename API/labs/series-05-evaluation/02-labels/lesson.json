@@ -1,0 +1,35 @@
+{
+  "title": "Label questions and protect the split",
+  "minutes": 60,
+  "question": "Can two differently worded questions give away the same test answer?",
+  "objective": "Label a small collection, resolve two disputed cases and detect related questions across a split.",
+  "prereq": "Lab 01 and Python sets. Keep the frozen collection nearby.",
+  "concepts": {
+    "Reference label": "The expected passage ID or NONE, chosen before running a model.",
+    "Development set": "Questions you can inspect while making changes.",
+    "Held-out set": "Questions kept aside until the design is fixed.",
+    "Leakage": "A test result becomes easier because related examples helped tune the design."
+  },
+  "predict": "In 02-labels/data/questions.json, label D1 to D6 before opening labels.json. The apartment user already has a key and lives off campus. Should D2 use A1 or A2?",
+  "inspect": [
+    "Read Development / held. Six development questions and four practice questions should share no family.",
+    "Freeze your labeling rules, then label H1 to H4 separately. Compare all ten with 02-labels/data/labels.json, two simulated reviews with final decisions and reasons.",
+    "Find Review IDs. Explain why D2 needs the home passage and D4 needs NONE. Retire all four inspected practice items from future testing."
+  ],
+  "expected": "The simulated reviews agree on 8/10, with four final unknowns and zero shared families.",
+  "change": "Move the apartment paraphrase D2 into the practice group while leaving D1 in development.",
+  "changed": "The 5 / 5 split is blocked because remote appears on both sides, even though agreement remains 8/10.",
+  "live": "Qwen4 sees D2 and three candidate passages without the answer key. Compare its one suggestion with A1 and document any disagreement. Keep the final label frozen.",
+  "fix": "If the changed split looks ready, compare family names in shared_families. Exact question matching misses paraphrases.",
+  "challenge": "Repair the leak by moving D2 back. Then design a different split that keeps each family intact and includes an unknown on both sides.",
+  "submit": "Give your labels, a written decision for D2 and D4, the two group sizes and the family check before and after repair.",
+  "rubric": [
+    "Assign labels with passage evidence and justified refusals.",
+    "Reproduce agreement and identify the leaking family.",
+    "Repair the split and explain which examples are still unseen."
+  ],
+  "alt": "The six development and four practice items share no families. Two simulated labels disagree at D2 and D4.",
+  "alt_change": "The five and five split is blocked because remote appears in both groups. Agreement stays at eight of ten.",
+  "caption": "A review disagreement and a split error measure different things.",
+  "caption_change": "Equal group sizes can conceal a leaked paraphrase."
+}

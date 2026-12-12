@@ -1,0 +1,35 @@
+{
+  "title": "Audit citations, support and refusals",
+  "minutes": 65,
+  "question": "Can a real citation support an answer to the wrong question?",
+  "objective": "Separate citation validity, exact source support, question relevance and appropriate refusals.",
+  "prereq": "Python strings, dictionaries and the answerable and unknown labels from Lab 02.",
+  "concepts": {
+    "Citation": "A passage ID such as [C2] placed after the answer.",
+    "Support": "Here a quote must match the first sentence of the cited passage exactly.",
+    "Relevance": "The cited passage must answer this question.",
+    "Correct refusal": "An explicit NONE when the collection has no answer."
+  },
+  "predict": "Open 05-grounding/data/answers.json. G2 names C2 and gives 4,096 tokens. Does that number describe the context window or the suggested output budget?",
+  "inspect": [
+    "Read Valid citations. Four cases attempt answers. G3 cites a passage outside its supplied list.",
+    "Check Supported quotes against 01-baseline/baseline/corpus.md. G2 changes the number. G5 quotes A2 accurately but answers a parking question.",
+    "Find Correct refusals. Compare G4 with G5, then explain why G6 is a needless refusal."
+  ],
+  "expected": "Only 2/6 are correct overall. Citations pass 3/4, quotes pass 2/4 and correct refusals pass 1/2.",
+  "change": "Replace the 4,096 in G2 with 131,072 and leave the citation and every other response intact.",
+  "changed": "Correct answers reach 3/6 and supported quotes reach 3/4. Citations stay at 3/4 and correct refusals stay at 1/2.",
+  "live": "Qwen4 receives G2 and two passages. Check whether it copies the full first sentence of C2 with [C2]. A paraphrase may be true but still violate this exact-copy task.",
+  "fix": "If G5 earns full credit, check the question label after checking the quote. If no refusals are eligible, report that absence instead of a percentage.",
+  "challenge": "Repair G5 with NONE. Predict the new denominator for citation checks and explain why the number of supported quotes can fall.",
+  "submit": "Classify G2, G3, G5 and G6. Record the four fractions before and after the edit and discuss one limitation of exact matching.",
+  "rubric": [
+    "Distinguish a valid ID from an exact supporting quotation.",
+    "Use separate denominators for answers and refusals.",
+    "Explain the misleading citation and test a second repair."
+  ],
+  "alt": "Two of six cases pass. Three of four citations and two of four quotations pass. One of two unknowns is refused.",
+  "alt_change": "Correcting G2 raises both correct answers and supported quotes to three, leaving G3, G5 and G6 unresolved.",
+  "caption": "A citation check alone misses the incorrect context size.",
+  "caption_change": "The number repair fixes G2, but three distinct errors remain."
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "id":"G1",
+    "question":"How do I connect from my apartment?",
+    "reference":"A1",
+    "candidates":["A1","A2"],
+    "answer":"To use the gateway from home or another off-campus location, connect to the SIU VPN first. [A1]"
+  },
+  {
+    "id":"G2",
+    "question":"What is the size of the Qwen4 context window?",
+    "reference":"C2",
+    "candidates":["C1","C2"],
+    "answer":"The Qwen4 context window holds 4,096 tokens across the prompt, history and answer. [C2]"
+  },
+  {
+    "id":"G3",
+    "question":"How do I list the available models?",
+    "reference":"B1",
+    "candidates":["B1","A2"],
+    "answer":"Send GET /v1/models to list the models available to your key. [C2]"
+  },
+  {
+    "id":"G4",
+    "question":"Where can I buy a parking pass on campus?",
+    "reference":"NONE",
+    "candidates":["A1","A2"],
+    "answer":"NONE"
+  },
+  {
+    "id":"G5",
+    "question":"How do I renew my parking pass?",
+    "reference":"NONE",
+    "candidates":["A1","A2"],
+    "answer":"Request an individual API key from the department. [A2]"
+  },
+  {
+    "id":"G6",
+    "question":"What can cause HTTP 429?",
+    "reference":"E1",
+    "candidates":["E1","A1"],
+    "answer":"NONE"
+  }
+]
