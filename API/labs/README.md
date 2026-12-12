@@ -2,17 +2,21 @@
 
 [Gateway setup](../README.md) · [Model guides](../model-guides/README.md) · [Test results and limits](TESTING.md) · [Download the repository ZIP](https://github.com/michaelbarkdoll/soc_documentation/archive/refs/heads/master.zip)
 
-Choose one of 14 projects, predict what should happen and run an example locally. Each guide includes a worked example, assignment, assessment rubric and extension.
+**[Download the illustrated student ZIP](https://github.com/michaelbarkdoll/soc_documentation/raw/refs/heads/master/API/downloads/SIU-AI-Gateway-Labs-Illustrated.zip)**. Extract it and open `START-HERE.html` for a searchable directory. Each project includes a walkthrough with screenshots and a **Solution** with the reasoning, code or worked example. Try a prediction first, then compare it with the solution. [PDF validation results](PDF-CHECKS.md) are listed by lab.
+
+Choose from [15 illustrated walkthroughs](#choose-a-project). Each one shows where to start, what to look for on screen and what to submit. You can try every project offline without an API key.
 
 **Prefer a chat interface?** [Lab 14. No-code automation with Hermes Desktop](14-hermes-desktop/README.md) takes 60–90 minutes. Check a weekly report, then optionally approve one click in a practice VM. For offline practice, extract the ZIP and double-click `API/labs/14-hermes-desktop/practice.html`. Skip the Python setup below.
 
-**First visit?** Start with [Lab 01](01-tutor/README.md) if you know Python loops, [Lab 03](03-semantic-search/README.md) if you want to work with vectors or [Lab 08](08-navigator/README.md) if you have studied graphs. You can complete the offline portion of every project without a key.
+**Learning Python?** Start with [Lab 1. Use a tutor](01-tutor/walkthrough.md). Follow the counter as it handles a score of 70, then repair the learner’s program. In [Lab 1A. Build a tutor](01a-build-a-tutor/walkthrough.md), you switch roles. You write three functions that decide what help a learner receives.
+
+**Already comfortable with loops?** Try [Lab 3 for vectors](03-semantic-search/walkthrough.md) or [Lab 8 for graphs](08-navigator/walkthrough.md).
 
 ## Run your first Python lab
 
 1. Install [Python](https://www.python.org/downloads/) 3.10 or newer with SQLite support. The main examples use the standard library. The optional container and supervised desktop activities have separate setup steps.
-2. At the [repository root](https://github.com/michaelbarkdoll/soc_documentation), choose **Code → Download ZIP**. Extract the ZIP, then open the extracted folder containing `API` and `ASA` in a terminal. If you use Git, clone the repository and open `soc_documentation` instead.
-3. Run the commands for your platform. Keep the entire `API/labs` folder together. The numbered projects share a launcher, gateway client and local web interface.
+2. Extract the course ZIP from your instructor. Alternatively, at the [repository root](https://github.com/michaelbarkdoll/soc_documentation), choose **Code → Download ZIP**. Open the extracted folder containing `API` in a terminal. If you use Git, open your `soc_documentation` checkout instead.
+3. Run the commands for your platform. Keep the entire `API/labs` folder together. Labs 01 through 13 share a launcher, gateway client and local web interface. [Lab 1A has its own commands](#start-lab-1a).
 
 **Windows PowerShell**
 
@@ -34,47 +38,60 @@ python3 run.py 01 --test
 python3 run.py 01 --web
 ```
 
-The tutor reports **3 of 6** passing examples in the deliberately faulty function. The separate test suite checks that the tutor detects the bug and should pass. Open the `http://127.0.0.1:…/` address printed by the last command, expand **Load a sample input**, select **Second hint with history** and choose **Run experiment**. Press **Ctrl+C** in your terminal when finished.
+The tutor reports **3 of 6** passing examples in the deliberately faulty function. The separate test suite checks that the tutor detects the bug and should pass. Open the `http://127.0.0.1:…/` address printed by the last command. Leave the editor unchanged and choose **Run experiment**. Find the **At cutoff** row and compare the expected count with the actual count. Then expand **Load a sample input**, select **Second hint with history** and run again. Press **Ctrl+C** in your terminal when finished.
 
-Replace `01` with any lab number. To try a custom case from `API/labs`, run `py -3 run.py 11 --text "rr 1"` on Windows or `python3 run.py 11 --text "rr 1"` on macOS or Linux. Compare the new schedule with the default `rr 2`.
+To switch projects, replace `01` with a two-digit number from `02` through `13`. For example, try `py -3 run.py 11 --text "rr 1"` on Windows or `python3 run.py 11 --text "rr 1"` on macOS or Linux. Compare the new schedule with the default `rr 2`. Lab 14 uses the [browser activity](14-hermes-desktop/walkthrough.md) for students.
+
+### Start Lab 1A
+
+From `API/labs`, run `cd 01a-build-a-tutor`. If that directory is missing from your ZIP, use the instructor’s course copy. Run the first two commands in your platform’s column.
+
+| What to do | Windows PowerShell | macOS or Linux |
+| --- | --- | --- |
+| Check the supplied app | `py -3 tutor.py --test` | `python3 tutor.py --test` |
+| Start the demo | `py -3 tutor.py` | `python3 tutor.py` |
+| Start your version after completing the three stages | `py -3 tutor.py --build` | `python3 tutor.py --build` |
+
+Open the printed address and check for **Demo / Offline**. Follow the [Lab 1A walkthrough](01a-build-a-tutor/walkthrough.md) to try the exercises, stop the server and edit `student.py`. Once the stage checks pass, use the last command and look for **Your build / Offline**. Press **Ctrl+C** to stop the server and use `cd ..` to return to `API/labs`.
 
 ## Choose a project
 
-Hours are estimates for the programming and evaluation work. Choose the project title for setup, code, tests and the rubric. On GitHub, use **Download raw file** if an Office file has no preview.
+Choose **Illustrated walkthrough** for step-by-step instructions and screenshots. Choose the project title for the full assignment, tests and grading rubric. Time estimates include programming and evaluation. On GitHub, use **Download raw file** if an Office file has no preview.
 
 ### Applied programming
 
 | Project | What you will do | Hours | Materials |
 | --- | --- | --- | --- |
-| [01. AI programming tutor](01-tutor/README.md) | Debug a boundary error and design hints that leave the fix to the student. | 3–5 | [Word](01-tutor/handout.docx) · [PDF](01-tutor/handout.pdf) · [Slides](01-tutor/instructor.pptx) |
-| [02. Intelligent IT help desk](02-help-desk/README.md) | Route tickets, measure escalation errors and draft a reply from evidence. | 4–6 | [Word](02-help-desk/handout.docx) · [PDF](02-help-desk/handout.pdf) · [Slides](02-help-desk/instructor.pptx) |
-| [03. Semantic search engine](03-semantic-search/README.md) | Compare keyword and vector search with mean reciprocal rank. | 4–6 | [Word](03-semantic-search/handout.docx) · [PDF](03-semantic-search/handout.pdf) · [Slides](03-semantic-search/instructor.pptx) |
-| [04. Ask your database](04-ask-your-database/README.md) | Generate SQL, constrain it and check course totals against a reference. | 5–8 | [Word](04-ask-your-database/handout.docx) · [PDF](04-ask-your-database/handout.pdf) · [Slides](04-ask-your-database/instructor.pptx) |
+| [01. Use an AI programming tutor](01-tutor/README.md) | Trace a grade counter, compare two hints and fix a boundary error. | 3–5 | [Illustrated walkthrough](01-tutor/walkthrough.md) · [Solution](01-tutor/solution.md) · [Word](01-tutor/handout.docx) · [PDF](01-tutor/handout.pdf) · [Slides](01-tutor/instructor.pptx) |
+| [1A. Build your own AI programming tutor](01a-build-a-tutor/README.md) | Decide which failure to show, adapt hints and check the numbers they cite. | 4–6 | [Illustrated walkthrough](01a-build-a-tutor/walkthrough.md) · [Solution](01a-build-a-tutor/solution.md) · [Word](01a-build-a-tutor/handout.docx) · [PDF](01a-build-a-tutor/handout.pdf) · [Slides](01a-build-a-tutor/instructor.pptx) |
+| [02. Intelligent IT help desk](02-help-desk/README.md) | Route tickets, measure escalation errors and draft a reply from evidence. | 4–6 | [Illustrated walkthrough](02-help-desk/walkthrough.md) · [Solution](02-help-desk/solution.md) · [Word](02-help-desk/handout.docx) · [PDF](02-help-desk/handout.pdf) · [Slides](02-help-desk/instructor.pptx) |
+| [03. Semantic search engine](03-semantic-search/README.md) | Compare keyword and vector search with mean reciprocal rank. | 4–6 | [Illustrated walkthrough](03-semantic-search/walkthrough.md) · [Solution](03-semantic-search/solution.md) · [Word](03-semantic-search/handout.docx) · [PDF](03-semantic-search/handout.pdf) · [Slides](03-semantic-search/instructor.pptx) |
+| [04. Ask your database](04-ask-your-database/README.md) | Generate SQL, constrain it and check course totals against a reference. | 5–8 | [Illustrated walkthrough](04-ask-your-database/walkthrough.md) · [Solution](04-ask-your-database/solution.md) · [Word](04-ask-your-database/handout.docx) · [PDF](04-ask-your-database/handout.pdf) · [Slides](04-ask-your-database/instructor.pptx) |
 
 ### Application engineering
 
 | Project | What you will do | Hours | Materials |
 | --- | --- | --- | --- |
-| [05. SIU knowledge assistant](05-knowledge/README.md) | Retrieve and rerank passages. Cite a source or abstain. | 8–12 | [Word](05-knowledge/handout.docx) · [PDF](05-knowledge/handout.pdf) · [Slides](05-knowledge/instructor.pptx) |
-| [06. Computer vision and accessibility](06-vision/README.md) | Score a dialog transcription and test the reading order. | 6–10 | [Word](06-vision/handout.docx) · [PDF](06-vision/handout.pdf) · [Slides](06-vision/instructor.pptx) |
-| [07. Automated code review and testing](07-code-review/README.md) | Measure defects and false alarms with syntax trees and model reviews. | 8–12 | [Word](07-code-review/handout.docx) · [PDF](07-code-review/handout.pdf) · [Slides](07-code-review/instructor.pptx) |
-| [08. Campus navigator](08-navigator/README.md) | Convert directions into constraints and verify two shortest-path algorithms. | 8–12 | [Word](08-navigator/handout.docx) · [PDF](08-navigator/handout.pdf) · [Slides](08-navigator/instructor.pptx) |
+| [05. SIU knowledge assistant](05-knowledge/README.md) | Retrieve and rerank passages. Cite a source or abstain. | 8–12 | [Illustrated walkthrough](05-knowledge/walkthrough.md) · [Solution](05-knowledge/solution.md) · [Word](05-knowledge/handout.docx) · [PDF](05-knowledge/handout.pdf) · [Slides](05-knowledge/instructor.pptx) |
+| [06. Computer vision and accessibility](06-vision/README.md) | Score a dialog transcription and test the reading order. | 6–10 | [Illustrated walkthrough](06-vision/walkthrough.md) · [Solution](06-vision/solution.md) · [Word](06-vision/handout.docx) · [PDF](06-vision/handout.pdf) · [Slides](06-vision/instructor.pptx) |
+| [07. Automated code review and testing](07-code-review/README.md) | Measure defects and false alarms with syntax trees and model reviews. | 8–12 | [Illustrated walkthrough](07-code-review/walkthrough.md) · [Solution](07-code-review/solution.md) · [Word](07-code-review/handout.docx) · [PDF](07-code-review/handout.pdf) · [Slides](07-code-review/instructor.pptx) |
+| [08. Campus navigator](08-navigator/README.md) | Convert directions into constraints and verify two shortest-path algorithms. | 8–12 | [Illustrated walkthrough](08-navigator/walkthrough.md) · [Solution](08-navigator/solution.md) · [Word](08-navigator/handout.docx) · [PDF](08-navigator/handout.pdf) · [Slides](08-navigator/instructor.pptx) |
 
 ### Advanced projects
 
 | Project | What you will do | Hours | Materials |
 | --- | --- | --- | --- |
-| [09. Multi-agent research assistant](09-research/README.md) | Check conflicting evidence before writing a report on caching. | 12–18 | [Word](09-research/handout.docx) · [PDF](09-research/handout.pdf) · [Slides](09-research/instructor.pptx) |
-| [10. AI reasoning benchmark](10-reasoning/README.md) | Run paired trials at three reasoning levels and score them independently. | 8–12 | [Word](10-reasoning/handout.docx) · [PDF](10-reasoning/handout.pdf) · [Slides](10-reasoning/instructor.pptx) |
-| [11. Operating systems simulator](11-os-simulator/README.md) | Trace schedules and check a model’s claims against exact waiting times. | 12–18 | [Word](11-os-simulator/handout.docx) · [PDF](11-os-simulator/handout.pdf) · [Slides](11-os-simulator/instructor.pptx) |
-| [12. Enterprise AI service platform](12-platform/README.md) | Implement queue, access, recovery and routing policies in a local service. | 20–40 | [Word](12-platform/handout.docx) · [PDF](12-platform/handout.pdf) · [Slides](12-platform/instructor.pptx) |
-| [13. Computer use with Hermes and Holo4](13-hermes/README.md) | Validate proposed clicks and observe a supervised GUI action in a VM. | 8–12 | [Word](13-hermes/handout.docx) · [PDF](13-hermes/handout.pdf) · [Slides](13-hermes/instructor.pptx) |
+| [09. Multi-agent research assistant](09-research/README.md) | Check conflicting evidence before writing a report on caching. | 12–18 | [Illustrated walkthrough](09-research/walkthrough.md) · [Solution](09-research/solution.md) · [Word](09-research/handout.docx) · [PDF](09-research/handout.pdf) · [Slides](09-research/instructor.pptx) |
+| [10. AI reasoning benchmark](10-reasoning/README.md) | Run paired trials at three reasoning levels and score them independently. | 8–12 | [Illustrated walkthrough](10-reasoning/walkthrough.md) · [Solution](10-reasoning/solution.md) · [Word](10-reasoning/handout.docx) · [PDF](10-reasoning/handout.pdf) · [Slides](10-reasoning/instructor.pptx) |
+| [11. Operating systems simulator](11-os-simulator/README.md) | Trace schedules and check a model’s claims against exact waiting times. | 12–18 | [Illustrated walkthrough](11-os-simulator/walkthrough.md) · [Solution](11-os-simulator/solution.md) · [Word](11-os-simulator/handout.docx) · [PDF](11-os-simulator/handout.pdf) · [Slides](11-os-simulator/instructor.pptx) |
+| [12. Enterprise AI service platform](12-platform/README.md) | Implement queue, access, recovery and routing policies in a local service. | 20–40 | [Illustrated walkthrough](12-platform/walkthrough.md) · [Solution](12-platform/solution.md) · [Word](12-platform/handout.docx) · [PDF](12-platform/handout.pdf) · [Slides](12-platform/instructor.pptx) |
+| [13. Computer use with Hermes and Holo4](13-hermes/README.md) | Validate proposed clicks and observe a supervised GUI action in a VM. | 8–12 | [Illustrated walkthrough](13-hermes/walkthrough.md) · [Solution](13-hermes/solution.md) · [Word](13-hermes/handout.docx) · [PDF](13-hermes/handout.pdf) · [Slides](13-hermes/instructor.pptx) |
 
 ### No-code automation
 
 | Project | What you will do | Time | Materials |
 | --- | --- | --- | --- |
-| [14. No-code automation with Hermes Desktop](14-hermes-desktop/README.md) | Verify a report from fictional CSV data, review a file change and practice safe approval decisions. | 60–90 min plus 15–20 min optional | [Word](14-hermes-desktop/handout.docx) · [PDF](14-hermes-desktop/handout.pdf) · [Slides](14-hermes-desktop/instructor.pptx) |
+| [14. No-code automation with Hermes Desktop](14-hermes-desktop/README.md) | Verify a report from fictional CSV data, review a file change and practice safe approval decisions. | 60–90 min plus 15–20 min optional | [Illustrated walkthrough](14-hermes-desktop/walkthrough.md) · [Solution](14-hermes-desktop/solution.md) · [Word](14-hermes-desktop/handout.docx) · [PDF](14-hermes-desktop/handout.pdf) · [Slides](14-hermes-desktop/instructor.pptx) |
 
 Use the [sample tickets](14-hermes-desktop/requests.csv) and [local browser activity](14-hermes-desktop/practice.html). For a supervised desktop session, follow the [instructor setup](14-hermes-desktop/instructor.md).
 
@@ -91,7 +108,7 @@ Enter your key at the **hidden terminal prompt**. If `SIU_AI_KEY` is already set
 
 | Purpose | Model | Labs |
 | --- | --- | --- |
-| Generate, explain or review | [Qwen4-35B-A3B-128K](../model-guides/qwen4-35b-a3b-128k.md) | 01, 02, 04–12, 14 |
+| Generate, explain or review | [Qwen4-35B-A3B-128K](../model-guides/qwen4-35b-a3b-128k.md) | 01, 1A, 02, 04–12, 14 |
 | Classify and route | [D3-Nano](../model-guides/d3-nano.md) | 02, 12 |
 | Embed text | [Qwen3-Embedding-4B](../model-guides/qwen3-embedding-4b.md) | 03, 05, 09 |
 | Rerank candidates | [Qwen3-Reranker-4B](../model-guides/qwen3-reranker-4b.md) | 05, 09, 12 |
@@ -102,8 +119,8 @@ Enter your key at the **hidden terminal prompt**. If `SIU_AI_KEY` is already set
 ## Teach and assess
 
 - Each PowerPoint has speaker notes. Use the opening question for a prediction, demonstrate the local run and ask students to explain one mismatch before making a change.
-- Distribute the two-page Word or tagged PDF handout alongside the Markdown guide. Use the guide's rubric to assess changes, reproducible tests and evidence. A convincing model response alone cannot establish correctness.
-- Before class, run `py -3 verify.py` or `python3 verify.py` from this folder. This checks all 14 projects without contacting SIU. Lab 14's optional instructor comparison is independent of Hermes Desktop. See [validation details](TESTING.md) for exact coverage, findings and remaining checks.
+- Distribute the illustrated Word or PDF handout alongside the Markdown guide. Use the guide's rubric to assess changes, reproducible tests and evidence. A convincing model response alone cannot establish correctness.
+- Before class, run `py -3 verify.py` or `python3 verify.py` from this folder. This checks Labs 01–14 through the shared launcher without contacting SIU. Check [Lab 1A separately](#start-lab-1a) with `tutor.py --test`. Lab 14's optional instructor comparison is independent of Hermes Desktop. See [validation details](TESTING.md) for exact coverage, findings and remaining checks.
 
 ## Troubleshooting
 

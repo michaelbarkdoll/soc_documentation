@@ -41,3 +41,6 @@ jobs:
           PYTHONUTF8: "1"
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -X utf8 verify.py
+      - name: Check the Lab 1A programming tutor
+        working-directory: API/labs/01a-build-a-tutor
+        run: python -X utf8 -B tutor.py --test

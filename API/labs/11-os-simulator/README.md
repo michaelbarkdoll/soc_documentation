@@ -2,7 +2,7 @@
 
 [All labs](../README.md) · [Simulator code](lab.py) · [Invariant tests](test_lab.py)
 
-[Word handout](handout.docx) · [PDF handout](handout.pdf) · [Instructor slides with notes](instructor.pptx) · [Test results](../TESTING.md)
+[Illustrated walkthrough](walkthrough.md) · [Solution](solution.md) · [Word handout](handout.docx) · [PDF handout](handout.pdf) · [Instructor slides with notes](instructor.pptx) · [Test results](../TESTING.md)
 
 ## Overview
 

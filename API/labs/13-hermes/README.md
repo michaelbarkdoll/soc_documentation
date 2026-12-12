@@ -2,7 +2,7 @@
 
 [All labs](../README.md) · [Simulation](lab.py) · [Tests](test_lab.py) · [Tk editor](mock_editor.py) · [Linux GTK dialog](mock_dialog_gtk.py) · [VM test record](validation.json)
 
-[Word handout](handout.docx) · [PDF handout](handout.pdf) · [Instructor slides with notes](instructor.pptx) · [Test results](../TESTING.md)
+[Illustrated walkthrough](walkthrough.md) · [Solution](solution.md) · [Word handout](handout.docx) · [PDF handout](handout.pdf) · [Instructor slides with notes](instructor.pptx) · [Test results](../TESTING.md)
 
 ## Overview
 

@@ -2,7 +2,23 @@
 
 [Lab directory](README.md) · [Offline test runner](verify.py) · [Hosted checks](https://github.com/michaelbarkdoll/soc_documentation/actions/workflows/lab-ci.yml) · [Hermes test record](13-hermes/validation.json)
 
-## Lab 14 and the expanded collection · December 12, 2026
+## Illustrated handouts and Lab 1A · December 12, 2026
+
+The illustrated edition has 15 handouts, 62 pages and 46 screenshots. Every PDF passed the automated PDF/UA and WCAG 2.2 checks in PAC 2026. The Quality and AI panels reported no issues. All 15 passed veraPDF PDF/UA-1. See [individual results and file checksums](PDF-CHECKS.md). The Word sources include native headings, numbered steps, lists, links and alternative text. The earlier Word checker and hosted test results below apply to earlier versions.
+
+The Markdown walkthroughs include **91 screenshots**. The 46 handout views are supplemented by 15 openings from Windows, 15 WSL examples and 15 VirtualBox examples. We captured the lab views in a browser using the HTML and styles returned by the offline runs. Images show the application, with the operating system in each heading identifying where the program ran. The Windows opening for Lab 14 is the no-code practice file. The Linux screenshots for that lab show the optional report and audit comparison.
+
+On Ubuntu 24.04.5 in a VirtualBox 7.2.8 guest, Python 3.12.3 passed 126 tests and 77 web inputs for the numbered projects, plus 16 Lab 1A tests. Each of the three environments also opened all 15 offline applications and submitted a sample. The VM used the changed inputs shown in each guide. The test archive and this edition have the same executable lab code and fixtures. The final edition adds documentation, solutions and screenshots.
+
+From an extracted student ZIP, the 14 numbered labs passed 126 unit tests and 77 local web inputs on both Windows with Python 3.14.5 and WSL Ubuntu with Python 3.10.12. [Lab 1A](01a-build-a-tutor/README.md) passed an additional 16 offline tests on each platform. Run `verify.py` in the labs directory and `tutor.py --test` in the Lab 1A directory to repeat the checks.
+
+A completed Lab 1A reference implementation passed all 19 stage checks, three additional tests, the three exercise repairs and an offline conversation with a simulated model. The starter deliberately leaves the three student functions unfinished.
+
+In two initial live trials, Lab 1A rejected Qwen4's response format and used the local fallback. After clarifying the prompt and keeping the validator unchanged, a completed tutor received three accepted questions on the same fictional scores at hint levels 1, 2 and 3. All used `Qwen4-35B-A3B-128K` with low reasoning effort. These are three observations on one input. Check the source label on every turn.
+
+Human assistive technology review remains open. See the linked hosted checks for native macOS coverage. The offline guest test used the Python labs, including the optional exercises for Labs 13 and 14. It did not install Hermes or repeat the supervised desktop clicks.
+
+## Earlier release · Lab 14 and the expanded collection · December 12, 2026
 
 [Lab 14](14-hermes-desktop/README.md) has a no-code student route and an optional Python comparison for instructors. The [Lab 14 test record](14-hermes-desktop/validation.json) includes model settings, the report checksum, unsuccessful attempts and the scope of each test.
 
@@ -73,7 +89,7 @@ auto What is a Python list comprehension? | vision Read the two buttons left to 
 - **Lab 11** produced a claim that FCFS mean turnaround was 7.75 ticks. Recomputing it gives 8.75. The mean wait is 5.5. The simulator labels model commentary as unverified. A short output budget also truncated a quantum-one explanation. The rerun completed with a 2,048-token allowance.
 - **Lab 13** used Hermes Agent 1.0.2 through its embedded `AIAgent` interface, `cua-driver` 0.52.0 and a temporary host relay restricted to SIU Holo4 and the mock task. The SIU key stayed on the host. The guest logged exactly one `EVENT Save` after one approval. A request with two screenshots returned HTTP 400 **after** the click had occurred. A fresh attempt with one image and an accessibility-tree follow-up completed with three HTTP 200 responses. Inspect the application before retrying an uncertain action.
 
-## Teaching files and accessibility for Labs 01–13
+## Earlier teaching files and accessibility for Labs 01–13
 
 - **13 Word handouts.** Word’s Accessibility Checker reported “Good to go” for every document. The files use a single first-level heading, nine second-level headings, native lists, descriptive links, document titles, English language metadata and 12-point or larger text.
 - **13 two-page PDFs.** All passed the PDF/UA-1 check in veraPDF. PAC 2026 reported that its PDF/UA and WCAG 2.2 requirements were fulfilled for each file, with no Quality or AI warnings. Findings in earlier versions were resolved before the final check.

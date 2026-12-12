@@ -2,7 +2,7 @@
 
 [All labs](../README.md) | [Source](lab.py) | [Fictional enrollment records](sections.csv) | [Tests](test_lab.py) | [Qwen4](../../model-guides/qwen4-35b-a3b-128k.md)
 
-[Word handout](handout.docx) · [PDF handout](handout.pdf) · [Instructor slides with notes](instructor.pptx) · [Test results](../TESTING.md)
+[Illustrated walkthrough](walkthrough.md) · [Solution](solution.md) · [Word handout](handout.docx) · [PDF handout](handout.pdf) · [Instructor slides with notes](instructor.pptx) · [Test results](../TESTING.md)
 
 ## Overview
 

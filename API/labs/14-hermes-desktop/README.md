@@ -2,7 +2,7 @@
 
 [All labs](../README.md) · [Practice page](practice.html) · [Fictional requests](requests.csv) · [Instructor guide](instructor.md)
 
-[Word handout](handout.docx) · [PDF handout](handout.pdf) · [Instructor slides with notes](instructor.pptx) · [Test results](../TESTING.md)
+[Illustrated walkthrough](walkthrough.md) · [Solution](solution.md) · [Word handout](handout.docx) · [PDF handout](handout.pdf) · [Instructor slides with notes](instructor.pptx) · [Test results](../TESTING.md)
 
 ## Overview
 

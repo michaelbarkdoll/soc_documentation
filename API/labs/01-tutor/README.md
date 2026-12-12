@@ -2,7 +2,9 @@
 
 [All labs](../README.md) | [Source](lab.py) | [Tests](test_lab.py) | [Qwen4 model guide](../../model-guides/qwen4-35b-a3b-128k.md)
 
-[Word handout](handout.docx) · [PDF handout](handout.pdf) · [Instructor slides with notes](instructor.pptx) · [Test results](../TESTING.md)
+[Illustrated walkthrough](walkthrough.md) · [Solution](solution.md) · [Word handout](handout.docx) · [PDF handout](handout.pdf) · [Instructor slides with notes](instructor.pptx) · [Test results](../TESTING.md)
+
+**Start here to debug a grade counter.** When you can explain what happens at the cutoff, continue to [Lab 1A to build your own tutor](../01a-build-a-tutor/walkthrough.md).
 
 ## Overview
 

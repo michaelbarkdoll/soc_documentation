@@ -30,9 +30,12 @@ For a 60-minute class, prepare the app and save locations in advance and shorten
 
 Use the [worked tally](README.md#check-your-work) after students commit to an answer. The 21 data rows contain three extra copies, leaving 18 tickets. The six distinct Cedar printing tickets represent one third of all tickets. Treat them as reports. They do not establish six separate failures or even the number of printers involved.
 
-A possible recommendation follows.
+Before students save a report, have partners swap drafts and ask each other four questions.
 
-> Visit Cedar to investigate six printing requests. R201 describes a queue that stalls on large PDFs, while R218 reports an offline printer. A shared queue issue is possible, but the tickets do not establish a common cause. Start by checking whether both reports refer to the same device. Compare a small test print with a larger PDF before recommending repairs.
+1. Which room and category did you choose? Can I reproduce your count using distinct ticket IDs?
+2. Where are the two tickets you cited? Point to the words in each original row that support the symptom you described.
+3. What could a technician check first without changing anyone’s work? What evidence would support or weaken your explanation?
+4. Which statement is still uncertain? Rewrite it so the reader can tell what was reported and what you inferred.
 
 Discuss what evidence would change the priority. A widespread outage with a single ticket might matter more than several individual print failures. Here the manager explicitly prioritizes request volume.
 
