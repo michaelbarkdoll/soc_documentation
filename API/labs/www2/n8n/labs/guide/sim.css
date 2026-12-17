@@ -73,7 +73,7 @@
 #sim .sm-score strong{font-size:1.4rem;color:var(--sim-blue)}
 #sim .sm-preview{background:white radial-gradient(#cfdae377 1px,transparent 1px) 0 0/12px 12px}
 #sim .sm-preview p{font-weight:600;color:var(--sim-blue)}
-#sim .sm-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11.8rem,100%),1fr));gap:.82rem .98rem;padding:.85rem .7rem;background:#f3f7fa radial-gradient(#cfdae3 1px,transparent 1px) 0 0/13px 13px;border-radius:4px}
+#sim .sm-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.82rem .98rem;padding:.85rem .7rem;background:#f3f7fa radial-gradient(#cfdae3 1px,transparent 1px) 0 0/13px 13px;border-radius:4px}
 #sim .sm-path{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:.24rem}
 #sim .sm-path:not(:last-child):after{
   content:'→';position:absolute;top:1rem;right:-.99rem;color:var(--sim-blue);font-weight:700;line-height:1.1;background:white;
@@ -91,6 +91,7 @@
 #sim .sm-active{font-weight:650;color:#004944;background:#d7eee9}
 #sim .sm-inactive{border:1px dashed #8ea0ae;color:#45576e;background:white}
 #sim .sm-inspect{scroll-margin-top:1rem}
+#sim .sm-context{font-size:.92rem;color:var(--sim-mute);padding-bottom:.5rem;margin-bottom:.48rem;border-bottom:1px solid var(--sim-line)}
 #sim .sm-inspect h3{margin-top:.1rem}
 #sim .sm-inspect .sm-note{margin-top:.6rem;padding:.45rem .66rem;border-left:3px solid var(--sim-blue);background:var(--sim-pale)}
 #sim .sm-inspect .sm-grid{margin-top:.65rem}
@@ -100,7 +101,12 @@
 #sim .sm-log button{display:grid;grid-template-columns:minmax(6.4rem,.75fr) 2fr;gap:.2rem 1rem;text-align:left;line-height:1.38;font-size:.93rem;border-color:#afbfcd}
 #sim .sm-log button>span:last-child{font-weight:400}
 #sim .sm-log button[aria-pressed=true]{border-color:var(--sim-red);background:#fff5f8;color:var(--sim-red);box-shadow:inset 3px 0 0 var(--sim-red)}
+@container (width > 40rem){
+  #sim .sm-path:nth-child(3n):after{display:none}
+}
 @container (max-width:40rem){
+  #sim .sm-flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #sim .sm-path:nth-child(2n):after{display:none}
   #sim .sm-score{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @container (max-width:32rem){
@@ -113,10 +119,10 @@
   #sim .sm-node svg{display:none}
   #sim .sm-score span{font-size:.8rem}
 }
-@container (max-width:19rem){
+@container (max-width:22rem){
   #sim .sm-flow{grid-template-columns:minmax(0,1fr)}
   #sim .sm-node svg{display:block}
-  #sim .sm-path:not(:last-child):after{display:block;content:'↓';top:auto;right:50%;bottom:-.89rem}
+  #sim .sm-path:not(:last-child):not(:has(.sm-active)):after{display:block;content:'↓';top:auto;right:50%;bottom:-.89rem}
   #sim .sm-score{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){#sim button{transition:none}}

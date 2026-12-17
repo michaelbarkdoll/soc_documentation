@@ -170,10 +170,10 @@
     'Choose a saved response to practice reading its status and body. No API key belongs here.',
     'Test a prediction for IT-102, the printer request. The category and score come from the example prediction. Staff can set the Urgent flag separately.',
     'Join a ticket to a handbook entry using its category. A draft is only a suggestion for a person to review.',
-    'Run to prepare a draft. Read it, choose a decision, then run again to resume. Reset starts a new review.',
+    'Run to prepare a draft. It stays pending until you decide. Follow the step above to see when to wait, approve or reject.',
     'Run, approve and run again. Reset before testing another fault. This page starts with a timeout on AV-107. The n8n project starts with a rate limit on AV-106.',
     'Urgency first is the working rule. Ignore urgency tests a different rule. Misroute support reproduces the editor starter. Inspect row changes the preview only.',
-    'Run a case, review any pending draft and run the same case again. Switch cases to continue your shift.'
+    'Run a case and inspect its result. If this step calls for a decision, review the draft, decide and run the same case again.'
   ];
   const iconPaths={
     start:'M7 4l13 8-13 8z',
@@ -310,7 +310,7 @@
       return end(score.correct+'/6 routes correct',score.correct===6?'All queues match. Inspect AV-108 to see why correct routing does not guarantee delivery.':value('rule')==='starter'?'Inspect row 2. Does ordinary support need manual review?':'The changed rule misses urgent requests. Look at row 1 and compare the two queues.','',!baseline);
     }
 
-    const t=ticket();
+    let t=ticket();
     s.id=t.id;
     s.label=lab===9?caseLabels[value('case')]:lab===7?faults[value('fault')]:t.id;
     function summary(result){
@@ -333,12 +333,14 @@
     }else if(lab===9){
       const raw={...core(t),urgent:t.urgent,fault:t.fault};
       add('Intake','http',raw,'A local event supplies the ticket. No real form is submitted.');
-      add('Normalize','edit',raw,'Trim surrounding spaces from id and text.');
-      add('Has ID?','branch',raw,raw.id?'True. A nonempty ID can continue.':'False. An empty ID must stop for correction.');
-      if(!raw.id)return hold('Missing ID','missing-id','The ticket cannot be tracked without an ID. No draft was made.');
-      add('Urgent?','branch',raw,raw.urgent?'True. Use the classroom rule before any model check.':'False. Inspect a saved model prediction.');
-      if(raw.urgent){
-        doc=add('Urgent','edit',{...raw,category:'classroom',queue:'Urgent'},'The urgent branch supplies the classroom category directly.');
+      const clean=add('Normalize','edit',{...raw,id:(raw.id??'').trim(),text:(raw.text??'').trim()},'Remove spaces at the start and end of id and text. The example fields already have no extra spaces, so these values stay the same.');
+      t={...t,...clean};
+      s.id=t.id;
+      add('Has ID?','branch',clean,clean.id?'True. A nonempty ID can continue.':'False. An empty ID must stop for correction.');
+      if(!clean.id)return hold('Missing ID','missing-id','The ticket cannot be tracked without an ID. No draft was made.');
+      add('Urgent?','branch',clean,clean.urgent?'True. Use the classroom rule before any model check.':'False. Inspect a saved model prediction.');
+      if(clean.urgent){
+        doc=add('Urgent','edit',{...clean,category:'classroom',queue:'Urgent'},'The urgent branch supplies the classroom category directly.');
       }else{
         add('Classify','http',t,'The simulated receiver returns a saved label and confidence.');
         add('Valid?','branch',t,'Require a recognized category and confidence between 0.80 and 1.');
@@ -373,7 +375,7 @@
       add('Hold','edit',{...saved,status:saved.decision},pending?'Wait for a person to decide.':'Rejected drafts do not reach the outbox.');
       summary(saved.decision);
       return end(pending?'Pending · '+s.id:'Rejected · '+s.id,pending?
-        'Read the draft below, choose Approve or Reject, then choose Run again.':
+        'The draft is waiting. Another run without a decision will leave it pending. Follow this step’s instructions for when to approve or reject.':
         s.id+' was rejected. It added zero replies.',saved.decision,!pending);
     }
     const failedBefore=history.some(x=>x.id===s.id&&x.outcome==='failure');
@@ -384,10 +386,10 @@
       const status=already?'duplicate':retry?'retry':fault==='persistent'?'failure':'sent';
       const httpStatus=already||status==='sent'?200:fault==='rate'?429:fault==='persistent'?503:0;
       const count=already?outbox.get(s.id).attempt:failedBefore?2:k;
-      const explanation=already?'The receiver remembers this ID and records nothing new.':failedBefore?'The receiver already exhausted this ID’s retry budget.':
+      const explanation=already?'The receiver found this ID in the outbox. Output shows the earlier delivery’s attempt number. This run added no reply.':failedBefore?'This ID already used both attempts. Output shows the earlier count. No new delivery was attempted.':
         status==='sent'?'One entry was added to the local practice outbox.':
         status==='failure'?'The second attempt also failed. No more retries are allowed.':
-        httpStatus===0?'A simulated timeout has no HTTP status. Zero is the practice marker.':httpStatus===429?
+        httpStatus===0?'The reason is timeout. No HTTP response arrived, so this exercise uses 0 for httpStatus. The workflow sets status to retry to allow one more try.':httpStatus===429?
         'A simulated 429 asks the caller to slow down. The practice service marks this retryable.':'A simulated 503 indicates temporary unavailability.';
       if(status==='sent')outbox.set(s.id,{id:s.id,draft:draft.draft,attempt:count});
       s.attempts=count;
@@ -401,7 +403,7 @@
     let result=attempt(1);
     if(lab!==6){
       const again=result.status==='retry';
-      add('Retry?','branch',result,again?'The receiver marked this attempt retry. Allow one more try for this ID.':'Only status retry opens the second attempt. Move to Summary.');
+      add('Retry?','branch',result,again?'True. The status is retry. The workflow runs Attempt 2 once, then continues to Summary.':'False. Only status retry opens Attempt 2. This path goes straight to Summary.');
       if(again)result=attempt(2);
       summary(result.status);
     }
@@ -429,9 +431,9 @@
   const preview=[
     'Start → Ticket','Form or CSV row → Normalize → Ready or Missing ID','Ticket → Urgent? → Urgent or Route',
     'Ticket → Ask model → Read category','Prediction → Urgent? → Urgent or Valid?',
-    'Ticket + Handbook → Match policy → Draft or Missing policy','Draft → Review desk → Training outbox or Hold',
-    'Review desk → Attempt 1 → Retry? → Summary','Batch → Assign queue → Collect rows → Score',
-    'Intake → Urgent? → Match policy → Review desk → Approved? → Summary'
+    'Ticket + Handbook → Match policy → Draft or Missing policy','Draft → Review desk → Approved? → Training outbox or Hold',
+    'Draft → Review desk → Approved? → Hold or Attempt 1. After Attempt 1, Retry? leads to Attempt 2 or straight to Summary.','Batch → Assign queue → Collect rows → Score',
+    'Intake → routing → handbook lookup → review → Summary. Only an approved draft can reach the training outbox.'
   ];
   const typeNames={
     start:'Manual Trigger',branch:'IF',edit:'Edit Fields',http:'HTTP Request',book:'HTTP Request',approve:'Edit Fields',check:'Edit Fields'
@@ -439,15 +441,17 @@
   const nodeTypes={'Route':'Switch','Collect rows':'Aggregate','Both arrivals':'Merge','Match policy':'Merge','Score':'HTTP Request'};
   function diagram(s){
     return '<div class="sm-panel"><h3>Run '+s.number+' · Node diagram</h3>'+
-      '<p class="sm-note">Select a numbered node to inspect this run. '+(s.nodes.some(x=>forks[x.name])?'Dashed labels show branches that did not run.':'')+'</p>'+
+      '<p class="sm-note">Follow the numbers in order. Select a node to inspect this run. '+(s.nodes.some(x=>forks[x.name])?'Dashed labels mark the path skipped at each decision.':'')+'</p>'+
       '<div class="sm-flow">'+s.nodes.map((node,index)=>{
         const next=s.nodes[index+1];
         const fork=forks[node.name],selected=next?.name;
         const taken=fork&&fork.includes(selected);
-        const link=taken?(node.name==='Route'?'':' · '+(fork[0]===selected?'true':'false')):'';
+        const result=taken&&node.name!=='Route'?(fork[0]===selected?'true':'false'):'';
+        const unused=taken&&fork.find(name=>name!==selected);
+        const skipped=unused==='Summary'?'direct path to Summary':unused;
         return '<div class="sm-path"><button type="button" class="sm-node" data-node="'+index+'" aria-pressed="'+(inspected===index)+'">'+
           '<span class="sm-no">'+(index+1)+'</span>'+icon(node.type)+'<span>'+html(node.name)+'</span></button>'+
-          (taken?'<span class="sm-active">→ '+html(selected)+link+'</span><span class="sm-inactive">Skipped · '+html(fork.find(name=>name!==selected))+'</span>':'')+'</div>';
+          (taken?'<span class="sm-active">'+result+' → '+html(selected)+'</span><span class="sm-inactive">Skipped · '+html(skipped)+'</span>':'')+'</div>';
       }).join('')+'</div></div>';
   }
   function inspector(s){
@@ -467,7 +471,10 @@
     if(name==='Review desk'&&output.decision==='pending'&&ledger.get(output.id)?.decision!=='pending'){
       annotation='<p class="sm-note">This run saw pending. The saved decision for '+html(output.id)+' is now '+html(ledger.get(output.id).decision)+'.</p>';
     }
-    return '<div class="sm-panel sm-inspect" tabindex="-1"><p class="sim-tag">'+html(nodeTypes[name]||typeNames[type])+'</p><h3>'+html(name)+'</h3><p>'+html(reason)+'</p>'+annotation+
+    const old=selected!==history.length-1;
+    const context='<div class="sm-line sm-context"><strong>Run '+s.number+' · '+html(lab===8?s.label:s.id||'No ID')+
+      (old?' · Earlier result':'')+'</strong>'+(old?action('latest','Show latest run'):'')+'</div>';
+    return '<div class="sm-panel sm-inspect" tabindex="-1">'+context+'<p class="sim-tag">'+html(nodeTypes[name]||typeNames[type])+'</p><h3>'+html(name)+'</h3><p>'+html(reason)+'</p>'+annotation+
       '<div class="sm-grid"><div><h4>Input</h4>'+(incoming===null?'<p>No incoming item. You chose Run.</p>':renderJSON(incoming))+
       '</div><div><h4>Output</h4>'+renderJSON(outgoing)+'</div></div></div>';
   }
@@ -475,9 +482,14 @@
     if(!hasReview)return '';
     const id=ticket().id;
     const draft=ledger.get(id);
-    const detail=draft?'<p>'+html(draft.text)+'</p><p class="sm-quote">'+html(draft.draft)+'</p><p>Stored decision · <strong>'+draft.decision+'</strong></p>':
-      '<p>No draft for this selection. Run a valid ticket before deciding.</p>';
+    const blocked=history.some(s=>s.id===id&&['invalid-prediction','missing-id','missing-policy'].includes(s.outcome));
+    const note=draft?.decision==='pending'?'Your first decision is final for this draft.':
+      draft?'This decision is final. The buttons cannot change it.':
+      blocked?'This ticket stopped before review. There is no draft to approve or reject.':
+      'No draft for this selection. Run a valid ticket before deciding.';
+    const detail=draft?'<p>'+html(draft.text)+'</p><p class="sm-quote">'+html(draft.draft)+'</p><p>Stored decision · <strong>'+draft.decision+'</strong></p>':'';
     return '<div class="sm-panel"><h3>Review desk · '+html(id||'No ID')+'</h3>'+detail+
+      '<p class="sm-note">'+note+'</p>'+
       '<div class="sm-actions">'+action('approve','Approve')+action('reject','Reject')+'</div></div>'+
       '<div class="sm-panel"><h3>Training outbox · '+outbox.size+'</h3>'+
       (outbox.size?Array.from(outbox.values(),d=>'<p>'+html(d.id)+' · '+html(d.draft)+'</p>').join(''):'<p>Empty. No replies recorded.</p>')+'</div>';
@@ -543,7 +555,6 @@
     const old=selected!==history.length-1;
     const description=lab===8?s.label+' · 6 rows':s.id||'No ID';
     return '<div class="sm-panel sm-bar"><h3>Run '+s.number+' · '+html(description)+'</h3>'+
-      (old?action('latest','Show latest run'):'')+
       (old?'<p>This is an earlier result. Run uses the current settings above.</p>':'')+
       (hasReview?'<p>Outbox after this run · '+s.outbox+'</p>':'')+'</div>';
   }
@@ -562,10 +573,13 @@
     }
     if(ticket().id!==s.id)return 'This diagram shows the last run. The controls above are set to a different case.';
     if(s.outcome==='pending'&&ledger.get(s.id).decision!=='pending'){
-      return 'This run saw pending. The saved decision is now '+ledger.get(s.id).decision+'. Choose Run to read it.';
+      return 'This run saw pending. The saved decision is now '+ledger.get(s.id).decision+'. The next run will act on that decision.';
     }
-    if(s.outcome==='reject'&&lab===9&&root.closest('[data-page]')?.dataset.page==='7'){
-      const next=s.id==='IT-102'&&!history.some(r=>r.outcome==='missing-id')?' Under Ticket case, choose Missing ID and click Run.':'';
+    if(lab===9&&root.closest('[data-page]')?.dataset.page==='7'){
+      if((s.outcome==='sent'||s.outcome==='duplicate')&&s.id==='IT-102')return s.explain+' Step 7 asks you to reject IT-102. Save any evidence you need, then reset and repeat Step 7. A saved decision cannot be changed.';
+      if(s.outcome!=='reject')return s.explain;
+      if(['AV-101','AV-106','AV-108'].includes(s.id))return s.explain+' This shift needs an approval for '+s.id+'. Save any evidence you need, then reset and repeat Step 7. A saved decision cannot be changed.';
+      const next=!history.some(r=>r.outcome==='missing-id')?' Under Ticket case, choose Missing ID and click Run.':'';
       return s.explain+' Keep this shift open.'+next+' Save the report before using Reset. Reset clears every case in the shift.';
     }
     return s.explain;
@@ -666,8 +680,16 @@
       update();
     }else if(action==='approve'||action==='reject'){
       const draft=ledger.get(ticket().id);
-      if(!draft||draft.decision!=='pending'){
-        update('No pending draft',draft?'The earlier decision stands. Use Run to read it again.':'Run a valid ticket first.',true);
+      if(!draft){
+        const stopped=history.some(s=>s.id===ticket().id);
+        update('No pending draft',stopped?'This ticket stopped before review. Inspect Summary to see why.':'Run a valid ticket first.',true);
+      }else if(draft.decision!=='pending'){
+        const effect=draft.decision==='reject'?'A rejected draft stays on hold.':
+          outbox.has(draft.id)?'The outbox already contains this reply.':
+          history.some(s=>s.id===draft.id&&s.outcome==='failure')?'This ticket has used both delivery attempts.':
+          'Run will act on that approval and may record a reply.';
+        const recovery=action!==draft.decision?' To start over, save your notes first. Reset clears all cases.':'';
+        update('No pending draft',draft.id+' already has a final decision of '+draft.decision+'. '+effect+recovery,true);
       }else{
         draft.decision=action;
         update(action==='approve'?'Approval saved':'Rejection saved','Choose Run again with the same ticket. The outbox has not changed yet.');

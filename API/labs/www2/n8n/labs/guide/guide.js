@@ -54,6 +54,11 @@ function go(oldPage){
   const destination=chooser?.[1]||'2';
   first('#choose').textContent='Choose your path for Step '+destination;
   all('.choices a').forEach(a=>a.setAttribute('href',a.hash.replace(/-\d$/, '-'+destination)));
+  first('#switch-tip').hidden=destination==='2';
+  const destinationStep=chooser?Number(destination):step;
+  for(const link of all('.links a[data-switch], .path a[data-switch]')){
+    link.href=destinationStep>2?'#choose-'+destinationStep:'#choose';
+  }
   const reminder=first('#chosen-path');
   reminder.hidden=!mode;
   if(mode)reminder.textContent='Your step links continue with '+names[mode]+'. Choose a different path below to switch.';
