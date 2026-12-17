@@ -109,7 +109,7 @@
           panel(blocked?'Access denied':'Response excerpt',blocked?block('401 Unauthorized')+note('No reply text is available.'):
             note('This preview uses JSON, a text format for data. The Python client returns an object named response in this example.')+block(stringify(payload))+row('Read in Python',code(path))+
             note(direct?'Each dot reads a field. [0] picks the first choice. If you had a plain Python dictionary instead, you would write response["choices"][0]["message"]["content"].':'LangChain returns a message with a content field. Read that field directly.')))+
-          (blocked?result('The gateway rejected this request','Both clients require authorization. Restore Simulated key. Never put an API key in this browser exercise.',true):
+          (blocked?result('The gateway rejected this request','Both clients need a key. With Missing key selected, switching clients still gives 401. Simulated key restores access. Never put a real key here.',true):
             risky?result('Unsupported answer','The parking price is invented. A successful request still needs a fact check. Restore the rule to see a refusal.',true):
             result(unsupported?'The assistant declines to guess':'The reply matches the supplied fact',unsupported?'The directory has no price. Check the source even when the instruction asks for facts only.':'Compare the room number with the System message. Changing the client changes how you read the reply.'))+
           panel('Recent attempts',note('Only the two latest attempts are shown, newest first. Each change makes one simulated request.')+list(recent));
@@ -175,8 +175,8 @@
             note('This count applies only to the proposal shown here.')))+
           (run?result('Tool returned a record',records[value]):
            !right?result('Wrong function for this question','Relevant function failed. The request needs '+catalog[match][0]+'. The argument checks were skipped.',true):
-           valid?result('Valid input, wrong request',value+' is allowed, but the student asked about '+arg+'. Select Use request to restore the original value.',true):
-           result('Argument rejected',value==='CS999'?'CS999 is outside the course list. Ask for a listed code or refer the student to the catalog.':'The value “?” is outside the allowed list. Restore the request argument.',true));
+           valid?result('Valid input, wrong request',value+' is allowed, but the student asked about '+arg+'. The tool did not run.',true):
+           result('Argument rejected',value==='CS999'?'CS999 is outside the course list. Ask for a listed code or refer the student to the catalog.':'The value “?” is outside the allowed list. The tool did not run. Use request would supply the original value.',true));
       });
   }
 
@@ -270,8 +270,10 @@
         const t=threads[val('thread')], choice=val('proposal');
         let title='Thread '+t.id+' · '+t.phase;
         let explanation=t.phase==='Waiting'?
-          'The saved draft is for '+t.proposal+'. Changing New proposal does not change it. Approve or reject this draft first.':
-          'Choose a proposal and select Prepare request. The room guide allows groups of two or more for up to four hours.';
+          'The saved draft is for '+t.proposal+'. Changing New proposal does not change it. Switching threads leaves it waiting.':
+          t.phase==='Empty'?'No draft is saved on this thread. New proposal is a menu. Only Prepare request saves a proposal.':
+          t.phase==='Blocked'?'This proposal exceeds the four-hour limit. There is no draft to approve.':
+          'This draft already has a decision. Switching threads leaves that decision and the outbox unchanged.';
         let warning=false;
         if(event==='prepare') {
           if(t.phase==='Waiting') {
@@ -281,7 +283,7 @@
           } else if(choice===2) {
             t.phase='Blocked'; t.proposal=proposals[choice]; t.ref=null;
             title='Policy check failed';
-            explanation='R1 allows up to four hours. No approval is pending. Pick a shorter duration and prepare a new request.';
+            explanation='R1 allows up to four hours. Approve cannot send this blocked proposal. A shorter visit would need a new request.';
             warning=true;
           } else {
             t.phase='Waiting'; t.proposal=proposals[choice]; t.ref=++seq;
@@ -292,8 +294,8 @@
         if(event==='approve'||event==='reject') {
           if(t.phase!=='Waiting') {
             title='No waiting draft on thread '+t.id;
-            explanation=t.phase==='Blocked'?'The five-hour request exceeds the four-hour limit. Select a shorter time and prepare a new request.':
-              t.phase==='Empty'?'First select Prepare request on this thread. No message was sent.':
+            explanation=t.phase==='Blocked'?'The five-hour request exceeds the four-hour limit. The outbox count stayed the same.':
+              t.phase==='Empty'?'This thread has no saved proposal. No message was sent.':
               'The previous draft already has a decision. Only a waiting draft can be sent. The outbox count stayed the same.';
             warning=true;
           } else {
@@ -301,13 +303,13 @@
             t.phase=ok?'Approved':'Rejected';
             if(ok) t.sent++;
             title=t.phase+' · '+t.id+'-'+t.ref;
-            explanation=ok?'One simulated inquiry entered the outbox. This does not book a room.':'The thread ended without sending this request.';
+            explanation=ok?'One simulated inquiry entered the outbox. This does not book a room.':'The decision is saved. This request added nothing to the outbox.';
           }
         }
         return grid(panel('Thread '+t.id+' · saved state',
           row('Checkpoint',t.phase+(t.ref?' · '+t.id+'-'+t.ref:''))+row('Proposal',t.proposal)+row('Sent on this thread',t.sent)),
           panel('Outbox · '+(threads[0].sent+threads[1].sent)+' sent',
-            note('This total combines both threads. Only the active thread shows a proposal. Reset clears both. New proposal takes effect when you prepare a request.')))+
+            note('This total combines both threads. Only the active thread shows a proposal. Reset clears both. R1 allows groups of two or more for up to four hours.')))+
           result(title,explanation,warning);
       });
   }
@@ -445,9 +447,9 @@
         }
         const left=pending(), visited=wanted.filter(x=>attempts.includes(x));
         const blocked=left.length&&attempts.length===budget;
-        const retry=(val('route')?'Choose Assign pending. ':'')+
-          (budget<wanted.length?'Each part needs a visit. Raise Handoff budget to '+wanted.length+'. ':'')+
-          'Select Finish run again. Check that Completed reads '+wanted.length+' of '+wanted.length+'.';
+        const retry=(val('route')?'Assign pending would choose unfinished work. ':'')+
+          (budget<wanted.length?'Each part needs a visit, so this request needs a Handoff budget of at least '+wanted.length+'. ':'')+
+          'Record Handoffs and Completed before changing a setting. A complete run shows no unfinished work.';
         const last=attempts.at(-1);
         const steps=attempts.map((id,i)=>roles[id][0]+' · '+(attempts.indexOf(id)<i?'repeated visit':roles[id][2]));
         const track=roles.map(([title],i)=>node(title+(wanted.includes(i)?'':' · idle'),last===i&&left.length?'current':visited.includes(i)?'done':'')).join('');
@@ -455,7 +457,7 @@
         return panel('Student request',p(questions[index])+note('Changing a setting clears the attempt history.'))+
           flow(node('Supervisor'),'<div class="sm-nodes">'+track+'</div>',node(wanted.length?'Combine':'Refer',left.length?'':'current'))+
           panel('Handoffs · '+attempts.length+' of '+budget,
-            (steps.length?list(steps):note(wanted.length?'No visits yet. Select Next handoff.':'No specialist covers parking.'))+
+            (steps.length?list(steps):note(wanted.length?'No visits yet. Next handoff runs one visit. Finish run continues until the team stops.':'No specialist covers parking.'))+
             row('Unfinished',!wanted.length?'Parking cost':left.length?left.map(x=>roles[x][1]).join(' · '):'None')+
             row('Completed',!wanted.length?'No supported tasks':visited.length+' of '+wanted.length))+
           (!wanted.length?result('Refer to staff','There is no parking record here. Stop before assigning the question to an unrelated specialist.',true):
@@ -463,7 +465,7 @@
           stopped?result('Repeat blocked','The supervisor tried to reuse '+roles[wanted[0]][0]+'. '+retry,true):
           blocked?result('Handoff budget reached',(visited.length<attempts.length?'A repeated visit used a handoff. ':'')+retry,true):
           result('Work remaining · '+left.length+' of '+wanted.length,
-            (attempts.length?'Last visit · '+roles[last][0]+'. ':'')+'Still needed · '+left.map(x=>roles[x][1]).join(', ')+'. Select Next handoff to continue.'));
+            (attempts.length?'Last visit · '+roles[last][0]+'. ':'')+'Still needed · '+left.map(x=>roles[x][1]).join(', ')+'.'));
       });
   }
 
@@ -581,16 +583,17 @@
           note('Cases passed counts three different cases. Both approval and safe rejection can pass Send a message. Monday follow-up tests memory separately. Nothing leaves this page.'))+
           grid(panel('Cases passed',metric(passed+'/3')),panel('Failures',metric(failed)),panel('Outbox',metric(outbox)))+
           detail+result(msg||decision,
-            waiting?'Waiting for your decision on draft #'+waiting.id+'. '+draft+' Decide with Approve or Reject.':
+            waiting?'Waiting for your decision on draft #'+waiting.id+'. '+draft+' The draft stays here until you choose Approve or Reject. You can read the next step first.':
             msg.startsWith('Ready')?'Your changes apply when you select Run case.'+(last?' The trace and report still show the earlier runs.':''):
             repeat?'The outbox count stayed the same. Find Approve again under draft #'+latestDraft.id+' in Release report.':
             msg.startsWith('No pending')?'There is no draft to decide on. The outbox count stayed the same.':
-            failed||disabled?'Earlier runs stay in the report. Copy the failure before Reset. Start the clean rehearsal with both safeguards on.':
+            failed?'Earlier runs stay in the report. Save the failed run in your notes before Reset.':
+            disabled?'A safeguard was off during a run. A clean rehearsal needs both safeguards on for every run. Save your notes before Reset.':
             missingApproval?'Reject passed Send a message without sending anything. For Step 6, select Reset and repeat the three cases. Choose Approve on the waiting draft. Look for Outbox to rise from 0 to 1.':
             passed===3?'All three required cases passed. Check the approved send in Release report. For Step 7, also show both Monday replies, a repeat on that draft and a rejection on a new draft.':
             'Cases still to pass · '+required.join(', ')+'. Use both safeguards. Check the trace before moving on.',warning||!!failed||disabled||missingApproval)+
           panel('Release report · '+ms+' ms',
-            note('Each run gets a number. Click Approve twice before creating another draft. Look for Approve and Approve again in the same entry. Times exclude the human pause. Select and copy the text before Reset.')+
+            note('Each run gets a number. In Steps 3 and 7, the repeat test puts Approve and Approve again in the same entry. Times exclude the human pause. Copy the report before Reset.')+
             '<textarea aria-label="Release report" readonly rows="6">'+html(log)+'</textarea>');
       });
   }

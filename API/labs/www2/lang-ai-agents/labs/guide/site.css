@@ -97,7 +97,7 @@ code{font-family:Consolas,monospace;font-size:.94em}
 .copy{font-size:.85rem;padding:.27rem .65rem}
 .rubric{padding:0;list-style:none}
 .rubric li{border-bottom:1px solid var(--line);padding:.75rem 0}
-.rubric b{color:var(--wine)}
+.rubric strong{color:var(--wine)}
 footer{border-top:1px solid var(--line);padding:1.2rem 0 2.25rem;display:flex;flex-wrap:wrap;gap:.7rem 1.3rem;font-size:.9rem;color:var(--muted)}
 footer span{margin-right:auto}
 .muted{color:var(--muted);font-size:.93rem}
