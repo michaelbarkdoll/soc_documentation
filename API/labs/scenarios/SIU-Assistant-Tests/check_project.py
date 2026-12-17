@@ -35,6 +35,8 @@ def main():
     rows = {row["id"]: row for row in fresh}
     rows["Q5"]["upgrade"].update(claim=DECLINE, cite=None)
     check(student.decision(fresh) == "READY FOR REVIEW", "Try the corrected Q5.")
+    check(student.decision(fresh + [deepcopy(fresh[0])]) == "HOLD",
+          "Reject a seventh row even when all six IDs appear. Check the length in step 7.")
     check(student.decision(fresh[:-1]) == "HOLD", "An incomplete test cannot pass.")
     without_q5 = [case for case in fresh if case["id"] != "Q5"]
     check(student.decision(without_q5) == "HOLD", "Keep Q5 even if the other five are correct.")

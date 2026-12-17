@@ -31,6 +31,7 @@ def main():
     require(assistant.answer(QUESTION, changed) == DECLINE,
             "Do not use an inactive source, even when no other room source is active.")
     for question in ("", "Is a study room available this afternoon?",
+                     "Can I take home borrowed headphones?",
                      "Can three of us reserve a study room for eight hours?",
                      "How long can I borrow headphones and keep a laptop?"):
         require(assistant.answer(question, sources) == DECLINE,

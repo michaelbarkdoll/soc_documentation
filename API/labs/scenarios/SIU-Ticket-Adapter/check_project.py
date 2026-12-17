@@ -31,6 +31,8 @@ def main():
     # In this extra example the second candidate really is better.
     zero = ([[0.0] * 8], [[0.0], [0.0], [0.0]])
     require(adapt.choose(zero, second, valid) == second, "whether choose compares scores.")
+    require(adapt.choose(first, zero, valid) == first,
+            "the score comparison in Step 5. Keep rank 1 when it scores higher.")
     saved = model.load()
     require(saved == first, "the selected adapter. Save it with adapt.py before testing.")
     require(model.predict(model.DEMO, saved) == "Accounts" and
@@ -39,7 +41,7 @@ def main():
     # checker can examine the choice without replacing the student's file.
     training = StringIO()
     with patch.object(sys, "argv", ["adapt.py"]), redirect_stdout(training), \
-         patch.object(model, "save") as save, patch.object(model, "load", wraps=model.load) as load, \
+         patch.object(model, "save") as save, patch.object(model, "load", return_value=saved) as load, \
          patch.object(model, "predict", wraps=model.predict) as predict:
         adapt.main()
     require(save.call_count == 1 and save.call_args.args == (first,) and load.called,
@@ -48,8 +50,10 @@ def main():
     require("Same factors | True" in lines and "Loaded | Accounts" in lines,
             "the Step 6 comparison. Predict with the adapter you just loaded.")
     calls = [c.args for c in predict.call_args_list if c.args and c.args[0] == model.DEMO]
-    require(calls[-2:] == [(model.DEMO, saved), (model.DEMO,)] and "Off | Printing" in lines,
+    require(calls and calls[-1] == (model.DEMO,) and "Off | Printing" in lines,
             "the Off line in Step 6. Use model.predict(model.DEMO) without the adapter.")
+    require(len(calls) >= 2 and len(calls[-2]) == 2 and calls[-2][1] is saved,
+            "the Loaded line in Step 6. Pass loaded from model.load() to model.predict.")
     for bad in (["--Test"], ["--tset"], ["--test", "extra"]):
         with patch.object(sys, "argv", ["adapt.py", *bad]), redirect_stdout(StringIO()), \
              patch.object(model, "train") as train, patch.object(model, "save") as save, \

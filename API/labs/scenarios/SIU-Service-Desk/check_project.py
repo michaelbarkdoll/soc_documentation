@@ -25,7 +25,8 @@ def check():
     slow = schedule(ids, 4, "v2", choose_worker)
     short = schedule(ids, 3, "v1", choose_worker)
     for rows, wanted in [(fast, True), (fast[::-1], True), (slow, False), (short, False),
-                         (fast[:-1], False), (fast[:-1] + [fast[0]], False)]:
+                         (fast[:-1], False), (fast[:-1] + [fast[0]], False),
+                         (fast + [fast[0]], False), (fast[:-1] + [dict(fast[-1], id="R99")], False)]:
         expect(within_target(rows, ids) == wanted, "Step 6: verify each ID once and every latency at most 4.")
     for good, code, posts, want in [(True, 200, ["R07"], True), (False, 200, ["R07"], False),
                                     (True, 429, [], False), (True, "timeout", ["R07"], False),

@@ -34,9 +34,9 @@ def main():
     if sorted(actual_ids) != sorted(ids):
         raise SystemExit("The latest report needs all six original IDs once. Check step 7.")
     for sample, verdict in [(ids[::-1], True), (ids[1:], False), (ids[:-1] + [ids[0]], False),
-                            (ids + ["T999"], False)]:
+                            (ids + [ids[0]], False), (ids + ["T999"], False)]:
         if same_ids(ids, sample) is not verdict:
-            raise SystemExit("Check same_ids in audit.py. See step 5.")
+            raise SystemExit("Check same_ids in audit.py. Count each ID in step 5, even when no ID is missing.")
     print("PASS · 6 tickets, review reasons and ID accounting")
 
 
