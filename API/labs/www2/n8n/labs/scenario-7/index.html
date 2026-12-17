@@ -4,7 +4,7 @@
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Recover safely · SIU n8n Labs</title>
 <link rel="stylesheet" href="../guide/site.css?v=8847891708">
-<script defer src="../guide/guide.js?v=f77858c1f3"></script><link rel="stylesheet" href="../guide/sim.css?v=81272ea42b"><script src="../guide/sim.js?v=aa438049f9" defer></script></head>
+<script defer src="../guide/guide.js?v=f77858c1f3"></script><link rel="stylesheet" href="../guide/sim.css?v=49fdbcd24e"><script src="../guide/sim.js?v=2b371453c1" defer></script></head>
 <body id="top"><a class="skip" href="#main">Skip to lesson</a>
 <header><div class="banner"><b>SIU</b><span>School of Computing</span><a href="../">n8n Labs</a></div></header>
 <nav class="trail" aria-label="Breadcrumb"><ol><li><a href="https://www2.cs.siu.edu/~mbarkdoll/ai-labs/"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.4v-5.2H8.4V18H4V9.6l-1.4 1.3Z"/></svg><span>All lab series</span></a></li><li><a href="../"><span>n8n series home</span></a></li><li><a href="#start">Scenario 7</a></li><li id="current" aria-current="page">Lose a confirmation</li></ol></nav>
@@ -16,7 +16,7 @@
             <div class="quiz" data-answer="Keep the ID so the receiver can recognize a repeat. Increase the attempt number so a reviewer can follow both tries." data-hint="How will the receiver recognize an earlier delivery?">
     <div class="eyebrow">Make a prediction</div><h2>After a timeout, which value should the next attempt reuse?</h2><button type="button" aria-pressed="false" data-right="1">The ticket ID</button><button type="button" aria-pressed="false" data-right="0">A new ticket number</button><button type="button" aria-pressed="false" data-right="0">The first attempt number</button><div role="status"></div>
     <noscript>Keep the ID so the receiver can recognize a repeat. Increase the attempt number so a reviewer can follow both tries.</noscript></div><p class="muted">Choose Run to highlight the path. Select a node to compare Input and Output. Your runs carry over between steps. Reset clears them for this lab.</p><div class="actions"><a href="#choose">Already tried it? Choose your path ↓</a></div><p id="chosen-path" class="muted" hidden></p>
-            <div class="task"><strong>Try it below</strong><p>Run the timeout example. Read the draft, choose Approve, then Run again. Inspect Attempt 1 and Attempt 2. How many replies were recorded?</p></div><div class="experiment"><section id="sim" data-scenario="7"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your result after trying</summary><p>Both attempts need the same ID. The training outbox checks it before adding an entry. A timeout in this example succeeds on the second attempt. You should see one reply.</p><p class="muted">If yours differs, check the selected example and fields. Save your notes before resetting.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
+            <div class="task"><strong>Try it below</strong><p>Choose Timeout once under Delivery test. Click Run, read the draft, choose Approve, then click Run again. In the latest run, inspect Attempt 1 and Attempt 2. How many replies were recorded?</p></div><div class="experiment"><section id="sim" data-scenario="7"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your result after trying</summary><p>Both attempts used AV-107. The second succeeded and the outbox gained one reply. If you open Run 1 in Execution history, it will still show pending. Choose Show latest run to return to the recorded reply. You only need to approve once.</p><p class="muted">If yours differs, check the selected example and fields. Save your notes before resetting.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
 <p>Choose your computer to run the real n8n editor locally. To keep working in the simulator, choose <strong>Offline local Browser</strong> below macOS. Both paths have seven steps.</p>
 <ul class="choices"><li><a href="#windows-2">Windows 11</a></li><li><a href="#wsl-2">AlmaLinux 9 in WSL 2</a></li><li><a href="#alma-2">AlmaLinux 9 desktop</a></li><li><a href="#macos-2">macOS</a></li><li><a href="#browser-2">Offline local Browser</a></li></ul>
 <p class="muted"><a download href="SIU-n8n-7.zip">Download Scenario 7 for offline practice ↓</a> · Extract the ZIP, then open <strong>START-HERE.html</strong>.</p>
@@ -88,12 +88,13 @@
 <li>If a dialog asks “Importing this from an AI tool?” select <strong>Skip</strong>. Check the connected boxes. Use <strong>More actions → Rename</strong> to call this copy <strong>Practice 7</strong>. Let the editor save your work. Leave <strong>Publish</strong> alone.</li></ol>
 <details><summary>New to this editor?</summary><p>Double-click a node to open it. Input on the left shows what arrived, Parameters in the middle shows the settings and Output on the right shows what left. Choose JSON for the named values. A pair such as <code>&#123;"id":"AV-101"&#125;</code> labels one value. Close the panel to return to the canvas. Click a value to switch between <strong>Fixed</strong> for literal text and <strong>Expression</strong> for a value calculated on each run. In an expression, <code>$json.id</code> reads the current item’s ID. A successful run can still produce the wrong answer.</p></details>
 <p><strong>Find the whole workflow.</strong> If any boxes are off screen, click <strong>Zoom to Fit</strong> in the canvas toolbar.</p>
-<p><strong>Run and inspect.</strong> When the lesson says <strong>Execute workflow</strong> or “run again,” click <strong>Execute</strong> at the bottom center of the canvas. Double-click a node to open it. Under <strong>Output</strong>, select <strong>JSON</strong>. Press <strong>Esc</strong> to return to the canvas. <strong>Execute step</strong> runs up to the selected node and can leave later nodes untested.</p><h2>Produce a temporary failure</h2><p>Open the <strong>Practice receiver</strong> at <code>http://127.0.0.1:7462/</code>. Save earlier observations, then select <strong>Reset practice</strong> to clear this training session. In n8n click <strong>Execute</strong>. The <strong>Draft</strong> node supplies a projector example with test ID <strong>AV-106</strong>. Leave the dashboard’s <strong>Ticket event</strong> selector alone for this lab.</p>
+<p><strong>Run and inspect.</strong> When the lesson says <strong>Execute workflow</strong> or “run again,” click <strong>Execute</strong> at the bottom center of the canvas. Double-click a node to open it. Under <strong>Output</strong>, select <strong>JSON</strong>. Press <strong>Esc</strong> to return to the canvas. <strong>Execute step</strong> runs up to the selected node and can leave later nodes untested.</p>
+<p><strong>After editing an expression,</strong> click the <strong>Parameters</strong> tab above the field to leave the editor and close the <strong>Result</strong> preview. Now press <strong>Esc</strong> to return to the canvas and click <strong>Execute</strong>. Avoid pressing Tab in the expression box. It can add spaces to your entry.</p><h2>Produce a temporary failure</h2><p>Open the <strong>Practice receiver</strong> at <code>http://127.0.0.1:7462/</code>. Save earlier observations, then select <strong>Reset practice</strong> to clear this training session. In n8n click <strong>Execute</strong>. The <strong>Draft</strong> node supplies a projector example with test ID <strong>AV-106</strong>. Leave the dashboard’s <strong>Ticket event</strong> selector alone for this lab.</p>
 <p>Check <strong>Summary</strong>. It should show <code>pending</code> and attempt 0. In the receiver choose <strong>Refresh dashboard</strong>, review the draft and select <strong>Approve</strong>. Return to n8n and run the workflow again. Inspect <strong>Attempt 1 → Output → JSON</strong>. Expect <code>status</code> equal to <code>retry</code> and <code>httpStatus</code> equal to <code>429</code>. Refresh the dashboard again to see the empty outbox.</p>
 </div><div class="pager"><a href="#browser-1" data-step="1">← Step 1</a><a href="#browser-3" class="action" data-step="3">Step 3 · <span data-lesson>Read a rate limit</span> →</a></div></article><article data-page="3" data-browser="Read a rate limit" data-code="Find why it stopped"><div class="eyebrow">Scenario 7 · Recovery<span>Step 3 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Read a rate limit</span><span data-for="code">Find why it stopped</span></h1>
             <div class="path"><strong data-name>Offline local Browser</strong><a href="#choose">Change environment</a></div>
-            <div data-for="browser"><p class="lead">A rate limit tells you a service received too many requests. Its HTTP code is 429. Our training service simulates this once. A real client would also check how long the service asks it to wait.</p><div class="task"><strong>Try it below</strong><p>Reset. Choose Rate limit once, run, approve and run again. Select Retry? and find the response code that triggered a second attempt.</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your result after trying</summary><p>The first result reports 429 and permits a retry. The second attempt succeeds. The desk has made two attempts but recorded just one reply.</p><p class="muted">If yours differs, check the selected example and fields. Save your notes before resetting.</p></details></div><div data-for="code"><p class="muted">Continue in Practice 7 with the desk running. <a href="#windows-2" data-step="2">Reopen Step 2 for setup</a>.</p><p>Open <strong>Retry?</strong>. The starter compares <code>{{ $json.status }}</code> with <code>again</code>. The receiver returned <code>retry</code> instead. The false wire leads to Summary, leaving the outbox empty.</p>
-<p>These are simulated faults. The actual local HTTP request succeeds. The JSON field <code>httpStatus</code> describes what a remote service might have returned. Here 429 means a rate limit. The local service safely permits another attempt. A real service may require a delay before retrying.</p>
+            <div data-for="browser"><p class="lead">A rate limit tells you a service received too many requests. Its HTTP code is 429. Our training service simulates this once. A real client would also check how long the service asks it to wait.</p><div class="task"><strong>Try it below</strong><p>Reset. Choose Rate limit once, run, approve and run again. Select Retry? and find the response code that triggered a second attempt.</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your result after trying</summary><p>The first result reports 429 and permits a retry. The second attempt succeeds. The desk has made two attempts but recorded just one reply.</p><p class="muted">If yours differs, check the selected example and fields. Save your notes before resetting.</p></details></div><div data-for="code"><p class="muted">Continue in Practice 7 with the desk running. <a href="#windows-2" data-step="2">Reopen Step 2 for setup</a>.</p><p>Open <strong>Retry?</strong>. The starter compares <code>{{ $json.status }}</code> with <code>again</code>. The receiver returned <code>retry</code> instead. Trace <strong>Attempt 1 → Retry? → Summary</strong>. Visiting <strong>Retry?</strong> checks whether another try is allowed. Its false branch skips Attempt 2, leaving the outbox empty.</p>
+<p>Read <code>httpStatus</code> under <strong>Attempt 1 → Output → JSON</strong>. A rate limit shows <code>429</code>, a timeout uses the practice marker <code>0</code> and an unavailable service shows <code>503</code>. These are simulated outcomes inside the JSON. The actual local HTTP request succeeds. A real service may require a delay before retrying.</p>
 <details><summary>Trace the solution connections</summary><p>Find the node on the left, then read across. An arrow in the example shows what changes. True and False are separate exits. If a node has two destinations without labels, both receive its output.</p><div class="table-wrap" role="region" tabindex="0" aria-label="Workflow connections"><table><caption>Scenario 7 · Solution workflow</caption><thead><tr><th scope="col">Node and type</th><th scope="col">Example input → output</th><th scope="col">Next node</th></tr></thead><tbody><tr><th scope="row">Start<br><small>Manual Trigger</small></th><td>Click Execute → one empty item {}</td><td>Draft</td></tr><tr><th scope="row">Draft<br><small>Edit Fields</small></th><td>Empty item → AV-106 with an AV-1 draft</td><td>Review desk</td></tr><tr><th scope="row">Review desk<br><small>HTTP Request</small></th><td>POST new draft → decision pending</td><td>Approved?</td></tr><tr><th scope="row">Approved?<br><small>IF</small></th><td>approve → true. pending or reject → false</td><td><strong>True</strong> → Attempt 1<br><strong>False</strong> → Hold</td></tr><tr><th scope="row">Hold<br><small>Edit Fields</small></th><td>Decision pending → status pending</td><td>Summary</td></tr><tr><th scope="row">Attempt 1<br><small>HTTP Request</small></th><td>POST approved AV-106 → retry, simulated 429</td><td>Retry?</td></tr><tr><th scope="row">Retry?<br><small>IF</small></th><td>retry → true. sent or duplicate → false</td><td><strong>True</strong> → Attempt 2<br><strong>False</strong> → Summary</td></tr><tr><th scope="row">Attempt 2<br><small>HTTP Request</small></th><td>POST approved AV-106 again → sent on attempt 2</td><td>Summary</td></tr><tr><th scope="row">Summary<br><small>Edit Fields</small></th><td>Pending draft → ID, queue, pending, attempt 0</td><td>End of this path</td></tr></tbody></table></div></details><details><summary>Stop, reopen or reset the desk</summary><ul>
 <li><strong>Stop.</strong> Save your workflow and evidence. Press Ctrl+C in the terminal running the desk. Both services stop. The receiver forgets its temporary data.</li>
 <li><strong>Reopen.</strong> Open a terminal in the extracted folder again. On AlmaLinux, repeat the export command from Step 2. Run <code>node desk.cjs start</code>. Visit port 5762 and sign in to the same local profile. Open your saved workflow from the project list.</li>
@@ -104,10 +105,11 @@
 <li><strong>Port busy or page unavailable.</strong> If the editor page shows 404 during startup, wait for the editor-ready message in the terminal, then refresh. If the terminal says a port is busy, close your other practice session with Ctrl+C. The desk needs ports 5762, 5763 and 7462. Leave unrelated services alone. Wait for startup and check both addresses again. In WSL keep the Linux terminal open. If localhost forwarding is unavailable, use the Windows path.</li>
 <li><strong>Red HTTP Request node.</strong> Check that the receiver tab works. Open the failed node and read its error. Check its local URL, field names and example ID against the supplied solution. Keep authentication set to None for local nodes.</li></ul></details><details><summary>Optional terminal controls for the practice receiver</summary><p>Open a second terminal in this folder while the desk is running. On AlmaLinux repeat the export there too. See all event names and commands, then inspect the saved state. In Scenario 9 you can load the urgent example before executing Intake. The dashboard offers the same controls.</p><pre data-label="Terminal"><code>node event.cjs help</code></pre><pre data-label="Terminal"><code>node event.cjs show</code></pre><pre data-label="Terminal"><code>node event.cjs urgent</code></pre></details></div><div class="pager"><a href="#browser-2" data-step="2">← Step 2</a><a href="#browser-4" class="action" data-step="4">Step 4 · <span data-lesson>Follow the same ID</span> →</a></div></article><article data-page="4" data-browser="Follow the same ID" data-code="Allow exactly one retry"><div class="eyebrow">Scenario 7 · Recovery<span>Step 4 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Follow the same ID</span><span data-for="code">Allow exactly one retry</span></h1>
             <div class="path"><strong data-name>Offline local Browser</strong><a href="#choose">Change environment</a></div>
-            <div data-for="browser"><p class="lead">A timeout tells you the sender stopped waiting. It cannot tell you whether a remote service finished its work. In this training case the first attempt records nothing.</p><div class="task"><strong>Try it below</strong><p>Reset. Choose Timeout once, run, approve and run again. Compare the ticket ID in both attempts. Why must it stay the same?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your result after trying</summary><p>Both attempts carry the same ticket ID. The sender changes only the attempt number. A receiver that checks the ID can prevent a repeated request from adding a second reply.</p><p class="muted">If yours differs, check the selected example and fields. Save your notes before resetting.</p></details></div><div data-for="code"><p class="muted">Continue in Practice 7 with the desk running. <a href="#windows-2" data-step="2">Reopen Step 2 for setup</a>.</p><p>Open <strong>Retry? → Conditions</strong> and change the right-hand fixed text from <code>again</code> to <code>retry</code>. Keep the left expression unchanged.</p>
+            <div data-for="browser"><p class="lead">A timeout means the sender stopped waiting. It cannot tell whether a remote service finished its work. In this exercise, the first attempt records nothing. The next node receives that first result and uses it to prepare another request.</p><div class="task"><strong>Try it below</strong><p>Reset. Choose Timeout once, run, approve and run again. Compare Retry? → Output with Attempt 2 → Input. Then read Attempt 2 → Output. Which ticket ID stayed the same? When did attempt change to 2?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your result after trying</summary><p>Attempt 2 receives the result of the first try. Its Input still has AV-107, attempt 1, status retry, httpStatus 0 and reason timeout. The next request copies those fields and sets attempt to 2. Output shows AV-107, attempt 2 and status sent. Reusing the ID helps the receiver prevent duplicate replies.</p><p class="muted">If yours differs, check the selected example and fields. Save your notes before resetting.</p></details></div><div data-for="code"><p class="muted">Continue in Practice 7 with the desk running. <a href="#windows-2" data-step="2">Reopen Step 2 for setup</a>.</p><p>Open <strong>Retry? → Conditions</strong> and change the right-hand fixed text from <code>again</code> to <code>retry</code>. Keep the left expression unchanged.</p>
 <p><strong>Start the test over.</strong> Save the starter’s result, then select <strong>Reset practice</strong>. Click <strong>Execute</strong> once, choose <strong>Refresh dashboard</strong>, approve AV-106 and execute again. A reset matters because the service remembers the previous failed attempt.</p>
-<p>Check <strong>Attempt 2</strong>, then <strong>Summary</strong>. Expect <code>sent</code> on attempt 2. Refresh the dashboard to see one training entry. Start a table for the repaired workflow. Record the ID, fault, first <code>httpStatus</code>, final status, total attempts and outbox count. Save each row before resetting.</p>
-<p>Each attempt uses an expression such as <code>{{ { ...$json, attempt: 2 } }}</code>. The three dots copy the current fields, including the ID. The final field sets the requested attempt number. The receiver also counts attempts independently.</p>
+<p>Trace <strong>Attempt 1 → Retry? → Attempt 2 → Summary</strong>. Expect <code>sent</code> on attempt 2. Refresh the dashboard to see one training entry. Start a table for the repaired workflow. Record the ID, fault, first <code>httpStatus</code>, final status, total attempts and outbox count. Save each row before resetting.</p>
+<p>Compare <strong>Retry? → Output</strong> with <strong>Attempt 2 → Input</strong>. Both show the previous result, <code>attempt</code> equal to <code>1</code> and <code>status</code> equal to <code>retry</code>. In <strong>Attempt 2 → Parameters</strong>, find the request body <code>{{ { ...$json, attempt: 2 } }}</code>. The three dots copy the incoming fields. The last field sets <code>attempt</code> to <code>2</code> in the outgoing request. Check <strong>Attempt 2 → Output</strong> for the same ID, AV-106, and the new attempt number.</p>
+<p>In browser practice, the same comparison works on the timeout ticket AV-107. Both <strong>Retry? → Output</strong> and <strong>Attempt 2 → Input</strong> show the first result. Select <strong>Attempt 2 → Output</strong> to see what changed.</p>
 <details><summary>Compare the expected branches</summary><div role="region" aria-label="Comparison table" class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -119,46 +121,47 @@
 <tbody>
 <tr>
 <td>Starter, approved AV-106</td>
-<td>Attempt 1 → Summary</td>
-<td>retry, zero replies</td>
+<td>Attempt 1 → Retry? → Summary</td>
+<td>429 on attempt 1, retry, zero replies</td>
 </tr>
 <tr>
 <td>No decision or rejected</td>
-<td>Hold → Summary</td>
+<td>Approved? → Hold → Summary</td>
 <td>Attempt 0, zero replies</td>
 </tr>
 <tr>
 <td>AV-101, none, approved</td>
-<td>Attempt 1</td>
-<td>sent, one reply</td>
+<td>Attempt 1 → Retry? → Summary</td>
+<td>sent on attempt 1, one reply</td>
 </tr>
 <tr>
 <td>AV-106, rate, approved</td>
-<td>429 → Attempt 2</td>
-<td>sent, one reply</td>
+<td>Attempt 1 → Retry? → Attempt 2 → Summary</td>
+<td>429 on attempt 1, then sent, one reply</td>
 </tr>
 <tr>
 <td>AV-107, timeout, approved</td>
-<td>0 → Attempt 2</td>
-<td>sent, one reply</td>
+<td>Attempt 1 → Retry? → Attempt 2 → Summary</td>
+<td>0 on attempt 1, then sent, one reply</td>
 </tr>
 <tr>
 <td>AV-108, persistent, approved</td>
-<td>503 → Attempt 2</td>
-<td>failure, zero replies</td>
+<td>Attempt 1 → Retry? → Attempt 2 → Summary</td>
+<td>503 on attempt 1, then failure, zero replies</td>
 </tr>
 <tr>
 <td>Repeat sent ticket</td>
-<td>Attempt 1 → Summary</td>
+<td>Attempt 1 → Retry? → Summary</td>
 <td>duplicate, still one reply</td>
 </tr>
 </tbody>
 </table></div>
 <p>Rows labeled Starter show the deliberate issue. Use the corrected workflow for the other tests.</p>
+<p>Read <strong>httpStatus</strong> in <strong>Attempt 1 → Output</strong>. The practice service simulates a rate limit with 429, a timeout with 0 and an unavailable service with 503. <strong>Retry?</strong> checks the <strong>status</strong> field. The corrected rule allows a second try only when that value is <code>retry</code>.</p>
 <p>Set the ID and fault together in <strong>Draft</strong>. Save each result before <strong>Reset practice</strong>. Execute once, click <strong>Refresh dashboard</strong> to see the draft, decide and execute again. Refresh the dashboard to check the outbox. Keep the same session for replay.</p>
 </details></div><div class="pager"><a href="#browser-3" data-step="3">← Step 3</a><a href="#browser-5" class="action" data-step="5">Step 5 · <span data-lesson>Find the stopping point</span> →</a></div></article><article data-page="5" data-browser="Find the stopping point" data-code="Test a timeout and a persistent failure"><div class="eyebrow">Scenario 7 · Recovery<span>Step 5 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Find the stopping point</span><span data-for="code">Test a timeout and a persistent failure</span></h1>
             <div class="path"><strong data-name>Offline local Browser</strong><a href="#choose">Change environment</a></div>
-            <div data-for="browser"><p class="lead">A temporary problem may last longer than the retry limit. This desk allows one extra try. A simulated 503 indicates a service that is still unavailable.</p><div class="task"><strong>Try it below</strong><p>Reset. Choose Persistent failure, run, approve and run again. Select Attempt 2. Where does the workflow stop? What is the outbox count?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your result after trying</summary><p>After the second failure the path ends. The desk has no third attempt and no outbox entry. Keep the ID and ask staff to investigate before trying again.</p><p class="muted">If yours differs, check the selected example and fields. Save your notes before resetting.</p></details></div><div data-for="code"><p class="muted">Continue in Practice 7 with the desk running. <a href="#windows-2" data-step="2">Reopen Step 2 for setup</a>.</p><p>Double-click <strong>Draft</strong>. Under <strong>Fields to Set</strong>, change both fixed values for the first test below. Leave every other field unchanged.</p>
+            <div data-for="browser"><p class="lead">A temporary problem may last longer than the retry limit. This desk allows one extra try. A simulated 503 indicates a service that is still unavailable.</p><div class="task"><strong>Try it below</strong><p>Reset. Choose Persistent failure, run, approve and run again. Select Attempt 2 and read Output. Find AV-108 in Summary. Record status, attempt and the outbox count. Did the desk try a third time?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your result after trying</summary><p>Summary shows AV-108, status failure and attempt 2. The outbox stays empty. The desk stops here. Keep the ID and both attempt results for staff to investigate.</p><p class="muted">If yours differs, check the selected example and fields. Save your notes before resetting.</p></details></div><div data-for="code"><p class="muted">Continue in Practice 7 with the desk running. <a href="#windows-2" data-step="2">Reopen Step 2 for setup</a>.</p><p>Double-click <strong>Draft</strong>. Under <strong>Fields to Set</strong>, change both fixed values for the first test below. Leave every other field unchanged.</p>
 <p>For <strong>each</strong> test press <strong>Esc</strong>, choose <strong>Reset practice</strong> in the receiver and click <strong>Execute</strong> in n8n. Choose <strong>Refresh dashboard</strong>, approve the displayed draft and execute again. Refresh the dashboard and save the results in your table before changing <strong>Draft</strong> for the next test.</p>
 <ul>
 <li>Set <code>id</code> to <code>AV-107</code> and <code>fault</code> to <code>timeout</code>. Inspect Attempt 1 for the marker <code>httpStatus</code> equal to 0. The local example treats this as no timely response. Attempt 2 should succeed.</li>
@@ -175,12 +178,12 @@
 <li><strong>Port busy or page unavailable.</strong> If the editor page shows 404 during startup, wait for the editor-ready message in the terminal, then refresh. If the terminal says a port is busy, close your other practice session with Ctrl+C. The desk needs ports 5762, 5763 and 7462. Leave unrelated services alone. Wait for startup and check both addresses again. In WSL keep the Linux terminal open. If localhost forwarding is unavailable, use the Windows path.</li>
 <li><strong>Red HTTP Request node.</strong> Check that the receiver tab works. Open the failed node and read its error. Check its local URL, field names and example ID against the supplied solution. Keep authentication set to None for local nodes.</li></ul></details><details><summary>Optional terminal controls for the practice receiver</summary><p>Open a second terminal in this folder while the desk is running. On AlmaLinux repeat the export there too. See all event names and commands, then inspect the saved state. In Scenario 9 you can load the urgent example before executing Intake. The dashboard offers the same controls.</p><pre data-label="Terminal"><code>node event.cjs help</code></pre><pre data-label="Terminal"><code>node event.cjs show</code></pre><pre data-label="Terminal"><code>node event.cjs urgent</code></pre></details></div><div class="pager"><a href="#browser-4" data-step="4">← Step 4</a><a href="#browser-6" class="action" data-step="6">Step 6 · <span data-lesson>Prove one delivery</span> →</a></div></article><article data-page="6" data-browser="Prove one delivery" data-code="Repeat a delivered ticket"><div class="eyebrow">Scenario 7 · Recovery<span>Step 6 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Prove one delivery</span><span data-for="code">Repeat a delivered ticket</span></h1>
             <div class="path"><strong data-name>Offline local Browser</strong><a href="#choose">Change environment</a></div>
-            <div data-for="browser"><p class="lead">A duplicate is another request to record a reply already in the outbox. Compare the latest run with the successful one. Count outbox items separately from the number of runs.</p><div class="task"><strong>Try it below</strong><p>Reset. Click Run, approve the draft, then click Run twice more. Execution history shows the newest run first. Open Run 2, then Run 3. For each, record status from Summary and the count beside Outbox after this run. Save both results before you reset for Step 7.</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your result after trying</summary><p>Run 2 reports sent and one outbox entry. Run 3 reports duplicate and still one entry. The replay added no second copy. Keep those results because Reset clears the history.</p><p class="muted">If yours differs, check the selected example and fields. Save your notes before resetting.</p></details></div><div data-for="code"><p class="muted">Continue in Practice 7 with the desk running. <a href="#windows-2" data-step="2">Reopen Step 2 for setup</a>.</p><ol>
+            <div data-for="browser"><p class="lead">A duplicate is another request to record a reply already in the outbox. Compare the latest run with the successful one. Count outbox items separately from the number of runs.</p><div class="task"><strong>Try it below</strong><p>Reset. Click Run, approve the draft, then click Run twice more. In Execution history, open Run 2 and then Run 3. Select Summary in each and record status and the count beside Outbox after this run. Save both results before resetting.</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your result after trying</summary><p>Run 2 reports sent and one entry. Run 3 reports duplicate and still one entry. On replay, the path went from Attempt 1 through Retry? to Summary. The check did not start another delivery.</p><p class="muted">If yours differs, check the selected example and fields. Save your notes before resetting.</p></details></div><div data-for="code"><p class="muted">Continue in Practice 7 with the desk running. <a href="#windows-2" data-step="2">Reopen Step 2 for setup</a>.</p><ol>
 <li>In <strong>Draft</strong>, set <code>id</code> to <code>AV-106</code> and <code>fault</code> to <code>rate</code>. Press <strong>Esc</strong>.</li>
 <li>On the receiver tab choose <strong>Reset practice</strong>. In n8n click <strong>Execute</strong> once.</li>
 <li>Return to the receiver and click <strong>Refresh dashboard</strong>. Read the AV-106 draft and choose <strong>Approve</strong>.</li>
 <li>Click <strong>Execute</strong> again in n8n. Check <strong>Summary</strong> for <code>sent</code> on attempt 2. Click <strong>Refresh dashboard</strong> to see one reply.</li>
-<li>Execute once more <strong>without resetting</strong>. Read <strong>Summary</strong> and refresh the dashboard. Record <code>duplicate</code> and a count of one reply. The attempt count stays at 2 because this replay added no delivery attempt.</li>
+<li>Execute once more <strong>without resetting</strong>. Follow <strong>Attempt 1 → Retry? → Summary</strong>. No item reaches Attempt 2. Read <strong>Summary</strong> and refresh the dashboard. Record <code>duplicate</code> and a count of one reply. The attempt count stays at 2 because this replay added no delivery attempt.</li>
 </ol>
 <p>The second attempt has no wire back to the first. A fixed ID lets the receiver recognize a repeated request even if the earlier response was lost. Repeated executions are different from an unlimited retry loop.</p>
 <details><summary>Compare the expected branches</summary><div role="region" aria-label="Comparison table" class="table-wrap" tabindex="0"><table>
@@ -194,42 +197,43 @@
 <tbody>
 <tr>
 <td>Starter, approved AV-106</td>
-<td>Attempt 1 → Summary</td>
-<td>retry, zero replies</td>
+<td>Attempt 1 → Retry? → Summary</td>
+<td>429 on attempt 1, retry, zero replies</td>
 </tr>
 <tr>
 <td>No decision or rejected</td>
-<td>Hold → Summary</td>
+<td>Approved? → Hold → Summary</td>
 <td>Attempt 0, zero replies</td>
 </tr>
 <tr>
 <td>AV-101, none, approved</td>
-<td>Attempt 1</td>
-<td>sent, one reply</td>
+<td>Attempt 1 → Retry? → Summary</td>
+<td>sent on attempt 1, one reply</td>
 </tr>
 <tr>
 <td>AV-106, rate, approved</td>
-<td>429 → Attempt 2</td>
-<td>sent, one reply</td>
+<td>Attempt 1 → Retry? → Attempt 2 → Summary</td>
+<td>429 on attempt 1, then sent, one reply</td>
 </tr>
 <tr>
 <td>AV-107, timeout, approved</td>
-<td>0 → Attempt 2</td>
-<td>sent, one reply</td>
+<td>Attempt 1 → Retry? → Attempt 2 → Summary</td>
+<td>0 on attempt 1, then sent, one reply</td>
 </tr>
 <tr>
 <td>AV-108, persistent, approved</td>
-<td>503 → Attempt 2</td>
-<td>failure, zero replies</td>
+<td>Attempt 1 → Retry? → Attempt 2 → Summary</td>
+<td>503 on attempt 1, then failure, zero replies</td>
 </tr>
 <tr>
 <td>Repeat sent ticket</td>
-<td>Attempt 1 → Summary</td>
+<td>Attempt 1 → Retry? → Summary</td>
 <td>duplicate, still one reply</td>
 </tr>
 </tbody>
 </table></div>
 <p>Rows labeled Starter show the deliberate issue. Use the corrected workflow for the other tests.</p>
+<p>Read <strong>httpStatus</strong> in <strong>Attempt 1 → Output</strong>. The practice service simulates a rate limit with 429, a timeout with 0 and an unavailable service with 503. <strong>Retry?</strong> checks the <strong>status</strong> field. The corrected rule allows a second try only when that value is <code>retry</code>.</p>
 <p>Set the ID and fault together in <strong>Draft</strong>. Save each result before <strong>Reset practice</strong>. Execute once, click <strong>Refresh dashboard</strong> to see the draft, decide and execute again. Refresh the dashboard to check the outbox. Keep the same session for replay.</p>
 </details><details><summary>Check the reference workflow</summary><p>Keep your edits. Open a new blank workflow, import <code>solution.json</code> from this lab and save it under a different name. Save your evidence and choose Reset practice in the receiver. Execute once and compare the final node with the original expected output below. Your earlier changes may produce a different result. Reopen <strong>Practice 7</strong> before Step 7 to continue with your edits.</p><pre data-label="output.json"><code>{
   &quot;id&quot;: &quot;AV-106&quot;,

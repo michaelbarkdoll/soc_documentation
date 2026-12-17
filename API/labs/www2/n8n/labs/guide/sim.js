@@ -166,9 +166,9 @@
   const intro=[
     'Run sends one item through the workflow. Select a node to compare what it received with what it returned.',
     'Compare one ticket in two formats. This page runs one source at a time with AV-101. The n8n project runs both sources together with AV-101 and IT-102.',
-    'Checked means urgent. To compare categories, uncheck Urgent flag and run each choice. Route handles only nonurgent tickets.',
+    'Keep Urgent flag checked in Steps 1 and 2. In Step 3, clear the check mark to test Route. Leave the box unchecked in Step 4.',
     'Choose a saved response to practice reading its status and body. No API key belongs here.',
-    'A prediction includes a label and a confidence score. Test the boundaries without changing the urgent rule.',
+    'Test a prediction for IT-102, the printer request. The category and score come from the example prediction. Staff can set the Urgent flag separately.',
     'Join a ticket to a handbook entry using its category. A draft is only a suggestion for a person to review.',
     'Run to prepare a draft. Read it, choose a decision, then run again to resume. Reset starts a new review.',
     'Run, approve and run again. Reset before testing another fault. This page starts with a timeout on AV-107. The n8n project starts with a rate limit on AV-106.',
@@ -259,7 +259,7 @@
       s.label=category+' · '+(urgent?'urgent':lab===4?conf||'missing score':'ordinary');
       add(lab===2?'Ticket':'Prediction','edit',t,'The urgent flag is a separate input from the category.');
       add('Urgent?','branch',t,urgent?'True. The ticket goes directly to Urgent.':'False. Check the category for this ordinary ticket.');
-      let dest='Urgent',why='An urgent classroom problem has priority over the predicted label.';
+      let dest='Urgent',why='The urgent flag takes priority over the predicted label. '+(lab===4?'IT-102 goes straight to Urgent without a category or score check.':'AV-101 skips Route.');
       if(!urgent&&lab===2){
         dest=classify(t);
         why=dest==='Support'?'The category is exactly support.':'The switch has no matching support rule. Send this request to a person.';
@@ -372,12 +372,14 @@
       const pending=saved.decision==='pending';
       add('Hold','edit',{...saved,status:saved.decision},pending?'Wait for a person to decide.':'Rejected drafts do not reach the outbox.');
       summary(saved.decision);
-      return end(pending?'Pending · '+s.id:'Rejected · '+s.id,pending?'Read the draft below, choose Approve or Reject, then choose Run again.':'This request stopped without a reply. Reset for a fresh decision.',saved.decision,!pending);
+      return end(pending?'Pending · '+s.id:'Rejected · '+s.id,pending?
+        'Read the draft below, choose Approve or Reject, then choose Run again.':
+        s.id+' was rejected. It added zero replies.',saved.decision,!pending);
     }
+    const failedBefore=history.some(x=>x.id===s.id&&x.outcome==='failure');
     function attempt(k){
       const already=outbox.has(s.id);
       const fault=t.fault;
-      const failedBefore=history.some(x=>x.id===s.id&&x.outcome==='failure');
       const retry=!already&&!failedBefore&&k===1&&fault!=='none';
       const status=already?'duplicate':retry?'retry':fault==='persistent'?'failure':'sent';
       const httpStatus=already||status==='sent'?200:fault==='rate'?429:fault==='persistent'?503:0;
@@ -390,7 +392,11 @@
       if(status==='sent')outbox.set(s.id,{id:s.id,draft:draft.draft,attempt:count});
       s.attempts=count;
       const reason=already?'already recorded':status==='sent'?'training outbox only':fault;
-      return add(lab===6?'Training outbox':'Attempt '+k,'http',{...saved,status,attempt:count,httpStatus,reason},explanation,{...saved,attempt:k});
+      // Input is the item that arrived. The request expression sets attempt on a copy.
+      const mapping=k===2?
+        'Input matches Retry? → Output. It still says attempt 1. The request copies those fields and changes attempt to 2. ':
+        'The request copies the input and adds attempt 1. ';
+      return add(lab===6?'Training outbox':'Attempt '+k,'http',{...saved,status,attempt:count,httpStatus,reason},mapping+explanation);
     }
     let result=attempt(1);
     if(lab!==6){
@@ -400,7 +406,7 @@
       summary(result.status);
     }
     return result.status==='duplicate'?end('Duplicate blocked','This ID already has a reply. The outbox did not grow.','duplicate',true):
-      result.status==='failure'?end('Delivery stopped','Both attempts failed. Ask staff to follow up.','failure',true):
+      result.status==='failure'?end('Delivery stopped',failedBefore?'Both attempts failed in an earlier run. No new delivery attempt was made. Ask staff to follow up.':'Both attempts failed. Ask staff to follow up.','failure',true):
       end('Recorded · '+s.id,s.attempts===2?'The retry succeeded. Both attempts used the same ID.':'One simulated reply was recorded. No message left this page.','sent');
   }
 
@@ -453,11 +459,13 @@
       if(name==='Batch')outgoing=batch[i];
       if(name==='Assign queue'){incoming=batch[i];outgoing=s.rows[i];}
       if(name==='Collect rows'||name==='Score')incoming={row:i+1,selected:s.rows[i]};
-      if(name==='Collect rows')outgoing={rows:s.rows.map(({id,queue,status})=>({id,queue,status}))};
-      annotation='<p class="sm-note">Inspecting row '+(i+1)+' · '+batch[i].id+'. '+(name==='Score'?'Input previews one row. To count all six, select Collect rows and read Output.':'The score always includes all six rows.')+'</p>';
+      const preview=name==='Collect rows'?'Input previews one row. Output keeps all six fields on each of the six rows.':
+        name==='Score'?'Input previews one row. Score uses all six. To see the full list, select Collect rows and read Output.':
+        'The score always includes all six rows.';
+      annotation='<p class="sm-note">Run '+s.number+' · '+html(s.label)+' · Row '+(i+1)+' · '+batch[i].id+'. '+preview+'</p>';
     }
     if(name==='Review desk'&&output.decision==='pending'&&ledger.get(output.id)?.decision!=='pending'){
-      annotation='<p class="sm-note">This run saw pending. The saved decision changed later. Open the next run or run the same ticket again to see that decision.</p>';
+      annotation='<p class="sm-note">This run saw pending. The saved decision for '+html(output.id)+' is now '+html(ledger.get(output.id).decision)+'.</p>';
     }
     return '<div class="sm-panel sm-inspect" tabindex="-1"><p class="sim-tag">'+html(nodeTypes[name]||typeNames[type])+'</p><h3>'+html(name)+'</h3><p>'+html(reason)+'</p>'+annotation+
       '<div class="sm-grid"><div><h4>Input</h4>'+(incoming===null?'<p>No incoming item. You chose Run.</p>':renderJSON(incoming))+
@@ -476,7 +484,7 @@
   }
   function scorePanel(s){
     const r=s.rows[Number(value('row'))];
-    return '<div class="sm-panel"><h3>Scorecard</h3><div class="sm-score">'+
+    return '<div class="sm-panel"><h3>Scorecard · '+html(s.label)+'</h3><div class="sm-score">'+
       Object.entries(s.score).filter(([key])=>key!=='errors').map(([key,v])=>'<div><strong>'+v+'</strong><span>'+key+'</span></div>').join('')+
       '</div><p class="sm-quote"><strong>Row '+(Number(value('row'))+1)+' · '+r.id+'</strong><br>Expected '+r.expected+' · Actual '+r.queue+' · Delivery '+r.status+'</p>'+
       '<p>'+ (r.status==='failure'?'The receiver could not deliver this item. A correct route does not guarantee a send.':r.status==='duplicate'?'The receiver already recorded this ID. No second reply was sent.':r.queue!==r.expected?'The recorded and calculated queues differ. Inspect Assign queue.':'The queue matches the expected destination.')+'</p></div>';
@@ -517,11 +525,12 @@
       ['Missing ID stopped',saw('','missing-id')],
       ['Bad prediction flagged',saw('IT-104','invalid-prediction')],
       ['Missing policy flagged',saw('EX-105','missing-policy')],
-      ['Rate limit or timeout recovered',saw('AV-106','sent')||saw('AV-107','sent')],
+      ['Recovered from Rate limit once (AV-106)',saw('AV-106','sent')],
       ['Persistent failure stopped',saw('AV-108','failure')]
     ];
     const count=tests.filter(([,done])=>done).length;
-    const checklist='<details><summary>Step 7 evidence · '+count+' of 8 cases demonstrated</summary><ul>'+
+    const checklist='<details><summary>Step 7 evidence · '+count+' of 8 cases demonstrated</summary>'+
+      '<p>Step 7 calls for 12 runs. This shift has '+history.length+'. Use Rate limit once (AV-106) for the recovery check. Save the report before trying Timeout once (AV-107) separately.</p><ul>'+
       tests.map(([name,done])=>'<li><strong>'+(done?'Done':'Still needed')+'</strong> · '+name+'</li>').join('')+'</ul></details>';
     return '<div class="sm-panel"><h3>Shift report</h3><p>Each run shows the decision it read, any cited draft, each delivery attempt and the change in the outbox. Copy the report before resetting. Add your expected queues and verdicts in your notes.</p>'+checklist+
       '<textarea aria-label="Shift report" readonly>'+html(makeReport())+'</textarea><div class="sm-actions">'+action('copy','Copy report')+
@@ -532,9 +541,10 @@
   }
   function currentRun(s){
     const old=selected!==history.length-1;
-    return '<div class="sm-panel sm-bar"><h3>Run '+s.number+' · '+html(s.id||'No ID')+'</h3>'+
+    const description=lab===8?s.label+' · 6 rows':s.id||'No ID';
+    return '<div class="sm-panel sm-bar"><h3>Run '+s.number+' · '+html(description)+'</h3>'+
       (old?action('latest','Show latest run'):'')+
-      (old?'<p>This is an earlier result. Current settings and decisions have not changed.</p>':'')+
+      (old?'<p>This is an earlier result. Run uses the current settings above.</p>':'')+
       (hasReview?'<p>Outbox after this run · '+s.outbox+'</p>':'')+'</div>';
   }
   function historyPanel(){
@@ -542,12 +552,43 @@
       history.slice().reverse().map((s,i)=>'<button type="button" data-run="'+(history.length-1-i)+'" aria-pressed="'+(history.length-1-i===selected)+'">'+
         '<span>Run '+s.number+' · '+html(s.id||'No ID')+'</span><span>'+html(s.label)+' · '+html(s.name)+(hasReview?' · Outbox '+s.outbox:'')+'</span></button>').join('')+'</div></div>';
   }
+  function resultHelp(s,current){
+    if(!s)return 'Choose Run to activate the diagram. Select a numbered node to see its input and output.';
+    if(!hasReview)return s.explain;
+    if(!current){
+      const past=s.outcome==='pending'?'This draft was pending when the run finished. ':'You are reading a saved run. ';
+      return past+'Choose Show latest run to see the current decision panel and outbox.'+
+        (ticket().id===s.id?'':(' To review this case, select '+s.label+' in '+(lab===7?'Delivery test':'Ticket case')+'.'));
+    }
+    if(ticket().id!==s.id)return 'This diagram shows the last run. The controls above are set to a different case.';
+    if(s.outcome==='pending'&&ledger.get(s.id).decision!=='pending'){
+      return 'This run saw pending. The saved decision is now '+ledger.get(s.id).decision+'. Choose Run to read it.';
+    }
+    if(s.outcome==='reject'&&lab===9&&root.closest('[data-page]')?.dataset.page==='7'){
+      const next=s.id==='IT-102'&&!history.some(r=>r.outcome==='missing-id')?' Under Ticket case, choose Missing ID and click Run.':'';
+      return s.explain+' Keep this shift open.'+next+' Save the report before using Reset. Reset clears every case in the shift.';
+    }
+    return s.explain;
+  }
   function update(title='',message='',warning=false){
     const s=history[selected];
     const current=selected===history.length-1;
     const heading=title||(s?'Run '+s.number+' · '+s.name:'Ready to run');
-    const help=message||(s?s.explain:'Choose Run to activate the diagram. Select a numbered node to see its input and output.');
-    display.innerHTML=outcome(heading,help,title?warning:s?.warning)+
+    let help=message||resultHelp(s,current);
+    if(lab===8&&s){
+      const rule=field('rule').selectedOptions[0].text;
+      if(rule!==history[history.length-1].label){
+        help='Choose Run to apply '+rule+'. The visible score is from Run '+s.number+' using '+s.label+'.';
+        warning=true;
+      }else if(rule!==s.label){
+        help='This saved score uses '+s.label+'. The Queue rule menu sets the next run.';
+      }
+    }
+    if(lab===7||lab===9){
+      const target=lab===7?field('fault'):field('case');
+      root.querySelector('.sm-hint').textContent='Run uses '+target.selectedOptions[0].text+' · '+(ticket().id||'No ID');
+    }
+    display.innerHTML=outcome(heading,help,warning||(!title&&s?.warning))+
       (current?reviewPanel():'')+(s?
       currentRun(s)+(lab===8?scorePanel(s):'')+diagram(s)+inspector(s)+(lab===9?reportPanel():'')+historyPanel():
       '<div class="sm-panel sm-preview"><h3>Preview</h3><p>'+html(preview[lab])+'</p></div>');
@@ -560,8 +601,9 @@
     root.innerHTML='<div class="sim-head"><div><p class="sim-tag">Offline simulation · n8n</p><h2 id="sim-heading">'+names[lab]+'</h2></div>'+action('reset','Reset')+'</div>'+
       '<p>'+intro[lab]+'</p><p class="sm-note">Use fictional data only. No network calls. Your runs carry over between steps in this tab. Save your notes before Reset or reload clears the history.</p>'+
       (inputs?'<div class="sm-controls">'+inputs+'</div>':'')+
-      '<div class="sm-actions">'+action('run','Run','primary')+'<span class="sm-hint">Manual start · '+(hasReview?'Training outbox only':'No deliveries')+'</span></div>'+
+      '<div class="sm-actions">'+action('run','Run','primary')+'<span class="sm-hint" id="sm-run-hint">Manual start · '+(hasReview?'Training outbox only':'No deliveries')+'</span></div>'+
       '<p class="sm-sr" role="status" aria-atomic="true"></p><div class="sm-output"></div>';
+    root.querySelector('[data-action=run]').setAttribute('aria-describedby','sm-run-hint');
     display=root.querySelector('.sm-output');
     status=root.querySelector('.sm-sr');
     update();

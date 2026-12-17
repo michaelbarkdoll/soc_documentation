@@ -62,7 +62,7 @@
 #sim button{transition:background-color .13s ease-in-out}
 #sim button.primary{padding-inline:1.7rem}
 #sim button.primary:before{content:'▶';margin-right:.45rem;font-size:.78em}
-#sim .sm-hint{font-size:.9rem;color:var(--sim-mute);margin-inline:.24rem}
+#sim .sm-hint{font-size:.9rem;color:var(--sim-mute);margin-inline:.24rem;flex:1 1 12rem}
 #sim .sm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #sim .sm-quote{padding:.6rem .86rem;border-left:3px solid var(--sim-blue);background:#edf6f5}
 #sim .sm-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.2rem .8rem;background:none;border:0;padding:0 .16rem}
@@ -92,6 +92,7 @@
 #sim .sm-inactive{border:1px dashed #8ea0ae;color:#45576e;background:white}
 #sim .sm-inspect{scroll-margin-top:1rem}
 #sim .sm-inspect h3{margin-top:.1rem}
+#sim .sm-inspect .sm-note{margin-top:.6rem;padding:.45rem .66rem;border-left:3px solid var(--sim-blue);background:var(--sim-pale)}
 #sim .sm-inspect .sm-grid{margin-top:.65rem}
 #sim .sm-inspect h4{color:var(--sim-blue)}
 #sim .sm-inspect pre{font-size:.88rem;padding:.68rem}
