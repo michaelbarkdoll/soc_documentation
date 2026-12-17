@@ -1,0 +1,243 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Do two identical messages count twice? · AlmaLinux 9 in WSL 2 · SIU Scenario 1</title>
+<link href="../../style.css?v=59002bd4b2" rel="stylesheet"><script src="../../guide.js?v=083309819b" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 1<span class="trail-topic"> · Help desk</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 in WSL 2 · </span>Step 7</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 1 · Python</div><div class="kicker">AlmaLinux 9 in WSL 2</div><strong>Clear the help-desk backlog</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Preview one ticket</a></li><li><a class="step" href="../send/"><i aria-hidden="true">3</i>Classify one ticket</a></li><li><a class="step" href="../batch/"><i aria-hidden="true">4</i>Process the inbox</a></li><li><a class="step" href="../audit/"><i aria-hidden="true">5</i>Find a missing ticket</a></li><li><a class="step" href="../review/"><i aria-hidden="true">6</i>Handle a bad label</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">7</i>Try a new shift</span><div class="sub"><a href="#extend-the-inbox">Extend the inbox</a><a href="#can-correct-totals-hide-wrong-assignments">Can correct totals hide wrong assignments?</a><a href="#brief-nia">Brief Nia</a><a href="#what-can-t-a-daily-report-do">What can’t a daily report do?</a></div></li></ol><div class="support">AlmaLinux 9 in WSL 2<a href="../../../#choose">Change system</a><a href="../../browser/challenge/">Try step 7 in the browser</a><a href="../../../../downloads/SIU-Backlog.zip" download="SIU-Backlog.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 7 of 7<span>AlmaLinux 9 in WSL 2 · 15 min</span></div><h1>Do two identical messages count twice?</h1><p>Try the staffing decision again. This time two more tickets arrive just before the morning meeting. The messages are identical. Are they copies of one ticket, or two separate requests? Your answer may change which team gets help.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Backlog</code>. Start with the versions of <code>classify.py</code> and <code>audit.py</code> you just tested.</p>
+<details><summary>Reopen the project in AlmaLinux WSL terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Backlog&quot;</code></pre></div><details><summary>Compare the complete classify.py · separate review reasons</summary><p>Compare <strong><code>classify.py</code></strong> in the project folder with the example below. The example is also in <code>examples/verified.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>classify.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/verified.py.txt · complete file</strong></div><pre><code><span class="key">from</span> desk <span class="key">import</span> inbox, collect, save
+
+RULE = <span class="str">&quot;Choose the service that is still broken. Ignore resolved issues.&quot;</span>
+
+
+<span class="key">def</span> question(ticket):
+    message = ticket[<span class="str">&quot;message&quot;</span>].split(<span class="str">&quot; Callback:&quot;</span>)[0]
+    <span class="key">return</span> (
+        <span class="str">&quot;Classify this fictional help-desk request. &quot;</span>
+        <span class="str">&quot;Use Printing for printer issues, Network for Wi-Fi or VPN, &quot;</span>
+        <span class="str">&quot;or Unclear if the service is unknown. &quot;</span>
+        + RULE + <span class="str">&quot; Return only the topic name.\n&quot;</span>
+        + message
+    )
+
+
+<span class="key">def</span> make_row(ticket, answer):
+    row = {<span class="str">&quot;ticket_id&quot;</span>: ticket[<span class="str">&quot;ticket_id&quot;</span>], <span class="str">&quot;topic&quot;</span>: <span class="str">&quot;&quot;</span>,
+           <span class="str">&quot;status&quot;</span>: <span class="str">&quot;review&quot;</span>, <span class="str">&quot;review_reason&quot;</span>: <span class="str">&quot;check_reply&quot;</span>}
+    <span class="key">if</span> answer <span class="key">in</span> (<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>):
+        row.update(topic=answer, status=<span class="str">&quot;ready&quot;</span>, review_reason=<span class="str">&quot;&quot;</span>)
+    <span class="key">elif</span> answer == <span class="str">&quot;Unclear&quot;</span>:
+        row.update(topic=answer, review_reason=<span class="str">&quot;missing_detail&quot;</span>)
+    <span class="key">elif</span> answer <span class="key">is</span> <span class="key">None</span>:
+        row.update(review_reason=<span class="str">&quot;request_failed_or_skipped&quot;</span>)
+    <span class="key">else</span>:
+        row.update(review_reason=<span class="str">&quot;invalid_label&quot;</span>)
+    <span class="key">return</span> row
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    tickets = inbox()
+    prompts = [question(ticket) <span class="key">for</span> ticket <span class="key">in</span> tickets]
+    answers = collect(prompts)
+    rows = []
+    <span class="key">for</span> ticket, answer <span class="key">in</span> zip(tickets, answers, strict=<span class="key">True</span>):
+        row = make_row(ticket, answer)
+        <span class="builtin">print</span>(row[<span class="str">&quot;ticket_id&quot;</span>], repr(answer), <span class="str">&quot;-&gt;&quot;</span>, row[<span class="str">&quot;status&quot;</span>], row[<span class="str">&quot;review_reason&quot;</span>])
+        rows.append(row)
+    save(rows)</code></pre></div></details><details><summary>Check audit.py</summary><p>Compare <strong><code>audit.py</code></strong> in the project folder with the example below. The example is also in <code>examples/audit.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>audit.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/audit.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Compare the report with the original practice inbox.&quot;&quot;&quot;</span>
+<span class="key">from</span> collections <span class="key">import</span> Counter
+<span class="key">import</span> argparse
+<span class="key">from</span> desk <span class="key">import</span> read, inbox
+
+
+<span class="key">def</span> same_ids(original, exported):
+    <span class="key">return</span> Counter(original) == Counter(exported)
+
+
+<span class="key">def</span> explained(row):
+    topic = row.get(<span class="str">&quot;topic&quot;</span>)
+    pair = row.get(<span class="str">&quot;status&quot;</span>), row.get(<span class="str">&quot;review_reason&quot;</span>)
+    <span class="key">if</span> topic <span class="key">in</span> (<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>):
+        <span class="key">return</span> pair == (<span class="str">&quot;ready&quot;</span>, <span class="str">&quot;&quot;</span>)
+    <span class="key">if</span> topic == <span class="str">&quot;Unclear&quot;</span>:
+        <span class="key">return</span> pair == (<span class="str">&quot;review&quot;</span>, <span class="str">&quot;missing_detail&quot;</span>)
+    <span class="key">return</span> topic == <span class="str">&quot;&quot;</span> <span class="key">and</span> pair[0] == <span class="str">&quot;review&quot;</span> <span class="key">and</span> pair[1] <span class="key">in</span> {
+        <span class="str">&quot;check_reply&quot;</span>, <span class="str">&quot;invalid_label&quot;</span>, <span class="str">&quot;request_failed_or_skipped&quot;</span>
+    }
+
+
+<span class="key">def</span> audit(rows, tickets):
+    ids = [item[<span class="str">&quot;ticket_id&quot;</span>] <span class="key">for</span> item <span class="key">in</span> tickets]
+    found = [row.get(<span class="str">&quot;ticket_id&quot;</span>) <span class="key">for</span> row <span class="key">in</span> rows]
+    <span class="key">if</span> <span class="key">not</span> same_ids(ids, found):
+        <span class="builtin">print</span>(<span class="str">&quot;Missing:&quot;</span>, <span class="builtin">dict</span>(Counter(ids) - Counter(found)))
+        <span class="builtin">print</span>(<span class="str">&quot;Extra or repeated:&quot;</span>, <span class="builtin">dict</span>(Counter(found) - Counter(ids)))
+        <span class="builtin">print</span>(<span class="str">&quot;Stop. Repair the rows before scoring.&quot;</span>)
+        <span class="key">return</span> <span class="key">False</span>
+    <span class="builtin">print</span>(<span class="str">&quot;ID check returned True.&quot;</span>)
+    <span class="key">for</span> row <span class="key">in</span> rows:
+        <span class="key">if</span> <span class="key">not</span> explained(row):
+            <span class="builtin">print</span>(<span class="str">&quot;Stop. Check topic, status and reason for&quot;</span>, row.get(<span class="str">&quot;ticket_id&quot;</span>))
+            <span class="key">return</span> <span class="key">False</span>
+    expected = {r[<span class="str">&quot;ticket_id&quot;</span>]: r[<span class="str">&quot;topic&quot;</span>] <span class="key">for</span> r <span class="key">in</span> read(<span class="str">&quot;answers.csv&quot;</span>)}
+    correct = 0
+    <span class="key">for</span> row <span class="key">in</span> rows:
+        key = row[<span class="str">&quot;ticket_id&quot;</span>]
+        <span class="key">if</span> row[<span class="str">&quot;topic&quot;</span>] == expected.get(key):
+            correct += 1
+        <span class="key">else</span>:
+            <span class="builtin">print</span>(<span class="str">&quot;Check&quot;</span>, key, <span class="str">&quot;expected&quot;</span>, expected.get(key, <span class="str">&quot;unknown ID&quot;</span>))
+    <span class="builtin">print</span>(<span class="str">&quot;Correct topics:&quot;</span>, correct, <span class="str">&quot;of&quot;</span>, len(ids))
+    <span class="builtin">print</span>(<span class="str">&quot;Ready:&quot;</span>, <span class="builtin">dict</span>(Counter(r[<span class="str">&quot;topic&quot;</span>] <span class="key">for</span> r <span class="key">in</span> rows <span class="key">if</span> r[<span class="str">&quot;status&quot;</span>] == <span class="str">&quot;ready&quot;</span>)))
+    <span class="builtin">print</span>(<span class="str">&quot;Review:&quot;</span>, [r[<span class="str">&quot;ticket_id&quot;</span>] <span class="key">for</span> r <span class="key">in</span> rows <span class="key">if</span> r[<span class="str">&quot;status&quot;</span>] == <span class="str">&quot;review&quot;</span>])
+    <span class="key">if</span> correct != len(ids):
+        <span class="builtin">print</span>(<span class="str">&quot;Hold for review. Check the topics before using the totals.&quot;</span>)
+    <span class="key">return</span> <span class="key">True</span>
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(<span class="str">&quot;report&quot;</span>)
+    parser.add_argument(<span class="str">&quot;--extra&quot;</span>, action=<span class="str">&quot;store_true&quot;</span>, help=<span class="str">&quot;Include the two new tickets.&quot;</span>)
+    options = parser.parse_args()
+    <span class="key">if</span> <span class="key">not</span> audit(read(options.report), inbox(options.extra)):
+        <span class="key">raise</span> SystemExit(1)</code></pre></div></details></details><h2 id="extend-the-inbox">Extend the inbox</h2>
+<p>Read <code>extra.csv</code> below. Compare the IDs and the email addresses as well as the messages. Would you combine these rows? Predict the new totals.</p>
+<div class="output"><b>Read only · extra.csv</b><pre><code>ticket_id,contact,message
+T105,pat@example.invalid,My print job is paused.
+T106,jo@example.invalid,My print job is paused.</code></pre></div><p><strong>In <code>classify.py</code></strong>, find <code>tickets = inbox()</code> near the bottom. The <code>inbox</code> function takes an optional argument named <code>extra</code>. Put <code>extra=True</code> inside the parentheses to add both new tickets to the original four. Save this one change. Leave both CSV files alone.</p>
+<details><summary>Hint · change the line that loads the tickets</summary><div class="codebox"><div class="bar"><strong>classify.py · inside the main block</strong></div><pre><code>    tickets = inbox(extra=<span class="key">True</span>)</code></pre></div></details><p><strong>In AlmaLinux WSL terminal, choose one way to run this version.</strong> For the saved Qwen4 replies, run the command below. <code>--replay</code> uses the replies in <code>replies.json</code>. It skips the key and the <code>send</code> prompt.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python classify.py --replay</code></pre></div><details><summary>Live alternative · up to 6 requests through SIU</summary><p>Use this command <strong>instead</strong> if you checked your SIU access. Review all 6 previews for contact details and check that the destination is <code>Qwen4-35B-A3B-128K</code>. Press Enter to cancel if anything looks wrong. Otherwise, type <code>send</code> and press Enter to approve up to 6 requests. Enter your key at the hidden terminal prompt if asked. Live replies can vary.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python classify.py</code></pre></div></details><p>Replace <code>reports/shift-007.csv</code> below with the filename after <code>Saved:</code>. Keep <code>--extra</code> at the end. This tells <code>audit.py</code> to expect all six IDs. Without it, the checker expects four and flags the two new tickets as extra.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python audit.py reports/shift-007.csv --extra</code></pre></div><p>Write down the score, the two ready counts and the IDs needing review. Use these <strong>six-ticket</strong> results for your recommendation. If the checker says <code>Hold for review</code>, investigate the named tickets first.</p>
+<h2 id="can-correct-totals-hide-wrong-assignments">Can correct totals hide wrong assignments?</h2>
+<p>Keep your six-ticket report for Nia. Use a separate <strong>four-ticket</strong> sample to test whether two wrong assignments can cancel each other out in the totals.</p>
+<ol>
+<li>In VS Code, open <code>samples/verified.csv</code>. Choose <strong>File → Save As</strong> and save it beside <code>audit.py</code> as <code>swap.csv</code>.</li>
+<li>In <code>swap.csv</code> change T101’s topic to <code>Network</code> and T102’s to <code>Printing</code>. Leave the IDs and all other columns alone. Save the file.</li>
+<li>Predict which checks will still pass. Run the two commands below, one at a time. Both files have four tickets, so leave off <code>--extra</code>. Compare <code>Correct topics</code> and <code>Ready</code>.</li>
+</ol>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python audit.py samples/verified.csv
+.venv/bin/python audit.py swap.csv</code></pre></div><p><strong>Check the swap.</strong> Four IDs still pass the count check, but only two topics match. Browser practice makes this same swap in a six-ticket report, so it shows 4/6. Here it’s 2/4. Exactly two labels are wrong in each test. The team totals alone hide both mistakes.</p>
+<h2 id="brief-nia">Brief Nia</h2>
+<p>Give Nia a three-sentence recommendation. Which team needs the extra technician on the <strong>six-ticket shift</strong>, and by what count? How many IDs appeared exactly once, how many topics matched and who needs a question? What did the <strong>four-ticket swap</strong> teach you about trusting totals alone?</p>
+<details><summary>Worked solution · the six-ticket shift and the hidden swap</summary><p>Pat filed T105 and Jo filed T106. The text is identical, but each person submitted a separate ticket. Counting just one would leave the teams tied at two requests each. With the recorded replies, all six IDs appear once and all six topics match. <strong>Assign extra staff to Printing today</strong> for T101, T105 and T106. Network has T102 and T104. T103 needs clarification.</p>
+<p>The four-row swap preserves the ID check and the totals. The score drops to <strong>2/4</strong>. T101 would go to Network and T102 to Printing. Both people could lose time even though the meeting totals looked fine.</p>
+<div class="output"><b>One way to perform the swap</b><pre><code>ticket_id,topic,status,review_reason
+T101,Network,ready,
+T102,Printing,ready,
+T103,Unclear,review,missing_detail
+T104,Network,ready,</code></pre></div><div class="codebox"><div class="bar"><strong>classify.py · final working program</strong></div><pre><code><span class="key">from</span> desk <span class="key">import</span> inbox, collect, save
+
+RULE = <span class="str">&quot;Choose the service that is still broken. Ignore resolved issues.&quot;</span>
+
+
+<span class="key">def</span> question(ticket):
+    message = ticket[<span class="str">&quot;message&quot;</span>].split(<span class="str">&quot; Callback:&quot;</span>)[0]
+    <span class="key">return</span> (
+        <span class="str">&quot;Classify this fictional help-desk request. &quot;</span>
+        <span class="str">&quot;Use Printing for printer issues, Network for Wi-Fi or VPN, &quot;</span>
+        <span class="str">&quot;or Unclear if the service is unknown. &quot;</span>
+        + RULE + <span class="str">&quot; Return only the topic name.\n&quot;</span>
+        + message
+    )
+
+
+<span class="key">def</span> make_row(ticket, answer):
+    row = {<span class="str">&quot;ticket_id&quot;</span>: ticket[<span class="str">&quot;ticket_id&quot;</span>], <span class="str">&quot;topic&quot;</span>: <span class="str">&quot;&quot;</span>,
+           <span class="str">&quot;status&quot;</span>: <span class="str">&quot;review&quot;</span>, <span class="str">&quot;review_reason&quot;</span>: <span class="str">&quot;check_reply&quot;</span>}
+    <span class="key">if</span> answer <span class="key">in</span> (<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>):
+        row.update(topic=answer, status=<span class="str">&quot;ready&quot;</span>, review_reason=<span class="str">&quot;&quot;</span>)
+    <span class="key">elif</span> answer == <span class="str">&quot;Unclear&quot;</span>:
+        row.update(topic=answer, review_reason=<span class="str">&quot;missing_detail&quot;</span>)
+    <span class="key">elif</span> answer <span class="key">is</span> <span class="key">None</span>:
+        row.update(review_reason=<span class="str">&quot;request_failed_or_skipped&quot;</span>)
+    <span class="key">else</span>:
+        row.update(review_reason=<span class="str">&quot;invalid_label&quot;</span>)
+    <span class="key">return</span> row
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    tickets = inbox(extra=<span class="key">True</span>)
+    prompts = [question(ticket) <span class="key">for</span> ticket <span class="key">in</span> tickets]
+    answers = collect(prompts)
+    rows = []
+    <span class="key">for</span> ticket, answer <span class="key">in</span> zip(tickets, answers, strict=<span class="key">True</span>):
+        row = make_row(ticket, answer)
+        <span class="builtin">print</span>(row[<span class="str">&quot;ticket_id&quot;</span>], repr(answer), <span class="str">&quot;-&gt;&quot;</span>, row[<span class="str">&quot;status&quot;</span>], row[<span class="str">&quot;review_reason&quot;</span>])
+        rows.append(row)
+    save(rows)</code></pre></div><div class="codebox"><div class="bar"><strong>audit.py · final checker</strong></div><pre><code><span class="str">&quot;&quot;&quot;Compare the report with the original practice inbox.&quot;&quot;&quot;</span>
+<span class="key">from</span> collections <span class="key">import</span> Counter
+<span class="key">import</span> argparse
+<span class="key">from</span> desk <span class="key">import</span> read, inbox
+
+
+<span class="key">def</span> same_ids(original, exported):
+    <span class="key">return</span> Counter(original) == Counter(exported)
+
+
+<span class="key">def</span> explained(row):
+    topic = row.get(<span class="str">&quot;topic&quot;</span>)
+    pair = row.get(<span class="str">&quot;status&quot;</span>), row.get(<span class="str">&quot;review_reason&quot;</span>)
+    <span class="key">if</span> topic <span class="key">in</span> (<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>):
+        <span class="key">return</span> pair == (<span class="str">&quot;ready&quot;</span>, <span class="str">&quot;&quot;</span>)
+    <span class="key">if</span> topic == <span class="str">&quot;Unclear&quot;</span>:
+        <span class="key">return</span> pair == (<span class="str">&quot;review&quot;</span>, <span class="str">&quot;missing_detail&quot;</span>)
+    <span class="key">return</span> topic == <span class="str">&quot;&quot;</span> <span class="key">and</span> pair[0] == <span class="str">&quot;review&quot;</span> <span class="key">and</span> pair[1] <span class="key">in</span> {
+        <span class="str">&quot;check_reply&quot;</span>, <span class="str">&quot;invalid_label&quot;</span>, <span class="str">&quot;request_failed_or_skipped&quot;</span>
+    }
+
+
+<span class="key">def</span> audit(rows, tickets):
+    ids = [item[<span class="str">&quot;ticket_id&quot;</span>] <span class="key">for</span> item <span class="key">in</span> tickets]
+    found = [row.get(<span class="str">&quot;ticket_id&quot;</span>) <span class="key">for</span> row <span class="key">in</span> rows]
+    <span class="key">if</span> <span class="key">not</span> same_ids(ids, found):
+        <span class="builtin">print</span>(<span class="str">&quot;Missing:&quot;</span>, <span class="builtin">dict</span>(Counter(ids) - Counter(found)))
+        <span class="builtin">print</span>(<span class="str">&quot;Extra or repeated:&quot;</span>, <span class="builtin">dict</span>(Counter(found) - Counter(ids)))
+        <span class="builtin">print</span>(<span class="str">&quot;Stop. Repair the rows before scoring.&quot;</span>)
+        <span class="key">return</span> <span class="key">False</span>
+    <span class="builtin">print</span>(<span class="str">&quot;ID check returned True.&quot;</span>)
+    <span class="key">for</span> row <span class="key">in</span> rows:
+        <span class="key">if</span> <span class="key">not</span> explained(row):
+            <span class="builtin">print</span>(<span class="str">&quot;Stop. Check topic, status and reason for&quot;</span>, row.get(<span class="str">&quot;ticket_id&quot;</span>))
+            <span class="key">return</span> <span class="key">False</span>
+    expected = {r[<span class="str">&quot;ticket_id&quot;</span>]: r[<span class="str">&quot;topic&quot;</span>] <span class="key">for</span> r <span class="key">in</span> read(<span class="str">&quot;answers.csv&quot;</span>)}
+    correct = 0
+    <span class="key">for</span> row <span class="key">in</span> rows:
+        key = row[<span class="str">&quot;ticket_id&quot;</span>]
+        <span class="key">if</span> row[<span class="str">&quot;topic&quot;</span>] == expected.get(key):
+            correct += 1
+        <span class="key">else</span>:
+            <span class="builtin">print</span>(<span class="str">&quot;Check&quot;</span>, key, <span class="str">&quot;expected&quot;</span>, expected.get(key, <span class="str">&quot;unknown ID&quot;</span>))
+    <span class="builtin">print</span>(<span class="str">&quot;Correct topics:&quot;</span>, correct, <span class="str">&quot;of&quot;</span>, len(ids))
+    <span class="builtin">print</span>(<span class="str">&quot;Ready:&quot;</span>, <span class="builtin">dict</span>(Counter(r[<span class="str">&quot;topic&quot;</span>] <span class="key">for</span> r <span class="key">in</span> rows <span class="key">if</span> r[<span class="str">&quot;status&quot;</span>] == <span class="str">&quot;ready&quot;</span>)))
+    <span class="builtin">print</span>(<span class="str">&quot;Review:&quot;</span>, [r[<span class="str">&quot;ticket_id&quot;</span>] <span class="key">for</span> r <span class="key">in</span> rows <span class="key">if</span> r[<span class="str">&quot;status&quot;</span>] == <span class="str">&quot;review&quot;</span>])
+    <span class="key">if</span> correct != len(ids):
+        <span class="builtin">print</span>(<span class="str">&quot;Hold for review. Check the topics before using the totals.&quot;</span>)
+    <span class="key">return</span> <span class="key">True</span>
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(<span class="str">&quot;report&quot;</span>)
+    parser.add_argument(<span class="str">&quot;--extra&quot;</span>, action=<span class="str">&quot;store_true&quot;</span>, help=<span class="str">&quot;Include the two new tickets.&quot;</span>)
+    options = parser.parse_args()
+    <span class="key">if</span> <span class="key">not</span> audit(read(options.report), inbox(options.extra)):
+        <span class="key">raise</span> SystemExit(1)</code></pre></div></details><h3>Check your programs</h3>
+<p>Run this in the project folder. It checks that the highest-numbered report has all six IDs and tests your functions with saved examples. Running <code>audit.py</code> on the two four-ticket samples left that report in place. If your last <code>classify.py</code> run had only four tickets, repeat the six-ticket run first.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python check_project.py</code></pre></div><div class="output"><b>After both programs are complete</b><pre><code>PASS · 6 tickets, review reasons and ID accounting</code></pre></div><p><strong>If the check stops early</strong>, use the step number in its message to find the matching example. Fix the indicated function, rerun the six-ticket command and check again.</p>
+<p><code>PASS</code> confirms that your functions passed the supplied tests and the latest report contains the six IDs. Use the score from <code>audit.py</code> to judge your actual six answers. Keep the reports and your recommendation. You can close the terminal and editor. To repeat the project, leave <code>reports</code> intact and use the new filenames.</p>
+<p>You could adapt this program for a facilities desk that assigns work orders to plumbers and electricians. You’d change the topics and reference examples, then check the work order IDs and scores again.</p>
+<h2 id="what-can-t-a-daily-report-do">What can’t a daily report do?</h2>
+<p>Look back at T102. The exam was due to start in ten minutes. Even a perfect staffing report can arrive too late to help that class. How could the desk spot an emergency as soon as a ticket arrives?</p>
+<div class="tip"><b>What you can do now</b><p>You can sort messages with a model, verify each assignment and defend a staffing decision with the original IDs. Next you’ll decide which tickets need action as soon as they arrive.</p>
+</div>
+<div class="pager"><a href="../review/">← Handle a bad label</a><a class="next" href="../../../../scenario-2/guide/almalinux-wsl/read/">Scenario 2 · Ticket routing →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

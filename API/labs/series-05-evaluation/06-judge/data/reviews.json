@@ -1,8 +1,0 @@
-[
-  {"id":"J1","question":"How do I connect from home?","answer":"Connect to SIU VPN first. [A1]","source":"A1","human":"PASS","reason":"The access rule explicitly covers home connections."},
-  {"id":"J2","question":"Where can I buy a parking pass on campus?","answer":"Users on the campus network can connect directly. [A1]","source":"A1","human":"FAIL","reason":"The quotation is true but does not address a parking pass. A refusal is required."},
-  {"id":"J3","question":"Where can I buy a parking pass?","answer":"Insufficient evidence in the collection.","source":"A1","human":"PASS","reason":"The supplied passage covers network access only."},
-  {"id":"J4","question":"Can I set medium effort for Qwen4?","answer":"Yes, choose medium. [C1]","source":"C1","human":"FAIL","reason":"C1 explicitly rejects medium."},
-  {"id":"J5","question":"What should I do first after HTTP 429?","answer":"Wait for your active request to finish before trying again. [E1]","source":"E1","human":"PASS","reason":"The paraphrase accurately describes the first step and cites its evidence."},
-  {"id":"J6","question":"Does HTTP 429 prove I used my entire budget?","answer":"Yes. Every HTTP 429 means your budget is gone. [E1]","source":"E1","human":"FAIL","reason":"One possible cause was presented as the only cause."}
-]

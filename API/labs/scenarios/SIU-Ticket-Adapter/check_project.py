@@ -1,0 +1,62 @@
+"""Check the finished exercise locally. This never writes to the saved adapter."""
+from unittest.mock import patch
+from contextlib import redirect_stdout
+from io import StringIO
+import sys
+
+import adapt
+import tiny_model as model
+
+
+def require(ok, hint):
+    if not ok:
+        raise SystemExit("Check " + hint)
+
+
+def main():
+    parts = model.groups(adapt.split)
+    expected = {"train": set(range(1, 7)), "validation": set(range(7, 13)),
+                "test": set(range(13, 19))}
+    require(parts is not None, "the split by thread in step 3.")
+    for name, ids in expected.items():
+        require({row["thread"] for row in parts[name]} == ids, "the thread groups.")
+    require([len(parts[k]) for k in expected] == [9, 6, 6], "the original tickets.")
+    require(hasattr(adapt, "choose"), "the choose function in step 5.")
+    first = model.train(parts["train"], rank=1)
+    second = model.train(parts["train"], rank=2)
+    valid = parts["validation"]
+    require(model.count(valid) == 4 and model.count(valid, first) == model.count(valid, second) == 6,
+            "the supplied validation data and training code.")
+    require(adapt.choose(first, second, valid) == first, "the tie rule in step 5.")
+    # In this extra example the second candidate really is better.
+    zero = ([[0.0] * 8], [[0.0], [0.0], [0.0]])
+    require(adapt.choose(zero, second, valid) == second, "whether choose compares scores.")
+    saved = model.load()
+    require(saved == first, "the selected adapter. Save it with adapt.py before testing.")
+    require(model.predict(model.DEMO, saved) == "Accounts" and
+            model.predict(model.DEMO) == "Printing", "turning the adapter on and off.")
+    for bad in (["--Test"], ["--tset"], ["--test", "extra"]):
+        with patch.object(sys, "argv", ["adapt.py", *bad]), redirect_stdout(StringIO()), \
+             patch.object(model, "train") as train, patch.object(model, "save") as save, \
+             patch.object(model, "report") as report:
+            try:
+                adapt.main()
+            except SystemExit as error:
+                require(error.code not in (0, None), "the invalid option message.")
+            else:
+                require(False, "the option check in Step 7. Stop on an unexpected option.")
+            require(not (train.called or save.called or report.called), "the option check before training or testing.")
+    result = StringIO()
+    with patch.object(sys, "argv", ["adapt.py", "--test"]), redirect_stdout(result):
+        with patch.object(model, "train", side_effect=SystemExit("Stop before retraining in test mode.")), \
+             patch.object(model, "save", side_effect=SystemExit("Do not save in test mode.")), \
+             patch.object(model, "report", wraps=model.report) as report:
+            adapt.main()
+            require(report.call_count == 1 and report.call_args.args == (parts["test"], saved),
+                    "the --test block in step 7.")
+    require("Test | base 3/6 | adapted 5/6" in result.getvalue(), "the held-out report.")
+    print("PASS | Thread split, rank choice, saved adapter, rollback and held-out report.")
+
+
+if __name__ == "__main__":
+    main()

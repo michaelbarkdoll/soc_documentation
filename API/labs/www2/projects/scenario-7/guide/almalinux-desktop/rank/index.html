@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Which adapter should you keep? · AlmaLinux 9 desktop · SIU Scenario 7</title>
+<link href="../../style.css?v=016a511b7b" rel="stylesheet"><script src="../../guide.js?v=c2c803df1e" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 7<span class="trail-topic"> · Model tuning</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 desktop · </span>Step 5</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 7 · Model customization with LoRA</div><div class="kicker">AlmaLinux 9 desktop</div><strong>Teach a classifier campus vocabulary</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Check the original</a></li><li><a class="step" href="../split/"><i aria-hidden="true">3</i>Separate conversations</a></li><li><a class="step" href="../train/"><i aria-hidden="true">4</i>Train the adapter</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">5</i>Compare two sizes</span><div class="sub"><a href="#write-the-decision-rule">Write the decision rule</a><a href="#compare-both-ranks">Compare both ranks</a></div></li><li><a class="step" href="../reload/"><i aria-hidden="true">6</i>Save and reload</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Test and document</a></li></ol><div class="support">AlmaLinux 9 desktop<a href="../../../#choose">Change system</a><a href="../../browser/rank/">Try step 5 in the browser</a><a href="../../../../downloads/SIU-Ticket-Adapter.zip" download="SIU-Ticket-Adapter.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 5 of 7<span>AlmaLinux 9 desktop · 15 min</span></div><h1>Which adapter should you keep?</h1><p>Rank 1 passes one number from A to B and learns 11 values. Rank 2 passes two and learns 22. Both train on the same nine messages. You’ll make two edits. First, write a rule to choose the adapter that gets more of the six validation messages right. If they tie, keep the smaller one. Then train rank 2 and apply your rule.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Ticket-Adapter</code>. Open <code>adapt.py</code> in VS Code. Keep the supplied tickets and model code unchanged.</p>
+<details><summary>Reopen the project in AlmaLinux terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Ticket-Adapter&quot;</code></pre></div></details><details><summary>Check your starting file</summary><p>Compare this with <em><code>adapt.py</code></em> in your project folder. If you need to catch up, save a copy of your work first. Then replace the contents of <code>adapt.py</code> with this example and save with <strong>Ctrl+S</strong>. You can also find this example in <code>examples/trained.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/trained.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Practice adapting a ticket classifier. Run from this project folder.&quot;&quot;&quot;</span>
+<span class="key">import</span> sys
+<span class="key">import</span> tiny_model <span class="key">as</span> model
+
+
+<span class="key">def</span> split(ticket):
+    number = ticket[<span class="str">&quot;thread&quot;</span>]
+    <span class="key">if</span> number &lt;= 6:
+        <span class="key">return</span> <span class="str">&quot;train&quot;</span>
+    <span class="key">if</span> number &lt;= 12:
+        <span class="key">return</span> <span class="str">&quot;validation&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;test&quot;</span>
+
+
+<span class="key">def</span> main():
+    options = sys.argv[1:]
+    <span class="key">if</span> options:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Run without options to train. Step 7 adds --test.&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Ticket |&quot;</span>, model.DEMO)
+    <span class="builtin">print</span>(<span class="str">&quot;Base scores |&quot;</span>, model.scores(model.encode(model.DEMO)))
+    <span class="builtin">print</span>(<span class="str">&quot;Base prediction |&quot;</span>, model.predict(model.DEMO))
+    parts = model.groups(split)
+    <span class="key">if</span> parts <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span>
+    valid = parts[<span class="str">&quot;validation&quot;</span>]
+    <span class="builtin">print</span>(<span class="str">&quot;Base validation |&quot;</span>, model.count(valid), <span class="str">&quot;of&quot;</span>, len(valid))
+    first = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=1)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 1 validation |&quot;</span>, model.count(valid, first), <span class="str">&quot;of&quot;</span>, len(valid))
+    <span class="builtin">print</span>(<span class="str">&quot;Adapted prediction |&quot;</span>, model.predict(model.DEMO, first))
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    main()</code></pre></div></details><h2 id="write-the-decision-rule">Write the decision rule</h2>
+<p>In <code>adapt.py</code>, add this <strong>new function above</strong> <code>def main():</code>. Start <code>def choose</code> at the left edge, at the same level as <code>def split</code>. Keep both existing functions.</p>
+<div class="codebox"><div class="bar"><strong>adapt.py · insert above main</strong></div><pre><code><span class="key">def</span> choose(first, second, valid):
+    <span class="key">if</span> model.count(valid, second) &gt; model.count(valid, first):
+        <span class="key">return</span> second
+    <span class="key">return</span> first</code></pre></div><p>Here <code>first</code> is rank 1 and <code>second</code> is rank 2. The <code>&gt;</code> check asks whether rank 2 got more tickets right. Imagine both scored six. Six is not greater than six, so Python skips the first return and keeps rank 1. With <code>&gt;=</code>, the larger adapter would win that tie.</p>
+<h2 id="compare-both-ranks">Compare both ranks</h2>
+<p>Go to the end of <code>main</code>. Immediately below the line beginning <code>print(&quot;Adapted prediction |&quot;</code>, add these lines. Indent them by four spaces.</p>
+<div class="codebox"><div class="bar"><strong>adapt.py · add inside main</strong></div><pre><code>    second = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=2)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 2 validation |&quot;</span>, model.count(valid, second), <span class="str">&quot;of&quot;</span>, len(valid))
+    chosen = choose(first, second, valid)
+    <span class="builtin">print</span>(<span class="str">&quot;Selected rank |&quot;</span>, len(chosen[0]))</code></pre></div><p>The second call trains a separate rank 2 adapter from the same base. Each adapter is a pair of tables, A and B. <code>chosen[0]</code> selects table A from the winner. <code>len(chosen[0])</code> counts its rows, which tells you the selected rank.</p>
+<p>Save with <strong>Ctrl+S</strong> and run.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 adapt.py</code></pre></div><div class="output"><b>Last four lines · check which rank won the tie</b><pre><code>Rank 1 validation | 6 of 6
+Adapted prediction | Accounts
+Rank 2 validation | 6 of 6
+Selected rank | 1</code></pre></div><p>Check the last line for <strong>Selected rank | 1</strong>. If both scores are six but rank 2 wins, check the comparison operator. Keep the validation scores and the selected rank for your report. You still need to test the chosen adapter on new conversations.</p>
+<details><summary>Compare both edits</summary><p>Compare this with <em><code>adapt.py</code></em> in your project folder. If you need to catch up, save a copy of your work first. Then replace the contents of <code>adapt.py</code> with this example and save with <strong>Ctrl+S</strong>. You can also find this example in <code>examples/ranked.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/ranked.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Practice adapting a ticket classifier. Run from this project folder.&quot;&quot;&quot;</span>
+<span class="key">import</span> sys
+<span class="key">import</span> tiny_model <span class="key">as</span> model
+
+
+<span class="key">def</span> split(ticket):
+    number = ticket[<span class="str">&quot;thread&quot;</span>]
+    <span class="key">if</span> number &lt;= 6:
+        <span class="key">return</span> <span class="str">&quot;train&quot;</span>
+    <span class="key">if</span> number &lt;= 12:
+        <span class="key">return</span> <span class="str">&quot;validation&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;test&quot;</span>
+
+
+<span class="key">def</span> choose(first, second, valid):
+    <span class="key">if</span> model.count(valid, second) &gt; model.count(valid, first):
+        <span class="key">return</span> second
+    <span class="key">return</span> first
+
+
+<span class="key">def</span> main():
+    options = sys.argv[1:]
+    <span class="key">if</span> options:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Run without options to train. Step 7 adds --test.&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Ticket |&quot;</span>, model.DEMO)
+    <span class="builtin">print</span>(<span class="str">&quot;Base scores |&quot;</span>, model.scores(model.encode(model.DEMO)))
+    <span class="builtin">print</span>(<span class="str">&quot;Base prediction |&quot;</span>, model.predict(model.DEMO))
+    parts = model.groups(split)
+    <span class="key">if</span> parts <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span>
+    valid = parts[<span class="str">&quot;validation&quot;</span>]
+    <span class="builtin">print</span>(<span class="str">&quot;Base validation |&quot;</span>, model.count(valid), <span class="str">&quot;of&quot;</span>, len(valid))
+    first = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=1)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 1 validation |&quot;</span>, model.count(valid, first), <span class="str">&quot;of&quot;</span>, len(valid))
+    <span class="builtin">print</span>(<span class="str">&quot;Adapted prediction |&quot;</span>, model.predict(model.DEMO, first))
+    second = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=2)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 2 validation |&quot;</span>, model.count(valid, second), <span class="str">&quot;of&quot;</span>, len(valid))
+    chosen = choose(first, second, valid)
+    <span class="builtin">print</span>(<span class="str">&quot;Selected rank |&quot;</span>, len(chosen[0]))
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    main()</code></pre></div></details><div class="example"><b>Explain the rule</b><p>If rank 1 scored five and rank 2 scored six, which one would <code>choose</code> return? Why would using the final test to decide be a problem?</p>
+</div><div class="pager"><a href="../train/">← Train the adapter</a><a rel="next" class="next" href="../reload/">Next · Save and reload →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

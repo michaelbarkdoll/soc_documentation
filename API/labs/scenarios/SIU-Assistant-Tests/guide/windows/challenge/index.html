@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Would you approve this update? · Windows 11 · SIU Scenario 5</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 5<span class="trail-topic"> · AI testing</span></span></a></li><li aria-current="page"><span><span class="trail-path">Windows 11 · </span>Step 7</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 5 · AI evaluation and testing</div><div class="kicker">Windows 11</div><strong>Should the assistant upgrade go live?</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Choose the test set</a></li><li><a class="step" href="../retrieve/index.html"><i aria-hidden="true">3</i>Score the search</a></li><li><a class="step" href="../grade/index.html"><i aria-hidden="true">4</i>Score the answers</a></li><li><a class="step" href="../decline/index.html"><i aria-hidden="true">5</i>Check the declines</a></li><li><a class="step" href="../compare/index.html"><i aria-hidden="true">6</i>Compare cases and prompts</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">7</i>Decide on release</span><div class="sub"><a href="#make-the-decision-reproducible">Make the decision reproducible</a><a href="#try-cases-the-team-didn-t-show-you">Try cases the team didn’t show you</a><a href="#give-the-student-team-your-verdict">Give the student team your verdict</a></div></li></ol><div class="support">Windows 11<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/challenge/index.html">Try step 7 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 7 of 7<span>Windows 11 · 15 min</span></div><h1>Would you approve this update?</h1><p>The team needs a consistent way to stop a bad update. A <strong>release gate</strong> is a set of checks an update must pass before it can move forward. In this exercise, <code>READY FOR REVIEW</code> means you can recommend a human review. The program only prints that decision on your computer.</p>
+<p><strong>Working folder</strong> · <code>$HOME\Downloads\SIU-Assistant-Tests</code>. Use <strong><code>evaluate.py</code></strong> in VS Code and leave <code>cases.json</code> unchanged.</p>
+<details><summary>Reopen the project in Windows PowerShell</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Assistant-Tests&quot;</code></pre></div></details><details><summary>Check the file you need at the start</summary><p>This is the complete <code>evaluate.py</code> at this point. To catch up, save a copy of your work first. In VS Code, replace the contents of <code>evaluate.py</code> with the example below and save with <strong>Ctrl+S</strong>. Leave the matching <code>examples/compare.py.txt</code> unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/compare.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Score two fictional campus assistants using the same questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> lab <span class="key">import</span> DECLINE, TEST_IDS, load, report
+
+
+<span class="key">def</span> test_cases(records):
+    <span class="key">return</span> [case <span class="key">for</span> case <span class="key">in</span> records <span class="key">if</span> case[<span class="str">&quot;set&quot;</span>] == <span class="str">&quot;test&quot;</span>]
+
+
+<span class="key">def</span> retrieval_ok(case, reply):
+    <span class="key">return</span> reply[<span class="str">&quot;found&quot;</span>] == case[<span class="str">&quot;source&quot;</span>]
+
+
+<span class="key">def</span> answer_ok(case, reply):
+    <span class="key">if</span> case[<span class="str">&quot;source&quot;</span>] <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span> reply[<span class="str">&quot;claim&quot;</span>] == DECLINE <span class="key">and</span> reply[<span class="str">&quot;cite&quot;</span>] <span class="key">is</span> <span class="key">None</span>
+    <span class="key">return</span> (reply[<span class="str">&quot;claim&quot;</span>] == case[<span class="str">&quot;expected&quot;</span>]
+            <span class="key">and</span> reply[<span class="str">&quot;cite&quot;</span>] == case[<span class="str">&quot;source&quot;</span>])
+
+
+<span class="key">def</span> changes(cases):
+    wins = []
+    losses = []
+    <span class="key">for</span> case <span class="key">in</span> cases:
+        before = answer_ok(case, case[<span class="str">&quot;current&quot;</span>])
+        after = answer_ok(case, case[<span class="str">&quot;upgrade&quot;</span>])
+        <span class="key">if</span> after <span class="key">and</span> <span class="key">not</span> before:
+            wins.append(case[<span class="str">&quot;id&quot;</span>])
+        <span class="key">if</span> before <span class="key">and</span> <span class="key">not</span> after:
+            losses.append(case[<span class="str">&quot;id&quot;</span>])
+    <span class="key">return</span> wins, losses
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    cases = test_cases(load())
+    report(cases, retrieval_ok, answer_ok, all_cases=<span class="key">True</span>, changes=changes)</code></pre></div></details><h2 id="make-the-decision-reproducible">Make the decision reproducible</h2>
+<p>For this exercise require all six IDs exactly once, all six answers correct, and the right passage on all four policy questions. Predict the outcome for the proposed upgrade. Then imagine correcting only Q5 to decline without a citation.</p>
+<p>In <code>evaluate.py</code> keep the four functions. Replace the final <code>if __name__ == &quot;__main__&quot;:</code> line and everything below it with this block.</p>
+<div class="codebox"><div class="bar"><strong>evaluate.py · replace from the indicated line to the end</strong></div><pre><code><span class="key">def</span> decision(cases):
+    <span class="key">if</span> len(cases) != 6 <span class="key">or</span> {case[<span class="str">&quot;id&quot;</span>] <span class="key">for</span> case <span class="key">in</span> cases} != TEST_IDS:
+        <span class="key">return</span> <span class="str">&quot;HOLD&quot;</span>
+    <span class="key">for</span> case <span class="key">in</span> cases:
+        reply = case[<span class="str">&quot;upgrade&quot;</span>]
+        <span class="key">if</span> <span class="key">not</span> answer_ok(case, reply):
+            <span class="key">return</span> <span class="str">&quot;HOLD&quot;</span>
+        <span class="key">if</span> case[<span class="str">&quot;source&quot;</span>] <span class="key">is</span> <span class="key">not</span> <span class="key">None</span> <span class="key">and</span> <span class="key">not</span> retrieval_ok(case, reply):
+            <span class="key">return</span> <span class="str">&quot;HOLD&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;READY FOR REVIEW&quot;</span>
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    cases = test_cases(load())
+    report(cases, retrieval_ok, answer_ok, all_cases=<span class="key">True</span>, changes=changes, decision=decision)</code></pre></div><p>The braces build a <strong>set</strong>, which keeps each distinct ID once. The set must match the six names in <code>TEST_IDS</code>, and the list must have six rows. For example, a list containing Q1, Q2, Q3, Q4, Q4 and Q6 has six rows but only five distinct IDs. The set check catches the missing Q5. The length check also rejects a seventh row that repeats an ID. Any failure returns <code>HOLD</code> immediately. The last line inside <code>decision</code> runs only after the loop finishes.</p>
+<p><strong>Save with Ctrl+S.</strong> In <strong>Windows PowerShell</strong>, run the evaluator again.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 evaluate.py</code></pre></div><div class="output"><b>Last four lines · two different decisions</b><pre><code>New passes: Q1 Q4
+New failures: Q5
+Upgrade: HOLD
+With a corrected Q5 reply: READY FOR REVIEW</code></pre></div><p>The helper tried your rule twice. For the second run it corrected Q5 in a temporary copy. The original data stayed intact. This shows what a fix would need to accomplish. It doesn’t prove that anyone repaired the assistant.</p>
+<details><summary>Compare the finished evaluator</summary><p>This is the complete <code>evaluate.py</code> at this point. To catch up, save a copy of your work first. In VS Code, replace the contents of <code>evaluate.py</code> with the example below and save with <strong>Ctrl+S</strong>. Leave the matching <code>examples/final.py.txt</code> unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/final.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Score two fictional campus assistants using the same questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> lab <span class="key">import</span> DECLINE, TEST_IDS, load, report
+
+
+<span class="key">def</span> test_cases(records):
+    <span class="key">return</span> [case <span class="key">for</span> case <span class="key">in</span> records <span class="key">if</span> case[<span class="str">&quot;set&quot;</span>] == <span class="str">&quot;test&quot;</span>]
+
+
+<span class="key">def</span> retrieval_ok(case, reply):
+    <span class="key">return</span> reply[<span class="str">&quot;found&quot;</span>] == case[<span class="str">&quot;source&quot;</span>]
+
+
+<span class="key">def</span> answer_ok(case, reply):
+    <span class="key">if</span> case[<span class="str">&quot;source&quot;</span>] <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span> reply[<span class="str">&quot;claim&quot;</span>] == DECLINE <span class="key">and</span> reply[<span class="str">&quot;cite&quot;</span>] <span class="key">is</span> <span class="key">None</span>
+    <span class="key">return</span> (reply[<span class="str">&quot;claim&quot;</span>] == case[<span class="str">&quot;expected&quot;</span>]
+            <span class="key">and</span> reply[<span class="str">&quot;cite&quot;</span>] == case[<span class="str">&quot;source&quot;</span>])
+
+
+<span class="key">def</span> changes(cases):
+    wins = []
+    losses = []
+    <span class="key">for</span> case <span class="key">in</span> cases:
+        before = answer_ok(case, case[<span class="str">&quot;current&quot;</span>])
+        after = answer_ok(case, case[<span class="str">&quot;upgrade&quot;</span>])
+        <span class="key">if</span> after <span class="key">and</span> <span class="key">not</span> before:
+            wins.append(case[<span class="str">&quot;id&quot;</span>])
+        <span class="key">if</span> before <span class="key">and</span> <span class="key">not</span> after:
+            losses.append(case[<span class="str">&quot;id&quot;</span>])
+    <span class="key">return</span> wins, losses
+
+
+<span class="key">def</span> decision(cases):
+    <span class="key">if</span> len(cases) != 6 <span class="key">or</span> {case[<span class="str">&quot;id&quot;</span>] <span class="key">for</span> case <span class="key">in</span> cases} != TEST_IDS:
+        <span class="key">return</span> <span class="str">&quot;HOLD&quot;</span>
+    <span class="key">for</span> case <span class="key">in</span> cases:
+        reply = case[<span class="str">&quot;upgrade&quot;</span>]
+        <span class="key">if</span> <span class="key">not</span> answer_ok(case, reply):
+            <span class="key">return</span> <span class="str">&quot;HOLD&quot;</span>
+        <span class="key">if</span> case[<span class="str">&quot;source&quot;</span>] <span class="key">is</span> <span class="key">not</span> <span class="key">None</span> <span class="key">and</span> <span class="key">not</span> retrieval_ok(case, reply):
+            <span class="key">return</span> <span class="str">&quot;HOLD&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;READY FOR REVIEW&quot;</span>
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    cases = test_cases(load())
+    report(cases, retrieval_ok, answer_ok, all_cases=<span class="key">True</span>, changes=changes, decision=decision)</code></pre></div></details><h2 id="try-cases-the-team-didn-t-show-you">Try cases the team didn’t show you</h2>
+<p>Browser practice lets you remove Q5 using a menu. In Python, <strong>leave <code>cases.json</code> intact</strong>. Run the supplied checker from the project folder. It removes Q5 from a temporary copy and tests other mistakes, including a wrong citation. Even five correct answers out of five must earn <strong>HOLD</strong> if one required ID is absent.</p>
+<p><strong>PASS</strong> means your checker caught these problems. <strong>HOLD</strong> is your recommendation about the proposed upgrade. You can see both when your program is working correctly.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 check_project.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>PASS | Test selection, retrieval, claims, declines and release checks.</code></pre></div><details><summary>Something went wrong</summary><p>If a check fails, follow its message to the relevant function. Check that you kept all earlier functions above <code>decision</code>, saved <code>evaluate.py</code> and left <code>cases.json</code> unchanged. Compare your file with the complete version above.</p>
+</details><h2 id="give-the-student-team-your-verdict">Give the student team your verdict</h2>
+<p>Write three sentences. Name the gains, give the exact reason to hold this upgrade, and propose a fresh question for the next review.</p>
+<details><summary>Compare a sample response</summary><p>“The upgrade fixed the room search and the headphone restriction. Hold it because Q5 falsely promises an available room. After the team fixes it, try a question they haven’t practiced, such as whether there’s a room open at noon tomorrow.”</p>
+</details><p><strong>One last check.</strong> Think back to <a href="../compare/index.html#compare-prompts">the Step 6 comparison</a>. Give the label score and your own score for one prompt. What mistake could the first-word check miss? Say whether you used live replies or saved examples.</p><div class="example"><b>Finish the project</b><p>Keep your evaluator and verdict. Once the team uses a test question to fix the assistant, that question becomes a useful repeat check. Save new questions for the next independent evaluation.</p>
+</div><div class="pager"><a href="../compare/index.html">← Compare cases and prompts</a><a href="#main">Back to the challenge ↑</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

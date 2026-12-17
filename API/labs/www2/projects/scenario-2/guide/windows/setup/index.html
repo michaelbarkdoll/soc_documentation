@@ -1,0 +1,243 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Get an urgent ticket to a person · Windows 11 · SIU Scenario 2</title>
+<link href="../../style.css?v=59002bd4b2" rel="stylesheet"><script src="../../guide.js?v=083309819b" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 2<span class="trail-topic"> · Ticket routing</span></span></a></li><li aria-current="page"><span><span class="trail-path">Windows 11 · </span>Step 2</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 2 · n8n</div><div class="kicker">Windows 11</div><strong>Route the next ticket</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Follow one wire</span><div class="sub"><a href="#set-up-your-workspace">Set up your workspace</a><a href="#install-and-start-n8n">Install and start n8n</a><a href="#follow-the-urgent-ticket">Follow the urgent ticket</a><a href="#what-happens-when-the-exam-moves-to-another-room">What happens when the exam moves to another room?</a><a href="#build-the-missing-branch">Build the missing branch</a></div></li><li><a class="step" href="../route/"><i aria-hidden="true">3</i>Route unclear requests</a></li><li><a class="step" href="../article/"><i aria-hidden="true">4</i>Find a source</a></li><li><a class="step" href="../review/"><i aria-hidden="true">5</i>Review the wording</a></li><li><a class="step" href="../policy/"><i aria-hidden="true">6</i>Change a desk rule</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Cover the evening shift</a></li></ol><div class="support">Windows 11<a href="../../../#choose">Change system</a><a href="../../browser/setup/">Try step 2 in the browser</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>Windows 11 · 15–25 min plus setup</span></div><h1>Get an urgent ticket to a person</h1><p>Every computer in Cedar has lost Wi-Fi. An exam starts in ten minutes. Can the help desk get the ticket to staff without waiting for Qwen4?</p>
+<p>The instructor says the class cannot start the exam. Your goal is to see T102 reach a person without asking the AI first. Then you’ll try the same ticket after the class moves rooms.</p><div class="example"><b>What you’ll use</b><ol><li>Keep this lesson open in the first tab.</li><li>Use a terminal to set up Python, install n8n and start it on your computer. Choose saved replies for your first run. No key is needed.</li><li>When n8n is ready, open its editor in a second browser tab. Import <code>intake.json</code> and run three tests.</li></ol></div>
+<h2 id="set-up-your-workspace">Set up your workspace</h2>
+<p>Enter commands in <strong>Windows PowerShell</strong>, one line at a time. Wait for the prompt to return before entering the next command. Answer any questions in the same window. Boxes labeled with filenames show code. Output boxes show what to expect.</p>
+<h3>Check Python</h3>
+<p>Open <strong>Start → Windows PowerShell</strong>. You’ll run the commands below in the window that starts its prompt with <code>PS</code>. Check for Python 3.12, 3.13 or 3.14.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 --version</code></pre></div><details><summary>Install Python, set up Windows 11 or get VS Code</summary><h3>Get Python working in Windows PowerShell</h3>
+<p>Open <strong>Start → Windows PowerShell</strong>. Use a regular window.
+You should see a prompt beginning with <code>PS</code>. If you see
+<code>&gt;&gt;&gt;</code>, you’re inside Python. Enter <code>exit()</code> and open PowerShell.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 --version</code></pre></div>
+<p>If you see Python 3.12, 3.13 or 3.14, skip to the editor. The <code>py</code>
+launcher chooses an installed Python. The <code>-3</code> asks for Python 3.</p>
+<ol>
+<li>Open <a href="https://www.python.org/downloads/windows/">Python for Windows</a>.
+Choose <strong>Latest Python install manager → Download Installer (MSIX)</strong>.
+Open the download, confirm the publisher is the Python Software Foundation and
+choose <strong>Install</strong>. Skip this step if you already have the manager.</li>
+<li>Close and reopen PowerShell. Use the manager to install Python, then check the result.
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>pymanager install 3.14
+py -3 --version</code></pre></div></li>
+</ol>
+<p>If Windows can’t find the launcher, search Start for <strong>Manage app execution
+aliases</strong> and check the Python install manager entries. If the launcher
+picks a different version, try <code>py -3.14 --version</code>. If that prints
+Python 3.14, use <code>py -3.14</code> wherever this guide uses <code>py -3</code>.</p>
+<h3>Open your editor</h3>
+
+<p>If Visual Studio Code (VS Code) is already installed, open it from Start.
+Otherwise, go to <strong>Settings → System → About → System type</strong>.
+On the <a href="https://code.visualstudio.com/download">VS Code download page</a>,
+choose <strong>Windows → User Installer</strong> for x64 or Arm64 to match your PC.
+Run the installer, keep <strong>Add to PATH</strong> selected so your terminal can find the editor, and choose
+<strong>Install → Finish</strong>. Open Visual Studio Code from Start.</p></details><h3>Get the project</h3>
+<p>Use a new folder. If an earlier project has the same name, preserve it separately before extracting this copy.</p>
+<p><a class="action" download="SIU-Ticket-Router.zip" href="../../../../downloads/SIU-Ticket-Router.zip">Download SIU-Ticket-Router.zip</a></p><ol>
+<li>Save the ZIP in <strong>Downloads</strong>. In <strong>File Explorer → Downloads</strong>, right-click <code>SIU-Ticket-Router.zip</code> and choose <strong>Extract All</strong>.</li>
+<li>Use the suggested folder ending in <code>Downloads\SIU-Ticket-Router</code>. Select <strong>Extract</strong>.</li>
+<li>In the new folder, turn on <strong>View → Show → File name extensions</strong> so you can tell <code>.py</code> files from <code>.txt</code> examples.</li>
+</ol>
+<h3>Check the folder</h3>
+<p>In <strong>Windows PowerShell</strong>, go to the folder and list its contents. Keep <code>$HOME</code> as written. It stands for your home folder.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Ticket-Router&quot;
+Get-Location
+Get-ChildItem -Name</code></pre></div><p>Look for <strong><code>intake.json</code></strong>, <code>siu.py</code> and <code>START-HERE.html</code> together. If you see another <code>SIU-Ticket-Router</code> folder inside this folder, open the inner folder and move its contents into <code>$HOME\Downloads\SIU-Ticket-Router</code>. Check the listing again. Keep this terminal open.</p>
+
+<h3>Files you’ll use</h3>
+<ul>
+<li><strong><code>editor.py</code></strong> starts the local n8n editor and a small Python program called <code>bridge.py</code>. The bridge handles model requests for the practice messages.</li>
+<li><strong><code>intake.json</code></strong> is the five-box workflow for this step. You’ll import it in the editor.</li>
+<li><strong><code>desk.json</code></strong> is the larger workflow for steps 3–7. Leave it for the next page.</li>
+</ul>
+<h3>Give the project its own Python packages</h3>
+<p>In <strong>Windows PowerShell</strong> at <code>$HOME\Downloads\SIU-Ticket-Router</code>, create a <strong>virtual environment</strong>. The first command creates a folder called <code>.venv</code> for this project’s Python packages. The second installs the packages listed in <code>requirements.txt</code>. The third checks that those versions work together. You need internet access for installation, even if you’ll use saved replies later. Run each line once and wait for it to finish.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check</code></pre></div><div class="output"><b>Last line of the package check</b><pre><code>No broken requirements found.</code></pre></div><details><summary>Why do the commands now start with .venv?</summary><p><code>.\.venv\Scripts\python.exe</code> starts the copy of Python you just prepared. This keeps every command in the right environment without activating it or changing the computer’s settings. If the file is missing, run <code>Set-Location &quot;$HOME\Downloads\SIU-Ticket-Router&quot;</code> and check that the first command finished. If a download failed, check the connection and repeat the installation and package check.</p>
+</details><h3>Check Node.js</h3>
+<p>n8n is a web application. Node.js runs the editor and its workflows on this computer. npm, included with Node.js, installs n8n.</p>
+<p>Use Node.js 24. We tested 24.15.0. Check the version and its package installer in your project terminal.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>node --version
+npm.cmd --version</code></pre></div><p>Look for <code>v24.</code> followed by two version numbers and an npm version on the next line.</p>
+<details><summary>I need Node.js 24</summary><p>Download <code>node-v24.15.0-x64.msi</code> from the <a href="https://nodejs.org/dist/v24.15.0/">Node.js 24.15.0 release</a>. Check <strong>Settings → System → About → System type</strong>. For an Arm64 PC choose <code>node-v24.15.0-arm64.msi</code> instead. Run the installer with npm included. Keep any version required by other projects separate. Open a new <strong>Windows PowerShell</strong>, return to the project and check again.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Ticket-Router&quot;
+node --version
+npm.cmd --version</code></pre></div></details><h2 id="install-and-start-n8n">Install and start n8n</h2>
+<h3>Install once</h3>
+<p>In the same terminal, run the next command. It downloads n8n 2.50.9 into <code>$HOME/siu-s02/tools</code>. Installation can take several minutes. You may see warnings about older packages. Wait for the final line.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe editor.py --install</code></pre></div><div class="output"><b>Installation complete</b><pre><code>Ready: Node.js 24 and n8n 2.50.9</code></pre></div><details><summary>If the installation stops</summary><p>Check the internet connection, Node.js 24 and npm. On AlmaLinux repeat both setup helpers above. Correct any error and repeat the installation command. To check an existing installation, run the following command.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe editor.py --check</code></pre></div><p>If another n8n version already occupies the practice folder, leave it intact and use a separate practice account on the computer. See <a href="https://docs.n8n.io/hosting/installation/npm/">n8n’s npm installation guide</a> for background.</p>
+</details><h3>Start one session</h3>
+<p>Installing n8n puts the program on your computer. Starting it opens the editor for this practice session. Start it once and keep the terminal open through Step 7.</p>
+<h3>Choose how to get model replies</h3>
+<p>For your first run, use <strong>saved replies</strong>. This mode is called <strong>replay</strong> because it reuses answers in the project files. Leave the live access instructions closed. When the program asks which mode to use, just press Enter.</p>
+<p><strong>Live mode</strong> sends the practice questions to Qwen4 through SIU. Answers can differ from the examples. If you want to use it, check your access first.</p>
+<details><summary>Live mode only · check your SIU access</summary><h3>Check access before asking a question</h3>
+<p><strong>Qwen4</strong> is the language model. The <strong>SIU AI API Gateway</strong> is the service that checks your access and forwards the request. The next command asks which models your key can use. It sends no ticket or game data.</p>
+<p>On campus or on the <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">SIU VPN</a>, get your personal key using the <a href="https://soc.siu.edu/resources/ai-api-gateway.php">gateway guide</a>. Run the check and paste it only at the hidden terminal prompt. Nothing appears while you paste. Press Enter. A private <code>SIU_AI_KEY</code> already set in this terminal is used automatically. Never put the key in a file, exercise, browser form or screenshot.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe siu.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>Available: Qwen4-35B-A3B-128K</code></pre></div><details><summary>No connection or no key today?</summary><p>Check the VPN, the <a href="https://api.cs.siu.edu/soc/status">model status page</a> and whether your key can use that model. An access error means the program couldn’t verify permission. Stop live requests if you see a rate limit. You can still choose replay. The program won’t switch modes on its own.</p>
+</details><details><summary>How the private connection works</summary><p><code>connect()</code> creates a client fixed to the gateway. Starting <code>siu.py</code> runs the check under <code>if __name__ == &quot;__main__&quot;:</code>. Importing the file lets another program use the functions without starting the check again. Your key stays in the calling process. When that process ends you may need to enter it again.</p>
+<div class="codebox"><div class="bar"><strong>siu.py · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Private terminal connection to the SIU AI API Gateway.&quot;&quot;&quot;</span>
+<span class="key">from</span> getpass <span class="key">import</span> getpass, GetPassWarning
+<span class="key">import</span> os
+<span class="key">import</span> sys
+<span class="key">import</span> warnings
+
+MODEL = <span class="str">&quot;Qwen4-35B-A3B-128K&quot;</span>
+BASE_URL = <span class="str">&quot;https://api.cs.siu.edu/v1&quot;</span>
+
+
+<span class="key">def</span> private_key():
+    key = os.getenv(<span class="str">&quot;SIU_AI_KEY&quot;</span>, <span class="str">&quot;&quot;</span>).strip()
+    <span class="key">if</span> <span class="key">not</span> key:
+        <span class="key">if</span> <span class="key">not</span> sys.stdin.isatty():
+            <span class="key">raise</span> SystemExit(<span class="str">&quot;Use an interactive terminal for private key entry.&quot;</span>)
+        <span class="key">with</span> warnings.catch_warnings():
+            warnings.simplefilter(<span class="str">&quot;error&quot;</span>, GetPassWarning)
+            <span class="key">try</span>:
+                key = getpass(<span class="str">&quot;SIU API key (hidden): &quot;</span>).strip()
+            <span class="key">except</span> (GetPassWarning, EOFError):
+                <span class="key">raise</span> SystemExit(<span class="str">&quot;No private prompt available. No request sent.&quot;</span>) <span class="key">from</span> <span class="key">None</span>
+    <span class="key">if</span> <span class="key">not</span> key <span class="key">or</span> <span class="key">not</span> key.isascii() <span class="key">or</span> any(c.isspace() <span class="key">for</span> c <span class="key">in</span> key):
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;Missing or invalid key. No request sent.&quot;</span>)
+    <span class="key">return</span> key
+
+
+<span class="key">def</span> connect():
+    <span class="key">try</span>:
+        <span class="key">import</span> httpx
+        <span class="key">from</span> openai <span class="key">import</span> OpenAI
+    <span class="key">except</span> ImportError:
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;Missing gateway packages. Install requirements.txt with this project&#x27;s Python.&quot;</span>) <span class="key">from</span> <span class="key">None</span>
+    <span class="comment"># The end point is fixed. No automatic retry, proxy or redirect.</span>
+    <span class="key">return</span> OpenAI(api_key=private_key(), base_url=BASE_URL, timeout=60,
+                  max_retries=0, http_client=httpx.Client(trust_env=<span class="key">False</span>,
+                                                         follow_redirects=<span class="key">False</span>))
+
+
+<span class="key">def</span> failure(error):
+    status = getattr(error, <span class="str">&quot;status_code&quot;</span>, 0)
+    <span class="key">if</span> status <span class="key">in</span> (401, 403):
+        <span class="key">return</span> <span class="str">&quot;Access denied. Check the private key and model access.&quot;</span>
+    <span class="key">if</span> status == 429:
+        <span class="key">return</span> <span class="str">&quot;Rate limited. Stop here and try later.&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;No usable response. Check campus or VPN access and model status.&quot;</span>
+
+
+<span class="key">def</span> ask(client, question):
+    reply = client.chat.completions.create(
+        model=MODEL,
+        messages=[{<span class="str">&quot;role&quot;</span>: <span class="str">&quot;user&quot;</span>, <span class="str">&quot;content&quot;</span>: question}],
+        reasoning_effort=<span class="str">&quot;low&quot;</span>,
+        max_tokens=1024,
+        temperature=0,
+    )
+    <span class="key">if</span> <span class="key">not</span> reply.choices <span class="key">or</span> reply.choices[0].finish_reason != <span class="str">&quot;stop&quot;</span>:
+        <span class="key">raise</span> ValueError(<span class="str">&quot;Incomplete answer.&quot;</span>)
+    text = reply.choices[0].message.content
+    <span class="key">if</span> <span class="key">not</span> isinstance(text, str) <span class="key">or</span> <span class="key">not</span> text.strip():
+        <span class="key">raise</span> ValueError(<span class="str">&quot;Empty answer.&quot;</span>)
+    <span class="key">return</span> text.strip()
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    <span class="key">try</span>:
+        <span class="key">with</span> connect() <span class="key">as</span> client:
+            ids = [item.id <span class="key">for</span> item <span class="key">in</span> client.models.list()]
+    <span class="key">except</span> Exception <span class="key">as</span> error:
+        <span class="key">raise</span> SystemExit(failure(error)) <span class="key">from</span> <span class="key">None</span>
+    <span class="key">if</span> MODEL <span class="key">not</span> <span class="key">in</span> ids:
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;This key cannot see &quot;</span> + MODEL)
+    <span class="builtin">print</span>(<span class="str">&quot;Available:&quot;</span>, MODEL)</code></pre></div></details></details><p>Run this command in the terminal. It will ask which mode to use.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe editor.py</code></pre></div><div class="output"><b>Wait for this prompt</b><pre><code>Type live for Qwen4 or press Enter for offline replay:</code></pre></div><ul>
+<li><strong>Saved replies</strong> · Press <strong>Enter</strong> without typing anything. Look for <code>Mode: Offline replay</code>.</li>
+<li><strong>Live</strong> · Type <code>live</code> and press <strong>Enter</strong>. Enter your key only at the hidden terminal prompt if asked. Look for <code>Mode: Live Qwen4</code>.</li>
+</ul>
+<details><summary>Shortcut for a future replay session</summary><p>If the editor is already running, leave it open. Next time you can skip the mode question with this command.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe editor.py --replay</code></pre></div></details><h3>Open the five-box workflow</h3>
+<p>The terminal now runs the editor, so the usual command prompt won’t return. <strong>Leave that window open.</strong> Once n8n starts, open <a href="http://127.0.0.1:5742/">http://127.0.0.1:5742/</a> in a second browser tab. The address <code>127.0.0.1</code> means your own computer.</p>
+<ol>
+<li>On the first visit, create a <strong>local owner</strong> account for this practice editor. Choose a unique practice password. Keep your campus password and SIU key out of this form. Skip optional offers.</li>
+<li>Select <strong>Build a workflow</strong> or <strong>Start from scratch</strong>. You can also open a <a href="http://127.0.0.1:5742/workflow/new">new blank workflow</a>.</li>
+<li>Next to the workflow name, open <strong>… → Import → From file</strong>. Choose <strong><code>intake.json</code></strong> from the extracted project folder. If asked “Importing this from an AI tool?” select <strong>Skip</strong>. Look for five connected boxes in a workflow called <strong>Exam desk</strong>. Leave the workflow unpublished.</li>
+</ol>
+<figure><a class="zoom" href="../../editor-import.webp"><img src="../../editor-import.webp" alt="The menu next to the workflow name has an Import submenu with a From file option."></a><figcaption>Choose From file and select intake.json. The same menu imports later workflows. Select the image to enlarge it.</figcaption></figure><details><summary>The local editor won’t open</summary><p>Check the address starts with <code>http</code> and ends with <code>:5742/</code>. Wait for n8n to finish starting, then refresh. If another practice editor you started is still running, finish that session with <strong>Ctrl+C</strong> in its terminal. When switching between Windows and WSL, wait for the previous session to release ports 5742, 5743 and 7422. Restart <code>editor.py</code> once. Leave unrelated services alone.</p>
+</details><h2 id="follow-the-urgent-ticket">Follow the urgent ticket</h2>
+<p><strong>Test 1 · Keep T102 unchanged.</strong> The dotted area containing the five boxes is the <strong>canvas</strong>. Look at <strong>Needs staff?</strong> and predict which line should carry T102. The exam cannot start.</p>
+<ol>
+<li>Click <strong>Execute</strong> at the bottom. Follow the wires marked <strong>1 item</strong>. Each check mark shows a box that ran.</li>
+<li>Double-click the last box, <strong>Receipt</strong>. On the right, choose <strong>Output → JSON</strong>. JSON displays named values much like a Python dictionary.</li>
+<li>Find the four fields below. Other fields can appear alongside them. Close the panel with <strong>×</strong>.</li>
+</ol>
+<div class="output"><b>Receipt · fields to find</b><pre><code>&quot;ticket_id&quot;: &quot;T102&quot;
+&quot;queue&quot;: &quot;staff&quot;
+&quot;reason&quot;: &quot;Check desk policy&quot;
+&quot;sent&quot;: false</code></pre></div><figure><a class="zoom" href="../../intake-staff.webp"><img src="../../intake-staff.webp" alt="Run ticket connects to Ticket and Needs staff?. The true branch goes through Priority to Receipt."></a><figcaption>The upper wire carried one ticket to staff. The model plays no role in this workflow. Select the image to enlarge it.</figcaption></figure><details><summary>What did each box do?</summary><div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Node</th>
+<th scope="col">Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run ticket</td>
+<td>Starts one run when you click Execute.</td>
+</tr>
+<tr>
+<td>Ticket</td>
+<td>Creates the record with the message and the staff’s exam flag.</td>
+</tr>
+<tr>
+<td>Needs staff?</td>
+<td>Tests the flag and chooses a wire.</td>
+</tr>
+<tr>
+<td>Priority</td>
+<td>Adds the staff queue and reason.</td>
+</tr>
+<tr>
+<td>Receipt</td>
+<td>Keeps the result and adds <code>sent: false</code>.</td>
+</tr>
+</tbody>
+</table></div>
+</details><h2 id="what-happens-when-the-exam-moves-to-another-room">What happens when the exam moves to another room?</h2>
+<p><strong>Test 2 · Change just the exam status.</strong> The class moved to a room with working Wi-Fi. The exam can proceed, but Cedar still needs repairs. Step 1 showed the finished workflow. In this starter, the lower wire still needs a destination. Predict what <strong>Receipt</strong> will show when the answer to “Is the exam blocked?” changes from yes to no.</p>
+<ol>
+<li>Double-click <strong>Ticket</strong>. Click inside the editable <strong>JSON</strong> box under <strong>Parameters</strong>.</li>
+<li>Change <code>&quot;exam_blocked&quot;: true</code> to <code>&quot;exam_blocked&quot;: false</code>. Leave the comma and the message alone. JSON writes the Python values <code>True</code> and <code>False</code> in lowercase, without quotes.</li>
+<li>Close with <strong>×</strong> and select <strong>Execute</strong>. Check the lower wire out of <strong>Needs staff?</strong> for <strong>1 item</strong>. If <strong>Receipt</strong> has no check mark, you’ve found the missing connection. Keep <code>exam_blocked</code> set to <code>false</code>. You’ll use that same ticket to test your new box.</li>
+</ol>
+<details><summary>Compare the complete ticket for test 2</summary><div class="codebox"><div class="bar"><strong>Ticket · T102 · JSON</strong></div><pre><code>{
+  &quot;ticket_id&quot;: &quot;T102&quot;,
+  &quot;message&quot;: &quot;Every PC in Cedar lost Wi-Fi. Our exam starts in ten minutes.&quot;,
+  &quot;exam_blocked&quot;: false,
+  &quot;attempts&quot;: 0,
+  &quot;example&quot;: &quot;normal&quot;,
+  &quot;review&quot;: false
+}</code></pre></div></details><figure><a class="zoom" href="../../intake-missing.webp"><img src="../../intake-missing.webp" alt="The false exit of Needs staff? carries one item to a plus sign. Priority and Receipt have no check marks."></a><figcaption>The run succeeded, but the ticket reached the end of the lower wire. There is no new receipt. Select the image to enlarge it.</figcaption></figure><h2 id="build-the-missing-branch">Build the missing branch</h2>
+<p><strong>Test 3 · Connect the unfinished path.</strong> Keep <code>exam_blocked</code> set to <code>false</code>. Add a box that records what to do next. In this case the next job is to classify the ticket, which means choosing a category for the problem.</p>
+<ol>
+<li>Select <strong>+</strong> at the end of the <strong>false</strong> wire leaving <strong>Needs staff?</strong>. Search for <code>Code</code>, select <strong>Code</strong>, then <strong>Code in JavaScript</strong>.</li>
+<li>Keep <strong>Run Once for All Items</strong>. Click in the code editor. Replace all the sample code with these two lines.</li>
+</ol>
+<div class="codebox"><div class="bar"><strong>Code in JavaScript · replace all sample code</strong></div><pre><code>const row = $input.first().json;
+return [{json: {ticket_id: row.ticket_id, next: &quot;classify&quot;, sent: false}}];</code></pre></div><p>The first line gives the incoming ticket the name <code>row</code>. JavaScript’s <code>row.ticket_id</code> reads the same field as Python’s <code>row[&quot;ticket_id&quot;]</code>. The second line returns a list with one result. The word <code>classify</code> names the next task. No model has run yet.</p>
+<ol start="3">
+<li>Close the panel and click <strong>Execute</strong>. Double-click <strong>Code in JavaScript</strong> and check <strong>Output → JSON</strong>. This time the result is in the new box.</li>
+</ol>
+<div class="output"><b>Expected values · formatting may vary</b><pre><code>{&quot;ticket_id&quot;:&quot;T102&quot;,&quot;next&quot;:&quot;classify&quot;,&quot;sent&quot;:false}</code></pre></div><figure><a class="zoom" href="../../intake-continued.webp"><img src="../../intake-continued.webp" alt="A Code in JavaScript node connects to the lower exit of Needs staff?. The upper path still leads to Priority."></a><figcaption>The new box records the next job. Step 3 will do that job. Select the image to enlarge it.</figcaption></figure><details><summary>Missing the plus, or the wrong branch ran?</summary><p>Zoom in using the lower-left controls. Check the wire label, the unquoted <code>false</code> and the latest check marks. To compare with a working version, import <code>examples/both-exits.json</code> in a <strong>new</strong> workflow. It opens with the exam flag true, so change it to false before testing. The <a href="https://docs.n8n.io/workflows/export-import/">n8n import guide</a> explains the file format.</p>
+</details><div class="example"><b>Before you continue</b><p>The words of T102 stayed the same. Which field changed its path? Look for <code>next</code> equal to <code>classify</code> in the new box, then leave the editor and terminal running.</p>
+</div><div class="pager"><a href="../read/">← Meet the project</a><a rel="next" class="next" href="../route/">Next · Route unclear requests →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

@@ -1,5 +1,0 @@
-# Windows checkouts must remain executable in the Linux host shell.
-*.sh text eol=lf
-Dockerfile text eol=lf
-*.dockerignore text eol=lf
-*.yaml text eol=lf

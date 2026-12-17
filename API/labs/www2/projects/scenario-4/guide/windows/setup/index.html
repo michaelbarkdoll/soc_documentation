@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Where did the assistant get its information? · Windows 11 · SIU Scenario 4</title>
+<link href="../../style.css?v=ba76bd38a4" rel="stylesheet"><script src="../../guide.js?v=97c9c99460" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 4<span class="trail-topic"> · Campus assistant</span></span></a></li><li aria-current="page"><span><span class="trail-path">Windows 11 · </span>Step 2</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 4 · Retrieval and citations</div><div class="kicker">Windows 11</div><strong>Build an SIU campus assistant</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Inspect the sources</span><div class="sub"><a href="#set-up-your-workspace">Set up your workspace</a><a href="#read-the-source-list">Read the source list</a><a href="#find-the-fields-in-one-record">Find the fields in one record</a></div></li><li><a class="step" href="../search/"><i aria-hidden="true">3</i>Find a passage</a></li><li><a class="step" href="../filter/"><i aria-hidden="true">4</i>Check the source</a></li><li><a class="step" href="../cite/"><i aria-hidden="true">5</i>Cite and compare drafts</a></li><li><a class="step" href="../decline/"><i aria-hidden="true">6</i>Know when to stop</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Try new questions</a></li></ol><div class="support">Windows 11<a href="../../../#choose">Change system</a><a href="../../browser/setup/">Try step 2 in the browser</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>Windows 11 · 10 min plus setup</span></div><h1>Where did the assistant get its information?</h1><p><strong>Your goal</strong> · Build a small assistant that can find a passage, cite it and decline a question it can’t support. First, get Python to show you the information the assistant can use. At the end of this step you should have four records and know which one to ignore.</p><p>The first model comparison comes in Step 5. You can use saved examples or live replies with your SIU key. For now, you only need Python.</p>
+<h2 id="set-up-your-workspace">Set up your workspace</h2>
+<p>Enter commands in <strong>Windows PowerShell</strong>, one line at a time. Wait for the prompt to return before entering the next command. Answer any questions in the same window. Boxes labeled with filenames show code. Output boxes show what to expect.</p>
+<h3>Check Python</h3>
+<p>Open <strong>Start → Windows PowerShell</strong>. You’ll run the commands below in the window that starts its prompt with <code>PS</code>. Check for Python 3.12, 3.13 or 3.14.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 --version</code></pre></div><details><summary>Install Python, set up Windows 11 or get VS Code</summary><h3>Get Python working in Windows PowerShell</h3>
+<p>Open <strong>Start → Windows PowerShell</strong>. Use a regular window.
+You should see a prompt beginning with <code>PS</code>. If you see
+<code>&gt;&gt;&gt;</code>, you’re inside Python. Enter <code>exit()</code> and open PowerShell.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 --version</code></pre></div>
+<p>If you see Python 3.12, 3.13 or 3.14, skip to the editor. The <code>py</code>
+launcher chooses an installed Python. The <code>-3</code> asks for Python 3.</p>
+<ol>
+<li>Open <a href="https://www.python.org/downloads/windows/">Python for Windows</a>.
+Choose <strong>Latest Python install manager → Download Installer (MSIX)</strong>.
+Open the download, confirm the publisher is the Python Software Foundation and
+choose <strong>Install</strong>. Skip this step if you already have the manager.</li>
+<li>Close and reopen PowerShell. Use the manager to install Python, then check the result.
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>pymanager install 3.14
+py -3 --version</code></pre></div></li>
+</ol>
+<p>If Windows can’t find the launcher, search Start for <strong>Manage app execution
+aliases</strong> and check the Python install manager entries. If the launcher
+picks a different version, try <code>py -3.14 --version</code>. If that prints
+Python 3.14, use <code>py -3.14</code> wherever this guide uses <code>py -3</code>.</p>
+<h3>Open your editor</h3>
+
+<p>If Visual Studio Code (VS Code) is already installed, open it from Start.
+Otherwise, go to <strong>Settings → System → About → System type</strong>.
+On the <a href="https://code.visualstudio.com/download">VS Code download page</a>,
+choose <strong>Windows → User Installer</strong> for x64 or Arm64 to match your PC.
+Run the installer, keep <strong>Add to PATH</strong> selected so your terminal can find the editor, and choose
+<strong>Install → Finish</strong>. Open Visual Studio Code from Start.</p></details><h3>Get the project</h3>
+<p>Use a new folder. If an earlier project has the same name, preserve it separately before extracting this copy.</p>
+<p><a class="action" download="SIU-Campus-Assistant.zip" href="../../../../downloads/SIU-Campus-Assistant.zip">Download SIU-Campus-Assistant.zip</a></p><ol>
+<li>Save the ZIP in <strong>Downloads</strong>. In <strong>File Explorer → Downloads</strong>, right-click <code>SIU-Campus-Assistant.zip</code> and choose <strong>Extract All</strong>.</li>
+<li>Use the suggested folder ending in <code>Downloads\SIU-Campus-Assistant</code>. Select <strong>Extract</strong>.</li>
+<li>In the new folder, turn on <strong>View → Show → File name extensions</strong> so you can tell <code>.py</code> files from <code>.txt</code> examples.</li>
+</ol>
+<h3>Check the folder</h3>
+<p>In <strong>Windows PowerShell</strong>, go to the folder and list its contents. Keep <code>$HOME</code> as written. It stands for your home folder.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Campus-Assistant&quot;
+Get-Location
+Get-ChildItem -Name</code></pre></div><p>Look for <strong><code>assistant.py</code></strong>, <code>gateway_lab.py</code> and <code>START-HERE.html</code> together. If you see another <code>SIU-Campus-Assistant</code> folder inside this folder, open the inner folder and move its contents into <code>$HOME\Downloads\SIU-Campus-Assistant</code>. Check the listing again. Keep this terminal open.</p>
+<p>In <strong>Visual Studio Code → File → Open Folder</strong>, open <strong>SIU-Campus-Assistant</strong> in Downloads. Select <strong>assistant.py</strong> in the Explorer panel. Your editor and terminal should show the same project.</p>
+<h3>Files you’ll use</h3>
+<ul>
+<li><strong><code>assistant.py</code></strong> is the only file you’ll edit. The starter lists the four sources available to the assistant.</li>
+<li><strong><code>sources.json</code></strong> contains three summaries of Morris Library pages and one deliberately outdated practice note.</li>
+<li><strong><code>practice.py</code></strong> runs the examples. <strong><code>check_project.py</code></strong> checks the finished assistant. Keep the copies in <strong>examples</strong> for comparison.</li>
+<li><strong><code>gateway_lab.py</code></strong> contains the Step 5 experiment. <strong><code>gateway.py</code></strong> handles the SIU connection only when you choose the live command and confirm. Keep both files beside your program.</li>
+</ul>
+
+<p>Keep <strong>Windows PowerShell</strong> open at <code>$HOME\Downloads\SIU-Campus-Assistant</code>.</p>
+<h2 id="read-the-source-list">Read the source list</h2>
+<p><strong>Run the starter before editing it.</strong> Keep the project folder open in VS Code. In <strong>Windows PowerShell</strong>, run this command. It reads a local copy of the library information. It won’t contact a model or a reservation system.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 assistant.py</code></pre></div><div class="output"><b>First run · the question and all four records</b><pre><code>Practice only. R0 is a fictional outdated note.
+Question: Can three of us reserve a study room for three hours?
+R0 | inactive | All rooms have a two-hour limit.
+R1 | active | Study rooms require at least two people. Some group rooms have a two-hour daily limit and others have a four-hour daily limit. You can reserve up to two weeks ahead.
+L1 | active | Semester laptops are first come, first served. You cannot reserve one.
+H1 | active | You can borrow headphones for four hours for use in the library.</code></pre></div><p>Four rows are expected, even though you asked just one question. The starter lists all its sources. It hasn’t learned to choose one yet.</p><p>Read each row from left to right. You’ll see the ID, whether staff marked it active, and the passage. Compare R0 with R1. Both mention rooms. <strong>R0 is a made-up example of a retired rule.</strong> R1 summarizes the library’s own page.</p>
+<h2 id="find-the-fields-in-one-record">Find the fields in one record</h2>
+<p>Open <code>sources.json</code> in VS Code. A JSON file stores structured data in text. Here the outer square brackets contain a list. Python reads each item inside curly braces as a dictionary. Find the one with <code>&quot;id&quot;: &quot;R1&quot;</code>.</p>
+<div class="output"><b>Read only · R1 inside sources.json</b><pre><code>{
+  &quot;id&quot;: &quot;R1&quot;,
+  &quot;text&quot;: &quot;Study rooms require at least two people. Some group rooms have a two-hour daily limit and others have a four-hour daily limit. You can reserve up to two weeks ahead.&quot;,
+  &quot;url&quot;: &quot;https://lib.siu.edu/about/policies/group-study-policy.php&quot;,
+  &quot;active&quot;: true,
+  &quot;tags&quot;: [
+    &quot;study&quot;,
+    &quot;room&quot;,
+    &quot;rooms&quot;,
+    &quot;group&quot;
+  ],
+  &quot;questions&quot;: [
+    &quot;Can three of us reserve a study room for three hours?&quot;,
+    &quot;How far ahead can I reserve a study room?&quot;,
+    &quot;How many people do we need for a group study room?&quot;,
+    &quot;Do all study rooms have the same daily limit?&quot;,
+    &quot;Can I book a study room three weeks ahead?&quot;
+  ]
+}</code></pre></div><ul>
+<li><code>id</code> is the short name for this passage. <code>text</code> is the summary a reader can use.</li>
+<li><code>url</code> points to the original page. <code>active</code> tells the program whether staff have approved the record for this exercise. JSON <code>true</code> becomes Python <code>True</code>.</li>
+<li><code>tags</code> lists topic words that help find a candidate. <code>questions</code> lists the specific questions the class has checked against this passage.</li>
+</ul>
+<p>Open <code>assistant.py</code> again. The helper <code>run</code> reads the question and the records, calls <code>answer</code> and prints the result. For now, the loop in <code>answer</code> makes one line for each source. Leave this file unchanged. In Step 3 you’ll replace that loop with a search.</p>
+<details><summary>Read the starter program</summary><p>Compare this with <strong><code>assistant.py</code></strong> beside <code>sources.json</code>. If you need to catch up, save a copy of your work, then replace the contents of <code>assistant.py</code> with this example. Save with <strong>Ctrl+S</strong>. The same example is in <code>examples/start.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/start.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Build a local assistant for a small set of Morris Library questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> practice <span class="key">import</span> DECLINE, run, words
+
+
+<span class="key">def</span> answer(question, sources):
+    lines = []
+    <span class="key">for</span> source <span class="key">in</span> sources:
+        status = <span class="str">&quot;active&quot;</span> <span class="key">if</span> source[<span class="str">&quot;active&quot;</span>] <span class="key">else</span> <span class="str">&quot;inactive&quot;</span>
+        lines.append(source[<span class="str">&quot;id&quot;</span>] + <span class="str">&quot; | &quot;</span> + status + <span class="str">&quot; | &quot;</span> + source[<span class="str">&quot;text&quot;</span>])
+    <span class="key">return</span> <span class="str">&quot;\n&quot;</span>.join(lines)
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(answer)</code></pre></div></details><details><summary>Something went wrong</summary><p>If Python cannot open <code>assistant.py</code>, return to <strong>Check the folder</strong>. If <code>sources.json</code> is missing or damaged, restore that file from the original ZIP. The files belong side by side.</p>
+</details><div class="example"><b>Before you continue</b><p>Which source could answer a question about reserving a semester laptop? Which field tells you to skip R0 even if its words match?</p>
+</div><div class="pager"><a href="../read/">← Meet the project</a><a rel="next" class="next" href="../search/">Next · Find a passage →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

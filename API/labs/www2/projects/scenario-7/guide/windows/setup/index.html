@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Why did a login ticket go to Printing? · Windows 11 · SIU Scenario 7</title>
+<link href="../../style.css?v=016a511b7b" rel="stylesheet"><script src="../../guide.js?v=c2c803df1e" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 7<span class="trail-topic"> · Model tuning</span></span></a></li><li aria-current="page"><span><span class="trail-path">Windows 11 · </span>Step 2</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 7 · Model customization with LoRA</div><div class="kicker">Windows 11</div><strong>Teach a classifier campus vocabulary</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Check the original</span><div class="sub"><a href="#set-up-your-workspace">Set up your workspace</a><a href="#try-the-original-classifier">Try the original classifier</a><a href="#find-the-reason-for-printing">Find the reason for Printing</a></div></li><li><a class="step" href="../split/"><i aria-hidden="true">3</i>Separate conversations</a></li><li><a class="step" href="../train/"><i aria-hidden="true">4</i>Train the adapter</a></li><li><a class="step" href="../rank/"><i aria-hidden="true">5</i>Compare two sizes</a></li><li><a class="step" href="../reload/"><i aria-hidden="true">6</i>Save and reload</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Test and document</a></li></ol><div class="support">Windows 11<a href="../../../#choose">Change system</a><a href="../../browser/setup/">Try step 2 in the browser</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>Windows 11 · 10 min plus setup</span></div><h1>Why did a login ticket go to Printing?</h1><p><strong>Your goal</strong> · Find out why the program sends DawgTag to Printing. Then teach it with examples and check whether its predictions improve on new messages. This project runs in Python without an API key.</p>
+<h2 id="set-up-your-workspace">Set up your workspace</h2>
+<p>Enter commands in <strong>Windows PowerShell</strong>, one line at a time. Wait for the prompt to return before entering the next command. Answer any questions in the same window. Boxes labeled with filenames show code. Output boxes show what to expect.</p>
+<h3>Check Python</h3>
+<p>Open <strong>Start → Windows PowerShell</strong>. You’ll run the commands below in the window that starts its prompt with <code>PS</code>. Check for Python 3.12, 3.13 or 3.14.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 --version</code></pre></div><details><summary>Install Python, set up Windows 11 or get VS Code</summary><h3>Get Python working in Windows PowerShell</h3>
+<p>Open <strong>Start → Windows PowerShell</strong>. Use a regular window.
+You should see a prompt beginning with <code>PS</code>. If you see
+<code>&gt;&gt;&gt;</code>, you’re inside Python. Enter <code>exit()</code> and open PowerShell.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 --version</code></pre></div>
+<p>If you see Python 3.12, 3.13 or 3.14, skip to the editor. The <code>py</code>
+launcher chooses an installed Python. The <code>-3</code> asks for Python 3.</p>
+<ol>
+<li>Open <a href="https://www.python.org/downloads/windows/">Python for Windows</a>.
+Choose <strong>Latest Python install manager → Download Installer (MSIX)</strong>.
+Open the download, confirm the publisher is the Python Software Foundation and
+choose <strong>Install</strong>. Skip this step if you already have the manager.</li>
+<li>Close and reopen PowerShell. Use the manager to install Python, then check the result.
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>pymanager install 3.14
+py -3 --version</code></pre></div></li>
+</ol>
+<p>If Windows can’t find the launcher, search Start for <strong>Manage app execution
+aliases</strong> and check the Python install manager entries. If the launcher
+picks a different version, try <code>py -3.14 --version</code>. If that prints
+Python 3.14, use <code>py -3.14</code> wherever this guide uses <code>py -3</code>.</p>
+<h3>Open your editor</h3>
+
+<p>If Visual Studio Code (VS Code) is already installed, open it from Start.
+Otherwise, go to <strong>Settings → System → About → System type</strong>.
+On the <a href="https://code.visualstudio.com/download">VS Code download page</a>,
+choose <strong>Windows → User Installer</strong> for x64 or Arm64 to match your PC.
+Run the installer, keep <strong>Add to PATH</strong> selected so your terminal can find the editor, and choose
+<strong>Install → Finish</strong>. Open Visual Studio Code from Start.</p></details><h3>Get the project</h3>
+<p>Use a new folder. If an earlier project has the same name, preserve it separately before extracting this copy.</p>
+<p><a class="action" download="SIU-Ticket-Adapter.zip" href="../../../../downloads/SIU-Ticket-Adapter.zip">Download SIU-Ticket-Adapter.zip</a></p><ol>
+<li>Save the ZIP in <strong>Downloads</strong>. In <strong>File Explorer → Downloads</strong>, right-click <code>SIU-Ticket-Adapter.zip</code> and choose <strong>Extract All</strong>.</li>
+<li>Use the suggested folder ending in <code>Downloads\SIU-Ticket-Adapter</code>. Select <strong>Extract</strong>.</li>
+<li>In the new folder, turn on <strong>View → Show → File name extensions</strong> so you can tell <code>.py</code> files from <code>.txt</code> examples.</li>
+</ol>
+<h3>Check the folder</h3>
+<p>In <strong>Windows PowerShell</strong>, go to the folder and list its contents. Keep <code>$HOME</code> as written. It stands for your home folder.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Ticket-Adapter&quot;
+Get-Location
+Get-ChildItem -Name</code></pre></div><p>Look for <strong><code>adapt.py</code></strong>, <code>check_project.py</code> and <code>START-HERE.html</code> together. If you see another <code>SIU-Ticket-Adapter</code> folder inside this folder, open the inner folder and move its contents into <code>$HOME\Downloads\SIU-Ticket-Adapter</code>. Check the listing again. Keep this terminal open.</p>
+<p>In <strong>Visual Studio Code → File → Open Folder</strong>, open <strong>SIU-Ticket-Adapter</strong> in Downloads. Select <strong>adapt.py</strong> in the Explorer panel. Your editor and terminal should show the same project.</p>
+<h3>Files you’ll use</h3>
+<ul>
+<li><strong><code>adapt.py</code></strong> contains the classifier settings and functions you’ll change.</li>
+<li><strong><code>tickets.json</code></strong> holds 21 fictional messages with the team that should receive each one.</li>
+<li><strong><code>tiny_model.py</code></strong> provides the scoring and training math. You can leave it unchanged.</li>
+<li><strong><code>model_card.txt</code></strong> is a blank form for recording your results and limits in Step 7.</li>
+<li><strong><code>examples</code></strong> has working versions for comparison. Use <strong><code>check_project.py</code></strong> at the end.</li>
+</ul>
+
+<p>Keep <strong>Windows PowerShell</strong> open at <code>$HOME\Downloads\SIU-Ticket-Adapter</code>.</p>
+<h2 id="try-the-original-classifier">Try the original classifier</h2>
+<p><strong>Run the starter before changing anything.</strong> In <strong>Windows PowerShell</strong>, enter this command. A <strong>classifier</strong> chooses one label for each message. In this exercise DawgTag questions belong to Accounts and DawgNet questions belong to Network. All tickets are fictional.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 adapt.py</code></pre></div><div class="output"><b>Expected first run · both problems are intentional</b><pre><code>Ticket | My DawgTag stopped working.
+Base scores | [0, 0, 0]
+Base prediction | Printing
+Overlap | threads 1, 2, 3</code></pre></div><h2 id="find-the-reason-for-printing">Find the reason for Printing</h2>
+<p>Read the scores from left to right as <strong>Printing, Network, Accounts</strong>. A higher score wins. The original classifier, called the <strong>base model</strong>, checks for eight words. Each word counts once even if you repeat it.</p>
+<div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Words found</th>
+<th scope="col">Points per word</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>printer</code>, <code>paper</code></td>
+<td>2 for Printing</td>
+</tr>
+<tr>
+<td><code>wifi</code>, <code>internet</code></td>
+<td>2 for Network</td>
+</tr>
+<tr>
+<td><code>login</code>, <code>password</code></td>
+<td>2 for Accounts</td>
+</tr>
+<tr>
+<td><code>dawgnet</code>, <code>dawgtag</code></td>
+<td>0 for every team</td>
+</tr>
+</tbody>
+</table></div>
+<p>The program ignores capitalization. It recognizes the word DawgTag, but nobody gave it any points. With three zero scores, Python picks the first team in the list. <strong>Printing is a tie result.</strong> There is no printing clue in the message.</p>
+<p>The last line, <strong>Overlap | threads 1, 2, 3</strong>, is expected. A thread is a conversation. This message means some questions and their follow-ups went into different groups. The starter stops here. In Step 3 you’ll keep each conversation together before training.</p>
+<details><summary>Read the starter program</summary><p>Compare this with <em><code>adapt.py</code></em> in your project folder. If you need to catch up, save a copy of your work first. Then replace the contents of <code>adapt.py</code> with this example and save with <strong>Ctrl+S</strong>. You can also find this example in <code>examples/start.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/start.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Practice adapting a ticket classifier. Run from this project folder.&quot;&quot;&quot;</span>
+<span class="key">import</span> sys
+<span class="key">import</span> tiny_model <span class="key">as</span> model
+
+
+<span class="key">def</span> split(ticket):
+    number = ticket[<span class="str">&quot;id&quot;</span>]
+    <span class="key">if</span> number &lt;= 6:
+        <span class="key">return</span> <span class="str">&quot;train&quot;</span>
+    <span class="key">if</span> number &lt;= 12:
+        <span class="key">return</span> <span class="str">&quot;validation&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;test&quot;</span>
+
+
+<span class="key">def</span> main():
+    options = sys.argv[1:]
+    <span class="key">if</span> options:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Run without options to train. Step 7 adds --test.&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Ticket |&quot;</span>, model.DEMO)
+    <span class="builtin">print</span>(<span class="str">&quot;Base scores |&quot;</span>, model.scores(model.encode(model.DEMO)))
+    <span class="builtin">print</span>(<span class="str">&quot;Base prediction |&quot;</span>, model.predict(model.DEMO))
+    parts = model.groups(split)
+    <span class="key">if</span> parts <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span>
+    valid = parts[<span class="str">&quot;validation&quot;</span>]
+    <span class="builtin">print</span>(<span class="str">&quot;Base validation |&quot;</span>, model.count(valid), <span class="str">&quot;of&quot;</span>, len(valid))
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    main()</code></pre></div></details><details><summary>Something went wrong</summary><p>If Python cannot find <code>adapt.py</code>, check the folder listed above. Keep <code>adapt.py</code>, <code>tiny_model.py</code> and <code>tickets.json</code> together. The project needs only Python’s standard library.</p>
+</details><div class="example"><b>Predict another score</b><p>What scores would “My wifi dropped” get? How about “DawgNet dropped”?</p><details><summary>Check your prediction</summary><p>Wifi gives Network two points, so the scores are [0, 2, 0]. DawgNet earns [0, 0, 0]. The second message goes to Printing because the program breaks a tie by choosing the first team.</p></details>
+</div><div class="pager"><a href="../read/">← Meet the project</a><a rel="next" class="next" href="../split/">Next · Separate conversations →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

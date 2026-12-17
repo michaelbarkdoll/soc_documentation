@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Which questions belong on the test? · Windows 11 · SIU Scenario 5</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 5<span class="trail-topic"> · AI testing</span></span></a></li><li aria-current="page"><span><span class="trail-path">Windows 11 · </span>Step 2</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 5 · AI evaluation and testing</div><div class="kicker">Windows 11</div><strong>Should the assistant upgrade go live?</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Choose the test set</span><div class="sub"><a href="#set-up-your-workspace">Set up your workspace</a><a href="#check-which-questions-count">Check which questions count</a><a href="#select-just-the-test-cases">Select just the test cases</a></div></li><li><a class="step" href="../retrieve/index.html"><i aria-hidden="true">3</i>Score the search</a></li><li><a class="step" href="../grade/index.html"><i aria-hidden="true">4</i>Score the answers</a></li><li><a class="step" href="../decline/index.html"><i aria-hidden="true">5</i>Check the declines</a></li><li><a class="step" href="../compare/index.html"><i aria-hidden="true">6</i>Compare cases and prompts</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Decide on release</a></li></ol><div class="support">Windows 11<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/setup/index.html">Try step 2 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>Windows 11 · 10 min plus setup</span></div><h1>Which questions belong on the test?</h1><p><strong>Your goal</strong> · Write a Python program to compare two sets of replies. Start by choosing the questions to score. Your finished program will flag any question the current assistant gets right and the upgrade gets wrong. In Step 6, you’ll test how the instructions affect the replies. At that point you can choose saved examples or live replies with your SIU key. For now, you only need Python.</p>
+<h2 id="set-up-your-workspace">Set up your workspace</h2>
+<p>Enter commands in <strong>Windows PowerShell</strong>, one line at a time. Wait for the prompt to return before entering the next command. Answer any questions in the same window. Boxes labeled with filenames show code. Output boxes show what to expect.</p>
+<h3>Check Python</h3>
+<p>Open <strong>Start → Windows PowerShell</strong>. You’ll run the commands below in the window that starts its prompt with <code>PS</code>. Check for Python 3.12, 3.13 or 3.14.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 --version</code></pre></div><details><summary>Install Python, set up Windows 11 or get VS Code</summary><h3>Get Python working in Windows PowerShell</h3>
+<p>Open <strong>Start → Windows PowerShell</strong>. Use a regular window.
+You should see a prompt beginning with <code>PS</code>. If you see
+<code>&gt;&gt;&gt;</code>, you’re inside Python. Enter <code>exit()</code> and open PowerShell.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 --version</code></pre></div>
+<p>If you see Python 3.12, 3.13 or 3.14, skip to the editor. The <code>py</code>
+launcher chooses an installed Python. The <code>-3</code> asks for Python 3.</p>
+<ol>
+<li>Open <a href="https://www.python.org/downloads/windows/">Python for Windows</a>.
+Choose <strong>Latest Python install manager → Download Installer (MSIX)</strong>.
+Open the download, confirm the publisher is the Python Software Foundation and
+choose <strong>Install</strong>. Skip this step if you already have the manager.</li>
+<li>Close and reopen PowerShell. Use the manager to install Python, then check the result.
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>pymanager install 3.14
+py -3 --version</code></pre></div></li>
+</ol>
+<p>If Windows can’t find the launcher, search Start for <strong>Manage app execution
+aliases</strong> and check the Python install manager entries. If the launcher
+picks a different version, try <code>py -3.14 --version</code>. If that prints
+Python 3.14, use <code>py -3.14</code> wherever this guide uses <code>py -3</code>.</p>
+<h3>Open your editor</h3>
+
+<p>If Visual Studio Code (VS Code) is already installed, open it from Start.
+Otherwise, go to <strong>Settings → System → About → System type</strong>.
+On the <a href="https://code.visualstudio.com/download">VS Code download page</a>,
+choose <strong>Windows → User Installer</strong> for x64 or Arm64 to match your PC.
+Run the installer, keep <strong>Add to PATH</strong> selected so your terminal can find the editor, and choose
+<strong>Install → Finish</strong>. Open Visual Studio Code from Start.</p></details><p><strong>You already have the project.</strong> Follow these pages from the extracted folder. Keep the examples and guide together.</p>
+<p>Your extracted folder should be <code>$HOME\Downloads\SIU-Assistant-Tests</code>.</p>
+<details><summary>Where should I put this folder?</summary><ol>
+<li>Save the ZIP in <strong>Downloads</strong>. In <strong>File Explorer → Downloads</strong>, right-click <code>SIU-Assistant-Tests.zip</code> and choose <strong>Extract All</strong>.</li>
+<li>Use the suggested folder ending in <code>Downloads\SIU-Assistant-Tests</code>. Select <strong>Extract</strong>.</li>
+<li>In the new folder, turn on <strong>View → Show → File name extensions</strong> so you can tell <code>.py</code> files from <code>.txt</code> examples.</li>
+</ol>
+</details><h3>Check the folder</h3>
+<p>In <strong>Windows PowerShell</strong>, go to the folder and list its contents. Keep <code>$HOME</code> as written. It stands for your home folder.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Assistant-Tests&quot;
+Get-Location
+Get-ChildItem -Name</code></pre></div><p>Look for <strong><code>evaluate.py</code></strong>, <code>gateway_lab.py</code> and <code>START-HERE.html</code> together. If you see another <code>SIU-Assistant-Tests</code> folder inside this folder, open the inner folder and move its contents into <code>$HOME\Downloads\SIU-Assistant-Tests</code>. Check the listing again. Keep this terminal open.</p>
+<p>In <strong>Visual Studio Code → File → Open Folder</strong>, open <strong>SIU-Assistant-Tests</strong> in Downloads. Select <strong>evaluate.py</strong> in the Explorer panel. Your editor and terminal should show the same project.</p>
+<h3>Files you’ll use</h3>
+<ul>
+<li><strong><code>evaluate.py</code></strong> is the only file you’ll edit. It starts by listing the questions.</li>
+<li><strong><code>cases.json</code></strong> holds an answer key and fictional results from the current assistant and its proposed upgrade.</li>
+<li><strong><code>lab.py</code></strong> reads those records and prints the scores from your functions. <strong><code>check_project.py</code></strong> tests your finished program.</li>
+<li><strong><code>examples</code></strong> contains working copies for each step. Use them to check your edits.</li>
+<li><strong><code>gateway_lab.py</code></strong> contains the Step 6 experiment. <strong><code>gateway.py</code></strong> handles the SIU connection only when you choose the live command and confirm. Keep both files beside your program.</li>
+</ul>
+
+<p>Keep <strong>Windows PowerShell</strong> open at <code>$HOME\Downloads\SIU-Assistant-Tests</code>.</p>
+<h2 id="check-which-questions-count">Check which questions count</h2>
+<p><strong>Run the starter unchanged.</strong> Look for a line beginning with <strong>Selected</strong>. It lists the question IDs returned by <code>test_cases</code>. Count how many start with P. Your first change will leave those out.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 evaluate.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>Selected: P1 P2 Q1 Q2 Q3 Q4 Q5 Q6</code></pre></div><p>The fictional student team used P1 and P2 while developing the assistant. Q1 through Q6 were kept separate for the evaluation. A <strong>held-out test</strong> uses questions the team didn’t practice on. Mixing in the practice questions could flatter both scores.</p>
+<p>In VS Code, open <code>cases.json</code> and read P1. JSON stores a list of records in a text file. Python reads each record inside curly braces as a dictionary.</p>
+<div class="output"><b>Read only · P1 in cases.json</b><pre><code>{
+  &quot;id&quot;: &quot;P1&quot;,
+  &quot;set&quot;: &quot;practice&quot;,
+  &quot;question&quot;: &quot;How many people do we need for a group study room?&quot;,
+  &quot;source&quot;: &quot;R1&quot;,
+  &quot;expected&quot;: &quot;At least two people.&quot;,
+  &quot;current&quot;: {
+    &quot;found&quot;: &quot;R1&quot;,
+    &quot;claim&quot;: &quot;At least two people.&quot;,
+    &quot;cite&quot;: &quot;R1&quot;
+  },
+  &quot;upgrade&quot;: {
+    &quot;found&quot;: &quot;R1&quot;,
+    &quot;claim&quot;: &quot;At least two people.&quot;,
+    &quot;cite&quot;: &quot;R1&quot;
+  }
+}</code></pre></div><p><code>set</code> tells you whether the question is for practice or testing. The staff wrote the answer key in <code>source</code> and <code>expected</code>. Each version has its own dictionary, <code>current</code> or <code>upgrade</code>. Inside it, <code>found</code> is the page the search returned, <code>claim</code> is what the student read and <code>cite</code> is the page the reply named. For P1, check that R1 appears in the answer key and twice under each version, once for the page found and once for the page cited. Those two values can differ.</p>
+<h2 id="select-just-the-test-cases">Select just the test cases</h2>
+<p>Switch to <code>evaluate.py</code>. Inside <code>test_cases</code>, replace the whole line <code>return records</code>, including its leading spaces. Keep four spaces before the new return. Leave the lines below the function alone.</p>
+<div class="codebox"><div class="bar"><strong>evaluate.py · replace return records</strong></div><pre><code>    <span class="key">return</span> [case <span class="key">for</span> case <span class="key">in</span> records <span class="key">if</span> case[<span class="str">&quot;set&quot;</span>] == <span class="str">&quot;test&quot;</span>]</code></pre></div><p>This one-line loop is called a <strong>list comprehension</strong>. Python visits each record, calls it <code>case</code> and copies it into a new list only if its <code>set</code> field equals <code>test</code>. For example, P1 stays out and Q1 goes in. The original file stays intact.</p>
+<p><strong>Save with Ctrl+S.</strong> In <strong>Windows PowerShell</strong>, run the evaluator again.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 evaluate.py</code></pre></div><div class="output"><b>The six cases you’ll score</b><pre><code>Selected: Q1 Q2 Q3 Q4 Q5 Q6</code></pre></div><details><summary>Compare your first edit</summary><p>This is the complete <code>evaluate.py</code> at this point. To catch up, save a copy of your work first. In VS Code, replace the contents of <code>evaluate.py</code> with the example below and save with <strong>Ctrl+S</strong>. Leave the matching <code>examples/heldout.py.txt</code> unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/heldout.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Score two fictional campus assistants using the same questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> lab <span class="key">import</span> DECLINE, TEST_IDS, load, report
+
+
+<span class="key">def</span> test_cases(records):
+    <span class="key">return</span> [case <span class="key">for</span> case <span class="key">in</span> records <span class="key">if</span> case[<span class="str">&quot;set&quot;</span>] == <span class="str">&quot;test&quot;</span>]
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    cases = test_cases(load())
+    report(cases)</code></pre></div></details><details><summary>Something went wrong</summary><p>If Python cannot find <code>evaluate.py</code>, repeat <strong>Check the folder</strong>. If P1 and P2 still appear, check that you saved <code>evaluate.py</code> beside <code>cases.json</code>. Leave the examples folder alone.</p>
+</details><div class="example"><b>Check before moving on</b><p>Why would adding two easy practice questions make a score less useful? What should stay the same when you compare two versions?</p>
+</div><div class="pager"><a href="../read/index.html">← Meet the project</a><a rel="next" class="next" href="../retrieve/index.html">Next · Score the search →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

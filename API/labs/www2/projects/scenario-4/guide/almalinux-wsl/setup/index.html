@@ -1,0 +1,202 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Where did the assistant get its information? · AlmaLinux 9 in WSL 2 · SIU Scenario 4</title>
+<link href="../../style.css?v=ba76bd38a4" rel="stylesheet"><script src="../../guide.js?v=97c9c99460" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 4<span class="trail-topic"> · Campus assistant</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 in WSL 2 · </span>Step 2</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 4 · Retrieval and citations</div><div class="kicker">AlmaLinux 9 in WSL 2</div><strong>Build an SIU campus assistant</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Inspect the sources</span><div class="sub"><a href="#set-up-your-workspace">Set up your workspace</a><a href="#read-the-source-list">Read the source list</a><a href="#find-the-fields-in-one-record">Find the fields in one record</a></div></li><li><a class="step" href="../search/"><i aria-hidden="true">3</i>Find a passage</a></li><li><a class="step" href="../filter/"><i aria-hidden="true">4</i>Check the source</a></li><li><a class="step" href="../cite/"><i aria-hidden="true">5</i>Cite and compare drafts</a></li><li><a class="step" href="../decline/"><i aria-hidden="true">6</i>Know when to stop</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Try new questions</a></li></ol><div class="support">AlmaLinux 9 in WSL 2<a href="../../../#choose">Change system</a><a href="../../browser/setup/">Try step 2 in the browser</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>AlmaLinux 9 in WSL 2 · 10 min plus setup</span></div><h1>Where did the assistant get its information?</h1><p><strong>Your goal</strong> · Build a small assistant that can find a passage, cite it and decline a question it can’t support. First, get Python to show you the information the assistant can use. At the end of this step you should have four records and know which one to ignore.</p><p>The first model comparison comes in Step 5. You can use saved examples or live replies with your SIU key. For now, you only need Python.</p>
+<h2 id="set-up-your-workspace">Set up your workspace</h2>
+<p>Enter commands in <strong>AlmaLinux WSL terminal</strong>, one line at a time. Wait for the prompt to return before entering the next command. Answer any questions in the same window. Boxes labeled with filenames show code. Output boxes show what to expect.</p>
+<h3>Check Python</h3>
+<p>Open the <strong>AlmaLinux 9</strong> profile in Windows Terminal. Use this Linux terminal for all the project commands. If you haven’t installed Windows Subsystem for Linux (WSL) yet, open the setup instructions below first. Check for Python 3.12.x.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>python3.12 --version</code></pre></div><details><summary>Install Python, set up AlmaLinux 9 in WSL 2 or get VS Code</summary><h3>Find your Linux installation in Windows</h3>
+<p>Windows Subsystem for Linux (WSL) runs Linux inside Windows. Each Linux
+installation is called a distribution. We’ll use Windows to open the editor
+and AlmaLinux to run Python.</p>
+<p>Open <strong>Start → Windows PowerShell</strong> and check for WSL and any
+distributions you already have.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>wsl --version
+wsl --list --verbose</code></pre></div>
+<p><strong>Already have AlmaLinux 9 on WSL 2?</strong> Look for <strong>2</strong>
+in its VERSION column. In the next command replace <code>SIU-Alma9-Labs</code>
+with the exact name from your list, including when you reopen it later. Then
+skip to <strong>Check Python in AlmaLinux</strong>.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>wsl -d SIU-Alma9-Labs --cd ~</code></pre></div>
+<h3>Set up WSL 2 for the first time</h3>
+<p>The new installation below uses an x64 Windows 11 PC. Check <strong>Settings →
+System → About → System type</strong>. Allow 12 GB of free space and a possible
+restart. Press <strong>Ctrl+Shift+Esc</strong>, then choose <strong>Performance →
+CPU</strong>. Look for <strong>Virtualization: Enabled</strong>. If disabled,
+consult <a href="https://learn.microsoft.com/en-us/windows/wsl/troubleshooting">Microsoft’s
+WSL troubleshooting guide</a> or your administrator.</p>
+<p>If WSL is already installed, skip this command. Otherwise save your work,
+search Start for Windows PowerShell, choose <strong>Run as administrator</strong>
+and install only the Windows feature. Restart if prompted.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>wsl --install --no-distribution</code></pre></div>
+<p>Back in a <strong>regular Windows PowerShell</strong> window, update WSL.
+Check that the name <code>SIU-Alma9-Labs</code> is unused and that the last
+command returns <code>False</code>. If either is in use, choose a different
+name and folder throughout these instructions. Leave existing systems intact.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>wsl --update
+wsl --list --verbose
+Test-Path &quot;$HOME\SIU-WSL9&quot;</code></pre></div>
+<h3>Install a separate copy of AlmaLinux 9</h3>
+<p>Open the <a href="https://github.com/AlmaLinux/wsl-images/releases/tag/v9.9.20261116.0">AlmaLinux
+9.9 WSL release</a> in Windows. Under <strong>Assets</strong>, save
+<code>AlmaLinux-9.9_x64_20261116.0.wsl</code> in Downloads. Leave the file unopened.
+In PowerShell, check the file’s SHA-256 fingerprint. This value is calculated from
+the contents of the download. A mismatch means you have a different file.
+<code>Set-Location</code> opens Downloads under your Windows home folder
+(<code>$HOME</code>). <code>$labFile</code> stores the filename for reuse.
+<code>Get-FileHash</code> calculates the fingerprint.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads&quot;
+$labFile = &#x27;.\AlmaLinux-9.9_x64_20261116.0.wsl&#x27;
+(Get-FileHash $labFile -Algorithm SHA256).Hash</code></pre></div>
+<p>For this exact file, compare all 64 characters with the fingerprint from
+the <a href="https://github.com/microsoft/WSL/blob/master/distributions/DistributionInfo.json">Microsoft
+WSL catalog</a>. Uppercase and lowercase letters mean the same thing.
+Stop if the file or fingerprint differs.</p>
+<p><strong>Expected fingerprint</strong><br><code>bfb570358d90c4beec777913944652be5725ad7fa4e883d1678b113182e449d1</code></p>
+<p>Use the same PowerShell window so <code>$labFile</code> still refers to
+your download. The first two lines collect the installation options in a list.
+<code>+=</code> adds more options. <code>@labOptions</code> passes them to
+WSL to give the new system a name and a separate disk folder.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>$labOptions = @(&#x27;--name&#x27;, &#x27;SIU-Alma9-Labs&#x27;, &#x27;--version&#x27;, &#x27;2&#x27;)
+$labOptions += @(&#x27;--location&#x27;, &quot;$HOME\SIU-WSL9&quot;, &#x27;--no-launch&#x27;)
+wsl --install --from-file $labFile @labOptions
+wsl --list --verbose</code></pre></div>
+<p>Find <code>SIU-Alma9-Labs</code> with VERSION 2. A state of Stopped is fine.
+If <code>--from-file</code> is unrecognized, update WSL and restart Windows.
+Start the distribution from PowerShell.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>wsl -d SIU-Alma9-Labs</code></pre></div>
+<p>Create your own lowercase username and a private Linux password. Retype it
+when prompted. The password stays hidden. This login belongs to your Linux
+installation and is separate from your SIU account. From here, you’re in Linux.</p>
+
+<h3>Check Python in AlmaLinux</h3>
+<p>Run these commands in the <strong>AlmaLinux terminal</strong>.
+<code>cd ~</code> moves you to your Linux home folder. <code>cat</code> shows
+the contents of the file naming your AlmaLinux release. <code>whoami</code>
+shows your login and <code>pwd</code> prints your current folder.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>cd ~
+cat /etc/almalinux-release
+whoami
+pwd</code></pre></div>
+<p>Look for AlmaLinux 9, your own username and a path like <code>/home/learner</code>.
+If the login is <code>root</code>, return to your usual account before continuing.</p>
+<p>Linux bundles software into packages. <code>rpm -q</code> checks which
+of the named packages are installed. Python runs your program and <code>pip</code>
+installs Python packages. The remaining tools let VS Code connect to Linux.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>rpm -q python3.12 python3.12-pip tar gzip libstdc++</code></pre></div>
+<p>Skip installation if every package shows a version. If any are missing, use the
+following command on a machine you administer. On a managed computer, ask the
+administrator to install the missing packages.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>sudo dnf install python3.12 python3.12-pip tar gzip libstdc++</code></pre></div>
+<p><code>dnf install</code> downloads and installs the named packages.
+<code>sudo</code> requests administrator privileges for this command.
+Enter your Linux password if prompted. It stays hidden as you type. Review
+the package list and press <strong>y</strong> then <strong>Enter</strong> to proceed.
+Check both tools below. <code>-m pip</code> runs the installer belonging to this Python version.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>python3.12 --version
+python3.12 -m pip --version</code></pre></div>
+<p>Expect <code>Python 3.12</code> with a patch number on the first line and
+<code>python 3.12</code> on the pip line. Keep using <code>python3.12</code>
+for this guide. Leave the system’s default Python in place.</p>
+
+<h3>Connect your Windows editor to Linux</h3>
+<p>Leave the AlmaLinux terminal open. On the Windows side, use VS Code.</p>
+
+<p>If Visual Studio Code (VS Code) is already installed, open it from Start.
+Otherwise, go to <strong>Settings → System → About → System type</strong>.
+On the <a href="https://code.visualstudio.com/download">VS Code download page</a>,
+choose <strong>Windows → User Installer</strong> for x64 or Arm64 to match your PC.
+Run the installer, keep <strong>Add to PATH</strong> selected so your terminal can find the editor, and choose
+<strong>Install → Finish</strong>. Open Visual Studio Code from Start.</p>
+
+<ol>
+<li>In VS Code choose <strong>View → Extensions</strong>. Search for
+<code>@id:ms-vscode-remote.remote-wsl</code>. Select <strong>WSL</strong> by
+Microsoft and choose <strong>Install</strong>.</li>
+<li>Press <strong>F1</strong>, choose <strong>WSL: Connect to WSL using Distro</strong>
+and select your AlmaLinux distribution. Wait for the first connection to finish.</li>
+<li>Check the lower-left corner for <strong>WSL</strong> and your distribution name.
+In this window <strong>File → Open Folder</strong> should show Linux paths
+such as <code>/home/learner</code>. If Windows drive letters appear,
+<a href="https://code.visualstudio.com/docs/remote/wsl">reconnect to WSL</a>.</li>
+</ol></details><h3>Get the project</h3>
+<p>Use a new folder. If an earlier project has the same name, preserve it separately before extracting this copy.</p>
+<p><a class="action" download="SIU-Campus-Assistant.zip" href="../../../../downloads/SIU-Campus-Assistant.zip">Download SIU-Campus-Assistant.zip</a></p><ol>
+<li>Download <code>SIU-Campus-Assistant.zip</code> in Windows. In the AlmaLinux terminal, enter <code>cd</code> on its own and then <code>explorer.exe .</code> including the space and final dot. This opens your <strong>Linux</strong> home folder in File Explorer.</li>
+<li>Make a folder named <code>SIU-Campus-Assistant</code> there. In a second Explorer window, open the downloaded ZIP. Copy <strong>everything inside</strong> it into the Linux folder.</li>
+<li>Open VS Code with the WSL extension connected to AlmaLinux. Check for <strong>WSL</strong> at bottom left. Use your Windows browser for the pages you open.</li>
+</ol>
+<h3>Check the folder</h3>
+<p>In <strong>AlmaLinux WSL terminal</strong>, go to the folder and list its contents. Keep <code>$HOME</code> as written. It stands for your home folder.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Campus-Assistant&quot;
+pwd
+ls</code></pre></div><p>Look for <strong><code>assistant.py</code></strong>, <code>gateway_lab.py</code> and <code>START-HERE.html</code> together. If you see another <code>SIU-Campus-Assistant</code> folder inside this folder, open the inner folder and move its contents into <code>$HOME/SIU-Campus-Assistant</code>. Check the listing again. Keep this terminal open.</p>
+<p>In <strong>Visual Studio Code → File → Open Folder</strong>, open <strong>SIU-Campus-Assistant</strong> in your home folder. Select <strong>assistant.py</strong> in the Explorer panel. Your editor and terminal should show the same project. In WSL, copy the path printed by <code>pwd</code> into <strong>Open Folder</strong>. If you see Windows drives, reconnect VS Code to WSL first.</p>
+<h3>Files you’ll use</h3>
+<ul>
+<li><strong><code>assistant.py</code></strong> is the only file you’ll edit. The starter lists the four sources available to the assistant.</li>
+<li><strong><code>sources.json</code></strong> contains three summaries of Morris Library pages and one deliberately outdated practice note.</li>
+<li><strong><code>practice.py</code></strong> runs the examples. <strong><code>check_project.py</code></strong> checks the finished assistant. Keep the copies in <strong>examples</strong> for comparison.</li>
+<li><strong><code>gateway_lab.py</code></strong> contains the Step 5 experiment. <strong><code>gateway.py</code></strong> handles the SIU connection only when you choose the live command and confirm. Keep both files beside your program.</li>
+</ul>
+
+<p>Keep <strong>AlmaLinux WSL terminal</strong> open at <code>$HOME/SIU-Campus-Assistant</code>.</p>
+<h2 id="read-the-source-list">Read the source list</h2>
+<p><strong>Run the starter before editing it.</strong> Keep the project folder open in VS Code. In <strong>AlmaLinux WSL terminal</strong>, run this command. It reads a local copy of the library information. It won’t contact a model or a reservation system.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>python3.12 assistant.py</code></pre></div><div class="output"><b>First run · the question and all four records</b><pre><code>Practice only. R0 is a fictional outdated note.
+Question: Can three of us reserve a study room for three hours?
+R0 | inactive | All rooms have a two-hour limit.
+R1 | active | Study rooms require at least two people. Some group rooms have a two-hour daily limit and others have a four-hour daily limit. You can reserve up to two weeks ahead.
+L1 | active | Semester laptops are first come, first served. You cannot reserve one.
+H1 | active | You can borrow headphones for four hours for use in the library.</code></pre></div><p>Four rows are expected, even though you asked just one question. The starter lists all its sources. It hasn’t learned to choose one yet.</p><p>Read each row from left to right. You’ll see the ID, whether staff marked it active, and the passage. Compare R0 with R1. Both mention rooms. <strong>R0 is a made-up example of a retired rule.</strong> R1 summarizes the library’s own page.</p>
+<h2 id="find-the-fields-in-one-record">Find the fields in one record</h2>
+<p>Open <code>sources.json</code> in VS Code. A JSON file stores structured data in text. Here the outer square brackets contain a list. Python reads each item inside curly braces as a dictionary. Find the one with <code>&quot;id&quot;: &quot;R1&quot;</code>.</p>
+<div class="output"><b>Read only · R1 inside sources.json</b><pre><code>{
+  &quot;id&quot;: &quot;R1&quot;,
+  &quot;text&quot;: &quot;Study rooms require at least two people. Some group rooms have a two-hour daily limit and others have a four-hour daily limit. You can reserve up to two weeks ahead.&quot;,
+  &quot;url&quot;: &quot;https://lib.siu.edu/about/policies/group-study-policy.php&quot;,
+  &quot;active&quot;: true,
+  &quot;tags&quot;: [
+    &quot;study&quot;,
+    &quot;room&quot;,
+    &quot;rooms&quot;,
+    &quot;group&quot;
+  ],
+  &quot;questions&quot;: [
+    &quot;Can three of us reserve a study room for three hours?&quot;,
+    &quot;How far ahead can I reserve a study room?&quot;,
+    &quot;How many people do we need for a group study room?&quot;,
+    &quot;Do all study rooms have the same daily limit?&quot;,
+    &quot;Can I book a study room three weeks ahead?&quot;
+  ]
+}</code></pre></div><ul>
+<li><code>id</code> is the short name for this passage. <code>text</code> is the summary a reader can use.</li>
+<li><code>url</code> points to the original page. <code>active</code> tells the program whether staff have approved the record for this exercise. JSON <code>true</code> becomes Python <code>True</code>.</li>
+<li><code>tags</code> lists topic words that help find a candidate. <code>questions</code> lists the specific questions the class has checked against this passage.</li>
+</ul>
+<p>Open <code>assistant.py</code> again. The helper <code>run</code> reads the question and the records, calls <code>answer</code> and prints the result. For now, the loop in <code>answer</code> makes one line for each source. Leave this file unchanged. In Step 3 you’ll replace that loop with a search.</p>
+<details><summary>Read the starter program</summary><p>Compare this with <strong><code>assistant.py</code></strong> beside <code>sources.json</code>. If you need to catch up, save a copy of your work, then replace the contents of <code>assistant.py</code> with this example. Save with <strong>Ctrl+S</strong>. The same example is in <code>examples/start.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/start.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Build a local assistant for a small set of Morris Library questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> practice <span class="key">import</span> DECLINE, run, words
+
+
+<span class="key">def</span> answer(question, sources):
+    lines = []
+    <span class="key">for</span> source <span class="key">in</span> sources:
+        status = <span class="str">&quot;active&quot;</span> <span class="key">if</span> source[<span class="str">&quot;active&quot;</span>] <span class="key">else</span> <span class="str">&quot;inactive&quot;</span>
+        lines.append(source[<span class="str">&quot;id&quot;</span>] + <span class="str">&quot; | &quot;</span> + status + <span class="str">&quot; | &quot;</span> + source[<span class="str">&quot;text&quot;</span>])
+    <span class="key">return</span> <span class="str">&quot;\n&quot;</span>.join(lines)
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(answer)</code></pre></div></details><details><summary>Something went wrong</summary><p>If Python cannot open <code>assistant.py</code>, return to <strong>Check the folder</strong>. If <code>sources.json</code> is missing or damaged, restore that file from the original ZIP. The files belong side by side.</p>
+</details><div class="example"><b>Before you continue</b><p>Which source could answer a question about reserving a semester laptop? Which field tells you to skip R0 even if its words match?</p>
+</div><div class="pager"><a href="../read/">← Meet the project</a><a rel="next" class="next" href="../search/">Next · Find a passage →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

@@ -1,7 +1,0 @@
-{
-  "minimum_rows": 7,
-  "accuracy_floor": 0.85,
-  "minimum_unknowns": 2,
-  "max_bad_refusals": 0,
-  "max_api_errors": 0
-}

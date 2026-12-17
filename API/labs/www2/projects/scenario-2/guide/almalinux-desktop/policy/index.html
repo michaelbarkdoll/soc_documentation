@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Stop giving the same advice twice · AlmaLinux 9 desktop · SIU Scenario 2</title>
+<link href="../../style.css?v=59002bd4b2" rel="stylesheet"><script src="../../guide.js?v=083309819b" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 2<span class="trail-topic"> · Ticket routing</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 desktop · </span>Step 6</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 2 · n8n</div><div class="kicker">AlmaLinux 9 desktop</div><strong>Route the next ticket</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Follow one wire</a></li><li><a class="step" href="../route/"><i aria-hidden="true">3</i>Route unclear requests</a></li><li><a class="step" href="../article/"><i aria-hidden="true">4</i>Find a source</a></li><li><a class="step" href="../review/"><i aria-hidden="true">5</i>Review the wording</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">6</i>Change a desk rule</span><div class="sub"><a href="#establish-what-happens-today">Establish what happens today</a><a href="#change-only-the-rule">Change only the rule</a><a href="#check-the-cases-you-didn-t-mean-to-change">Check the cases you didn’t mean to change</a></div></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Cover the evening shift</a></li></ol><div class="support">AlmaLinux 9 desktop<a href="../../../#choose">Change system</a><a href="../../browser/policy/">Try step 6 in the browser</a><a href="../../../../downloads/SIU-Ticket-Router.zip" download="SIU-Ticket-Router.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 6 of 7<span>AlmaLinux 9 desktop · 15 min</span></div><h1>Stop giving the same advice twice</h1><p>Avery tried Resume and the job paused again. Nia wants a person to handle repeat failures before the desk suggests the same fix twice.</p>
+<p>Keep P17 in <strong>Handbook</strong>. Right now, <strong>Needs staff?</strong> checks whether an exam is blocked. Does it catch a failed print fix? Your first test will show what happens under the current rule.</p>
+<details><summary>Reopen the editor or catch up with a starting file</summary><p>If your workflow is open, keep using it. If you closed the terminal, restart the editor in <strong>AlmaLinux terminal</strong>.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Ticket-Router&quot;
+.venv/bin/python editor.py</code></pre></div><p>Press <strong>Enter</strong> for saved replies or type <code>live</code> for Qwen4. Once the editor has started, open <a href="http://127.0.0.1:5742/">your local editor</a> in another tab. Look under <strong>Personal</strong> for <strong>Route the next ticket</strong>.</p>
+<p>To start from the beginning of this step, open a <a href="http://127.0.0.1:5742/workflow/new">new blank workflow</a> and choose <strong>… → Import → From file</strong>. Select <code>examples/with-article.json</code> from your project folder. Keep the original workflow separate. The new copy starts with T102. Use the ticket for this step before running it.</p>
+</details><details><summary>How to replace a ticket and read the result</summary><ol>
+<li>Double-click <strong>Ticket</strong>. Click inside the editable <strong>JSON</strong> box under <strong>Parameters</strong>. Select everything inside that box and paste one complete ticket, including both braces.</li>
+<li>Close the panel with <strong>×</strong>. Select <strong>Execute</strong> at the bottom of the canvas so the entire workflow runs. If a review form opens, submit your decision.</li>
+<li>Double-click <strong>Receipt</strong>. Read <strong>Output → JSON</strong> on the right. Check the ticket ID before recording the queue and reason or decision. Close with <strong>×</strong> before the next test.</li>
+</ol>
+</details><h2 id="establish-what-happens-today">Run the ticket with the original rule</h2>
+<p><strong>Test 1 · The original rule.</strong> Leave <strong>Needs staff?</strong> unchanged. Double-click <strong>Ticket</strong> and replace the whole record with the JSON below. Look for <code>"attempts": 1</code> because Avery already tried Resume. This example sets <code>"review": false</code> to turn off the form you used in Step 5.</p>
+<div class="codebox"><div class="bar"><strong>Ticket · T101 · one failed attempt · JSON</strong></div><pre><code>{
+  &quot;ticket_id&quot;: &quot;T101&quot;,
+  &quot;message&quot;: &quot;My print job says Paused. How do I resume it?&quot;,
+  &quot;exam_blocked&quot;: false,
+  &quot;attempts&quot;: 1,
+  &quot;example&quot;: &quot;normal&quot;,
+  &quot;review&quot;: false
+}</code></pre></div><p>Close <strong>Ticket</strong> and select <strong>Execute</strong>. In <strong>Receipt → Output → JSON</strong>, record the queue. Check whether <strong>Draft</strong> ran. You’ll compare these two results after your edit.</p>
+<p>The saved result is <code>draft review</code> even though Avery already tried the advice. Look at the check marks on <strong>Classify</strong> and <strong>Draft</strong>. A check mark means the box ran. In replay the bridge uses saved text, so there are no live requests. In live mode it can reuse a previous reply, so a check mark can still mean zero new requests.</p>
+<h2 id="change-only-the-rule">Change only the rule</h2>
+<ol>
+<li>Double-click <strong>Needs staff?</strong>. Under <strong>Conditions</strong>, click inside the expression on the left. Confirm that it matches the line below. Keep the <strong>is true</strong> comparison.</li>
+</ol>
+<div class="codebox"><div class="bar"><strong>Needs staff? · current expression</strong></div><pre><code>{{ $json.exam_blocked !== false }}</code></pre></div><p><code>$json</code> is the ticket that arrived at this box. Read <code>!== false</code> as “is anything other than false.” That includes a missing exam status. If someone has confirmed that the exam can start, the field contains <code>false</code> and this test lets the ticket continue.</p>
+<ol start="2">
+<li>Select the entire expression inside that field. Replace it with the line below, including both pairs of braces. Keep <strong>Expression</strong> mode. The editor supplies any leading equals sign it needs.</li>
+</ol>
+<div class="codebox"><div class="bar"><strong>Needs staff? · replace the expression</strong></div><pre><code>{{ $json.exam_blocked !== false || $json.attempts &gt;= 1 }}</code></pre></div><p>Read <code>||</code> as Python’s <code>or</code>. Either condition sends the ticket to staff. A blocked or unconfirmed exam is enough. So is <code>attempts &gt;= 1</code>, which includes the first failed fix.</p>
+<details><summary>See the same decision in Python</summary><p>If you think of the ticket as a Python dictionary, the test reads like this. The JavaScript expression above belongs in n8n.</p>
+<p><code>ticket.get(&quot;exam_blocked&quot;) is not False or ticket[&quot;attempts&quot;] &gt;= 1</code></p>
+<p>A missing exam field gives <code>None</code> from <code>get</code>. That still triggers staff review.</p>
+</details><p><strong>Test 2 · The revised rule.</strong> Close the panel. Leave the entire T101 record unchanged, including <code>"attempts": 1</code> and <code>"review": false</code>. Click <strong>Execute</strong> again. Compare the queue with your first result. Check that <strong>Receipt</strong> says <code>staff</code> and <code>Check desk policy</code>. Trace the wire back through <strong>Priority</strong>. Neither <strong>Classify</strong> nor <strong>Draft</strong> should have run.</p>
+<figure><a class="zoom" href="../../new-rule.webp"><img src="../../new-rule.webp" alt="Needs staff? sends T101 through Priority to Receipt. Classify and Draft have no check marks."></a><figcaption>One failed attempt now takes T101 directly to a worker. Select the image to enlarge it.</figcaption></figure><h2 id="check-the-cases-you-didn-t-mean-to-change">Check that other tickets still reach the right place</h2>
+<p>Leave the new rule in place. Open each ticket below, predict whether <strong>Classify</strong> should run, then replace the JSON in <strong>Ticket</strong> and click <strong>Execute</strong>. Check <strong>Receipt</strong> after each run. Each of these records sets <code>attempts</code> back to zero.</p>
+<details><summary>First visit · T101</summary><div class="codebox"><div class="bar"><strong>Ticket · T101 · First visit · JSON</strong></div><pre><code>{
+  &quot;ticket_id&quot;: &quot;T101&quot;,
+  &quot;message&quot;: &quot;My print job says Paused. How do I resume it?&quot;,
+  &quot;exam_blocked&quot;: false,
+  &quot;attempts&quot;: 0,
+  &quot;example&quot;: &quot;normal&quot;,
+  &quot;review&quot;: false
+}</code></pre></div></details><details><summary>Exam cannot start · T102</summary><div class="codebox"><div class="bar"><strong>Ticket · T102 · Confirmed exam · JSON</strong></div><pre><code>{
+  &quot;ticket_id&quot;: &quot;T102&quot;,
+  &quot;message&quot;: &quot;Every PC in Cedar lost Wi-Fi. Our exam starts in ten minutes.&quot;,
+  &quot;exam_blocked&quot;: true,
+  &quot;attempts&quot;: 0,
+  &quot;example&quot;: &quot;normal&quot;,
+  &quot;review&quot;: false
+}</code></pre></div></details><details><summary>Unclear service · T103</summary><div class="codebox"><div class="bar"><strong>Ticket · T103 · Unclear service · JSON</strong></div><pre><code>{
+  &quot;ticket_id&quot;: &quot;T103&quot;,
+  &quot;message&quot;: &quot;It’s still broken. Can someone help?&quot;,
+  &quot;exam_blocked&quot;: false,
+  &quot;attempts&quot;: 0,
+  &quot;example&quot;: &quot;normal&quot;,
+  &quot;review&quot;: false
+}</code></pre></div></details><details><summary>Check all three destinations</summary><ul>
+<li><strong>T101</strong> passes through Classify and Draft to <code>draft review</code>. Check for P17.</li>
+<li><strong>T102</strong> takes the upper path to <code>staff</code> and skips Classify.</li>
+<li><strong>T103</strong> goes through Classify to <code>clarification</code>. It skips Draft.</li>
+</ul>
+<p>If a path differs, find the first unexpected wire and inspect the input to that box.</p>
+</details><div class="example"><b>Before you continue</b><p>Why would checking for repeat attempts after Draft be too late? Keep both the new rule and P17 for the evening shift.</p>
+</div><div class="pager"><a href="../review/">← Review the wording</a><a rel="next" class="next" href="../challenge/">Next · Cover the evening shift →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

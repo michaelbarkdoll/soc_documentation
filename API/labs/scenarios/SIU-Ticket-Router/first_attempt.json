@@ -1,0 +1,4 @@
+{
+  "question": "Classify this fictional help-desk request. Return one code only. paused_job = a paused print job; vpn_access = using the campus VPN; unclear = the affected service is missing; other = any other specific issue.\nIt’s still broken. Can someone help?",
+  "answer": "**unclear**\n\nThe message conveys urgency and that something is malfunctioning, but it never identifies which service or system is affected — no mention of printing, VPN, email, accounts, etc. Without an affected service, it can't be assigned to `paused_job`, `vpn_access`, or `other`."
+}

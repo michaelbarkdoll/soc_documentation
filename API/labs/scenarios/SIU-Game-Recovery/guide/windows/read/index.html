@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Recover a broken game build · Windows 11 · SIU Scenario 3</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 3<span class="trail-topic"> · Game repair</span></span></a></li><li aria-current="page"><span><span class="trail-path">Windows 11 · </span>Step 1</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 3 · LangChain, LangGraph and LangSmith</div><div class="kicker">Windows 11</div><strong>Recover a broken game build</strong><ol><li><span class="step" aria-current="step"><i aria-hidden="true">1</i>Meet the project</span><div class="sub"><a href="#try-sam-s-fix">Try Sam’s fix</a><a href="#build-an-agent-you-can-supervise">Build an agent you can supervise</a><a href="#decide-what-counts-as-a-repair">Decide what counts as a repair</a></div></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Give Qwen4 a tool</a></li><li><a class="step" href="../approve/index.html"><i aria-hidden="true">3</i>Pause for approval</a></li><li><a class="step" href="../rollback/index.html"><i aria-hidden="true">4</i>Catch a regression</a></li><li><a class="step" href="../investigate/index.html"><i aria-hidden="true">5</i>Investigate again</a></li><li><a class="step" href="../trace/index.html"><i aria-hidden="true">6</i>Compare two runs</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Handle a new fault</a></li></ol><div class="support">Windows 11<a href="../../../START-HERE.html#choose">Change system</a><a href="../../../START-HERE.html">Try step 1 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 1 of 7<span>Windows 11 · 5 min</span></div><h1>Recover a broken game build</h1><p>Tomorrow, visitors will play <em>Firefly Relay</em> with a controller. The keyboard will be out of reach. Today’s <strong>build</strong>, the version the club packaged for the booth, opens to a black screen.</p>
+<p>Your teammate Sam loads a <strong>preset</strong>, a group of settings that change together. The menu returns. Sam starts the game with the keyboard and asks, “Can I put this version on the showcase computer?” Test it the way a visitor would.</p>
+<h2 id="try-sam-s-fix">Try Sam’s fix</h2>
+<p>Before opening the game, predict what each version will do when a visitor presses Start. Note your guess for the menu and the controller separately. Then choose <strong>Open the game bench</strong> below. Use the on-screen buttons as your controller. The blank screen is intentional.</p>
+<ol>
+<li>Under <strong>Load a test version</strong>, select <strong>Original</strong>. Press <strong>Pad · Start</strong> once, even if the screen stays blank. Find <strong>Input monitor</strong> beside or below the game. Read both <strong>Menu at launch</strong> and <strong>Controller Start</strong>.</li>
+<li>Choose <strong>Sam’s preset</strong>. The controller test resets to <strong>Untested</strong>. Select <strong>Pad · Start</strong> again and compare the two results.</li>
+<li>Keep Sam’s preset selected. Choose <strong>Try keyboard Start</strong>. Can a visitor do what you just did?</li>
+</ol>
+<p>Use your browser’s Back button to return here. Open <strong>Compare your results with the club’s tests</strong> and check both predictions. You can repeat these tests without changing any files.</p>
+<p><a class="action" href="../../../game/index.html">Open the game bench</a></p><details><summary>Compare your results with the club’s tests</summary><div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Version</th>
+<th scope="col">Menu at launch</th>
+<th scope="col">Controller Start</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original</td>
+<td>Fail · blank screen</td>
+<td>Pass · start event</td>
+</tr>
+<tr>
+<td>Sam’s preset</td>
+<td>Pass · title visible</td>
+<td>Fail · ignored</td>
+</tr>
+</tbody>
+</table></div>
+<p>The original registers the button press while the screen stays blank. Sam’s preset displays the menu and accepts the keyboard. A visitor using the controller still can’t play.</p>
+<figure><a class="zoom" href="../../bench-preset.webp"><img src="../../bench-preset.webp" alt="Sam’s preset shows the title and keyboard input. Controller Start failed."></a><figcaption>The title is visible, but the game ignored the controller. Select the image to enlarge it.</figcaption></figure></details><h2 id="build-an-agent-you-can-supervise">Build an agent you can supervise</h2>
+<p>Imagine a teammate who reads the launch message and suggests a fix. In this lab that teammate is an <strong>agent</strong>, a program that uses the result of one action to choose the next.</p><p>Qwen4, a language model, can request a <strong>tool</strong> by name. A tool is a Python function with one job, such as reading the launch message. Python runs the function. You decide whether to let it change a setting.</p>
+<ol class="flow" aria-label="Follow the steps in order"><li>Read a clue</li><li>Review a proposed edit</li><li>Test the change</li><li>Keep or undo it</li></ol><p>All edits to the game settings happen in a <strong>sandbox</strong>, a temporary copy. If a test fails, Python restores the original settings. During that investigation the agent can still use what it learned.</p>
+<h2 id="decide-what-counts-as-a-repair">Decide what counts as a repair</h2>
+<p>The menu must appear, the game must recognize the controller’s Start button, and that press must take you into play. Check all three on <strong>the same version</strong>. Passing these checks earns a test with the real booth controller.</p>
+<p>In browser practice you’ll make the decisions using saved examples. The coding project uses <strong>LangChain</strong> to describe a tool, <strong>LangGraph</strong> to connect Python functions and <strong>LangSmith</strong> to record the order of events. By the end, you’ll decide whether to recommend a build or ask a teammate for help.</p>
+<p>You’re following the <strong>Windows 11</strong> project. Allow about 105 minutes plus setup. Use the fictional data supplied. Step 2 starts with the files you need.</p>
+<div class="pager"><a rel="next" class="next" href="../setup/index.html">Next · Give Qwen4 a tool →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

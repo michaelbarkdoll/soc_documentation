@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Which test should come next? · AlmaLinux 9 desktop · SIU Scenario 3</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 3<span class="trail-topic"> · Game repair</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 desktop · </span>Step 5</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 3 · LangChain, LangGraph and LangSmith</div><div class="kicker">AlmaLinux 9 desktop</div><strong>Recover a broken game build</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Give Qwen4 a tool</a></li><li><a class="step" href="../approve/index.html"><i aria-hidden="true">3</i>Pause for approval</a></li><li><a class="step" href="../rollback/index.html"><i aria-hidden="true">4</i>Catch a regression</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">5</i>Investigate again</span><div class="sub"><a href="#give-the-investigation-one-more-chance">Plan again after a rollback</a><a href="#let-qwen4-choose-the-next-investigation">Review the two proposed edits</a><a href="#play-the-version-you-tested">Play the version you tested</a></div></li><li><a class="step" href="../trace/index.html"><i aria-hidden="true">6</i>Compare two runs</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Handle a new fault</a></li></ol><div class="support">AlmaLinux 9 desktop<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/investigate/index.html">Try step 5 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 5 of 7<span>AlmaLinux 9 desktop · 15–20 min</span></div><h1>Which test should come next?</h1><p>At the end of Step 4 the agent restored the original settings and stopped. Change what happens after that restore. If the agent has another attempt left, send it back to choose a new action. It can still use the clue about the controller.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Game-Recovery</code>. Continue in <code>agent.py</code> in VS Code. Leave the files in <code>game</code> as supplied.</p>
+<details><summary>Reopen the project in AlmaLinux terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Game-Recovery&quot;</code></pre></div></details><details><summary>Check the starting version of agent.py</summary><p>Compare <strong><code>agent.py</code></strong> in the project folder with the example below. The example is also in <code>examples/pair.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>agent.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/pair.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Student workspace. Grow this graph without changing the safety checks.&quot;&quot;&quot;</span>
+<span class="key">from</span> langgraph.graph <span class="key">import</span> StateGraph, START, END
+<span class="key">from</span> langgraph.checkpoint.memory <span class="key">import</span> InMemorySaver
+<span class="key">from</span> recovery <span class="key">import</span> State, run
+
+CHECK_FILE_FIRST = <span class="key">False</span>
+
+
+<span class="key">def</span> recommend(result):
+    <span class="key">return</span> result.get(<span class="str">&quot;menu&quot;</span>) <span class="key">is</span> <span class="key">True</span> <span class="key">and</span> result.get(<span class="str">&quot;pad&quot;</span>) <span class="key">is</span> <span class="key">True</span>
+
+
+<span class="key">def</span> after_restore(state):
+    <span class="key">return</span> END
+
+
+<span class="key">def</span> build(nodes):
+    graph = StateGraph(State)
+    graph.add_node(<span class="str">&quot;plan&quot;</span>, nodes.plan)
+    graph.add_node(<span class="str">&quot;review&quot;</span>, nodes.review)
+    graph.add_node(<span class="str">&quot;act&quot;</span>, nodes.act)
+    graph.add_node(<span class="str">&quot;observe&quot;</span>, nodes.observe)
+    graph.add_node(<span class="str">&quot;restore&quot;</span>, nodes.restore)
+    graph.add_edge(START, <span class="str">&quot;plan&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;plan&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;review&quot;</span>, nodes.next_step)
+    graph.add_edge(<span class="str">&quot;act&quot;</span>, <span class="str">&quot;observe&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;observe&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;restore&quot;</span>, after_restore)
+    <span class="key">return</span> graph.compile(checkpointer=InMemorySaver())
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(build, recommend, CHECK_FILE_FIRST)</code></pre></div></details><h2 id="give-the-investigation-one-more-chance">Plan again after a rollback</h2><p><strong>In VS Code</strong>, find <code>def after_restore(state):</code> in <code>agent.py</code>. Its only instruction is <code>return END</code>. Replace those two lines with the function below. Leave <code>def build</code> in place.</p>
+<div class="codebox"><div class="bar"><strong>agent.py · replace after_restore</strong></div><pre><code><span class="key">def</span> after_restore(state):
+    <span class="key">if</span> state[<span class="str">&quot;turns&quot;</span>] &gt;= 6 <span class="key">or</span> state[<span class="str">&quot;edits&quot;</span>] &gt;= 2:
+        <span class="key">return</span> END
+    <span class="key">return</span> <span class="str">&quot;plan&quot;</span></code></pre></div><p>Save with <strong>Ctrl+S</strong>. The two counters in the state dictionary have different jobs.</p>
+<ul>
+<li><code>turns</code> counts tool requests. Reading the log uses one of six decisions.</li>
+<li><code>edits</code> counts changes Python applied. Testing Sam’s preset uses one of two edits.</li>
+</ul>
+<p>Reading the log costs one decision and zero edits. Applying Sam’s preset next brings the totals to two decisions and one edit. Undoing the preset leaves those counts unchanged.</p><p>If either limit is reached, <code>return END</code> stops the run. Otherwise <code>return &quot;plan&quot;</code> sends the agent back for another decision. Python checks the restoration before taking this route. If it cannot confirm the original settings, it stops.</p>
+<details><summary>Compare the whole agent.py after this edit</summary><p>Compare <strong><code>agent.py</code></strong> in the project folder with the example below. The example is also in <code>examples/retry.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>agent.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/retry.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Student workspace. Grow this graph without changing the safety checks.&quot;&quot;&quot;</span>
+<span class="key">from</span> langgraph.graph <span class="key">import</span> StateGraph, START, END
+<span class="key">from</span> langgraph.checkpoint.memory <span class="key">import</span> InMemorySaver
+<span class="key">from</span> recovery <span class="key">import</span> State, run
+
+CHECK_FILE_FIRST = <span class="key">False</span>
+
+
+<span class="key">def</span> recommend(result):
+    <span class="key">return</span> result.get(<span class="str">&quot;menu&quot;</span>) <span class="key">is</span> <span class="key">True</span> <span class="key">and</span> result.get(<span class="str">&quot;pad&quot;</span>) <span class="key">is</span> <span class="key">True</span>
+
+
+<span class="key">def</span> after_restore(state):
+    <span class="key">if</span> state[<span class="str">&quot;turns&quot;</span>] &gt;= 6 <span class="key">or</span> state[<span class="str">&quot;edits&quot;</span>] &gt;= 2:
+        <span class="key">return</span> END
+    <span class="key">return</span> <span class="str">&quot;plan&quot;</span>
+
+
+<span class="key">def</span> build(nodes):
+    graph = StateGraph(State)
+    graph.add_node(<span class="str">&quot;plan&quot;</span>, nodes.plan)
+    graph.add_node(<span class="str">&quot;review&quot;</span>, nodes.review)
+    graph.add_node(<span class="str">&quot;act&quot;</span>, nodes.act)
+    graph.add_node(<span class="str">&quot;observe&quot;</span>, nodes.observe)
+    graph.add_node(<span class="str">&quot;restore&quot;</span>, nodes.restore)
+    graph.add_edge(START, <span class="str">&quot;plan&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;plan&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;review&quot;</span>, nodes.next_step)
+    graph.add_edge(<span class="str">&quot;act&quot;</span>, <span class="str">&quot;observe&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;observe&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;restore&quot;</span>, after_restore)
+    <span class="key">return</span> graph.compile(checkpointer=InMemorySaver())
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(build, recommend, CHECK_FILE_FIRST)</code></pre></div></details><h3>Which clue should you look for next?</h3>
+<p>Who chooses what happens next? In this version, Python offers only <code>read_log</code> for the first decision and only <code>try_preset</code> for the second. You decide whether to let it try the preset.</p><p>After the rollback, Python rules out repeating the failed preset. Now the model has four checks to choose from. You have one edit left. Which check below would tell you whether the game includes the glow effect it needs?</p><p><strong>Make your prediction.</strong> In replay, the program uses a saved model choice. You won’t see a menu. Compare your prediction with the tool named on the <code>Plan | 3</code> line after the rollback.</p>
+<div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Tool</th>
+<th scope="col">Question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>check_effect</code></td>
+<td>Is the glow effect included in this build?</td>
+</tr>
+<tr>
+<td><code>read_settings</code></td>
+<td>Which display and input settings are on?</td>
+</tr>
+<tr>
+<td><code>retest</code></td>
+<td>Does the unchanged game still fail?</td>
+</tr>
+<tr>
+<td><code>inspect_input</code></td>
+<td>When does the game ignore a controller press?</td>
+</tr>
+</tbody>
+</table></div>
+<details><summary>Optional reading · where the choices come from</summary><p>In <code>recovery.py</code>, <code>used</code> holds the names of tools the agent already tried. Find the line that excludes those names. Why does the smaller repair become an option only after <code>check_effect</code>?</p>
+<div class="codebox"><div class="bar"><strong>recovery.py · suggestions</strong></div><pre><code><span class="key">def</span> suggestions(state, check_first):
+    used = <span class="builtin">set</span>(state[<span class="str">&quot;tried&quot;</span>])
+    <span class="key">if</span> <span class="str">&quot;read_log&quot;</span> <span class="key">not</span> <span class="key">in</span> used:
+        <span class="key">return</span> [<span class="str">&quot;read_log&quot;</span>], <span class="str">&quot;Begin with the launch log.&quot;</span>
+    <span class="key">if</span> <span class="key">not</span> check_first <span class="key">and</span> <span class="str">&quot;try_preset&quot;</span> <span class="key">not</span> <span class="key">in</span> used:
+        <span class="key">return</span> [<span class="str">&quot;try_preset&quot;</span>], <span class="str">&quot;Ask to test Sam&#x27;s preset as a controlled first experiment.&quot;</span>
+    <span class="key">if</span> <span class="str">&quot;check_effect&quot;</span> <span class="key">not</span> <span class="key">in</span> used:
+        <span class="key">if</span> check_first <span class="key">and</span> <span class="str">&quot;Menu glow failed to load.&quot;</span> <span class="key">in</span> state[<span class="str">&quot;history&quot;</span>]:
+            <span class="key">return</span> [<span class="str">&quot;check_effect&quot;</span>], <span class="str">&quot;Check the effect named in the log before editing.&quot;</span>
+        available = [name <span class="key">for</span> name <span class="key">in</span> (<span class="str">&quot;check_effect&quot;</span>, <span class="str">&quot;read_settings&quot;</span>, <span class="str">&quot;retest&quot;</span>, <span class="str">&quot;inspect_input&quot;</span>)
+                     <span class="key">if</span> name <span class="key">not</span> <span class="key">in</span> used]
+        <span class="key">return</span> available, <span class="str">&quot;Choose the check that best distinguishes a missing effect from an input problem.&quot;</span>
+    available = [name <span class="key">for</span> name <span class="key">in</span> (<span class="str">&quot;disable_glow&quot;</span>, <span class="str">&quot;try_preset&quot;</span>) <span class="key">if</span> name <span class="key">not</span> <span class="key">in</span> used]
+    <span class="key">return</span> available, <span class="str">&quot;Request a remaining edit. Prefer preserving controller input.&quot;</span></code></pre></div></details><h2 id="let-qwen4-choose-the-next-investigation">Review the two proposed edits</h2><p><strong>In AlmaLinux terminal</strong>, start a fresh replay. Each command starts from the original settings. You’ll see two pauses during this one run.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>.venv/bin/python agent.py --replay</code></pre></div><p><strong>First pause.</strong> Check that <code>try_preset</code> switches to keyboard input. Type <code>approve</code> and press Enter to reproduce the regression safely. Wait for the line confirming that the original settings were restored. Stay in this run. The next plan should appear automatically.</p>
+<div class="output"><b>The agent keeps going after the rollback</b><pre><code>Restore | Original settings verified.
+Plan | 3 | check_effect | practice
+check_effect | Glow asset missing.
+Plan | 4 | disable_glow | practice
+Proposed: disable_glow on club-2-9b162813 {&#x27;glow&#x27;: False, &#x27;input&#x27;: &#x27;controller&#x27;}</code></pre></div><p>An <strong>asset</strong> is a resource the game needs, such as an image or an effect. The log told us glow failed to load. Now <code>check_effect</code> tells us why. The game package is missing the glow effect.</p>
+<p><strong>Second pause.</strong> Read <code>Proposed: disable_glow</code>. Verify that <code>glow</code> is <code>False</code> and <code>input</code> is still <code>controller</code>. This changes just the display setting. Type <code>approve</code> and press Enter.</p>
+<div class="output"><b>Check both scores and the final verdict</b><pre><code>disable_glow | {&quot;glow&quot;: false, &quot;input&quot;: &quot;controller&quot;}
+Both tests | Menu PASS, controller PASS | recommendation=True | verified=True
+Ready for physical playtest: menu glow disabled</code></pre></div><p>If the agent stops immediately after the first restoration, check that you saved the new <code>after_restore</code> function. If you declined an edit, run the replay again to see both tests.</p>
+<details><summary>Live option · let Qwen4 choose the tools</summary><p>Use this command for a separate investigation if you have SIU access.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>.venv/bin/python agent.py</code></pre></div><p>At <code>Type send to begin</code> type <code>send</code> and press Enter. Enter your key only if the hidden terminal prompt asks for it. This permits up to six model requests with fictional observations, instructions and tool descriptions. The model may choose different checks. Review each proposed edit separately. Press Enter to decline if the evidence is too weak. Keep the record of your run even if it ends unresolved.</p>
+</details><h2 id="play-the-version-you-tested">Play the version you tested</h2><p>The temporary settings disappeared when the program ended. Choose <strong>Try the glow-only repair</strong> below, then recreate the passing settings on the game bench.</p>
+<ol>
+<li>Choose <strong>Glow off only</strong>, then <strong>Pad · Start</strong>. Look for two passes and <strong>Pad 0 / 6</strong>.</li>
+<li>Select <strong>A · Hop 1</strong> to reach pad 1. Use <strong>B · Leap 2</strong> to skip the dark pad at 2.</li>
+<li>Get to pad 6 without landing on pad 5. Use <strong>Pad · Start</strong> to try again. Use Back to return here.</li>
+</ol>
+<p><a class="action" href="../../../game/index.html">Try the glow-only repair</a></p><figure><a class="zoom" href="../../bench-game.webp"><img src="../../bench-game.webp" alt="The firefly is on pad 3. Both checks pass with glow off and controller input selected."></a><figcaption>A hop and a leap get you to pad 3. Select the image to enlarge it.</figcaption></figure><details><summary>One complete crossing</summary><p>After Start, press A, B, A, B. You should reach pads 1, 3, 4 and 6. The game displays <strong>Relay complete</strong>. These buttons simulate a controller. The club still needs to test the actual booth device.</p>
+</details><div class="example"><b>Brief Sam</b><p>Explain why you kept controller input and turned off glow. Which check might have saved you the first failed edit?</p>
+</div><div class="pager"><a href="../rollback/index.html">← Catch a regression</a><a rel="next" class="next" href="../trace/index.html">Next · Compare two runs →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

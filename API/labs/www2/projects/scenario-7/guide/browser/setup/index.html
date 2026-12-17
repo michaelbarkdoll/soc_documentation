@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>How does a word become a team score? · Browser practice · SIU Scenario 7</title>
+<link href="../../style.css?v=016a511b7b" rel="stylesheet"><script src="../../guide.js?v=c2c803df1e" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 7<span class="trail-topic"> · Model tuning</span></span></a></li><li aria-current="page"><span><span class="trail-path">Browser · </span>Step 2</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 7 · Model customization with LoRA</div><div class="kicker">Browser practice</div><strong>Teach a classifier campus vocabulary</strong><ol><li><a class="step" href="../../../"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Check the original</span><div class="sub"><a href="#predict-the-winner">Predict the winner</a></div></li><li><a class="step" href="../split/"><i aria-hidden="true">3</i>Separate conversations</a></li><li><a class="step" href="../train/"><i aria-hidden="true">4</i>Train the adapter</a></li><li><a class="step" href="../rank/"><i aria-hidden="true">5</i>Compare two sizes</a></li><li><a class="step" href="../reload/"><i aria-hidden="true">6</i>Turn it off</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Test and document</a></li></ol><div class="support">Browser practice<a href="../../../#choose">Choose another path</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>Browser practice · No installation or key</span></div><h1>How does a word become a team score?</h1><noscript><p>Enable JavaScript for the interactive controls, or open the worked examples to follow the decisions without scripts.</p></noscript><p>First, test the original classifier. This gives you a <strong>baseline</strong>, a result you can compare with the trained version. The program looks for eight words. It counts each word once, adds its points to the matching team and picks the team with the most points.</p>
+<div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Words</th>
+<th scope="col">Points per word</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>printer, paper</td>
+<td>+2 to Printing</td>
+</tr>
+<tr>
+<td>wifi, internet</td>
+<td>+2 to Network</td>
+</tr>
+<tr>
+<td>login, password</td>
+<td>+2 to Accounts</td>
+</tr>
+<tr>
+<td>DawgNet, DawgTag</td>
+<td>0 to every team</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="predict-the-winner">Predict the winner</h2>
+<p>Use the <strong>Incoming message</strong> menu. Predict the winning team from the table before each change.</p>
+<ol><li>Choose “My password expired.” Which team gets two points?</li><li>Switch back to “My DawgTag stopped working.” Read <strong>Recognized words</strong> and record all three scores.</li><li>Choose “I need help.” Which words did the program recognize this time?</li></ol><p>The last two messages get the same prediction. Did they get there for the same reason?</p>
+<div class="tryout" data-practice="base" hidden><label>Incoming message<select name="message"><option value="My DawgTag stopped working.">My DawgTag stopped working.</option><option value="My password expired.">My password expired.</option><option value="The printer needs paper.">The printer needs paper.</option><option value="DawgNet drops again.">DawgNet drops again.</option><option value="The wifi is slow.">The wifi is slow.</option><option value="I need help.">I need help.</option></select></label><div class="readout" role="status" aria-atomic="true"></div></div><details><summary>Check the tie</summary><p>Password gives Accounts two points. DawgTag is on the word list but adds no points. “I need help” has no words on the list. Both messages score zero for all three teams. This program picks the first team tied for the highest score. Here that’s Printing, even though neither student mentioned a printer.</p>
+</details><details><summary>See the decision in Python</summary><div class="codebox"><div class="bar"><strong>Python · read the tie rule</strong></div><pre><code>teams = [<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>, <span class="str">&quot;Accounts&quot;</span>]
+scores = [0, 0, 0]
+winner = scores.index(max(scores))
+<span class="builtin">print</span>(teams[winner])</code></pre></div><p><code>max</code> finds the largest value. <code>index</code> returns the first position containing it. Here that is position zero.</p>
+</details><p class="minor">Practice stays in this page. Each step starts fresh. No model request is sent.</p><div class="pager"><a href="../../../">← Meet the project</a><a rel="next" class="next" href="../split/">Next · Separate conversations →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

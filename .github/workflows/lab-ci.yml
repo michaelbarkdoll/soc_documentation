@@ -6,8 +6,12 @@ on:
     branches: [master]
     paths:
       - "API/labs/**"
-      - "!API/labs/**/*.md"
-      - "API/labs/05-knowledge/corpus.md"
+      - "API/downloads/**"
+      - ".github/workflows/lab-ci.yml"
+  pull_request:
+    paths:
+      - "API/labs/**"
+      - "API/downloads/**"
       - ".github/workflows/lab-ci.yml"
 
 permissions:
@@ -15,32 +19,26 @@ permissions:
 
 jobs:
   student-examples:
-    name: ${{ matrix.os }} · Python ${{ matrix.python }}
+    name: Scenarios 0–7 · ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python: ["3.12"]
-        include:
-          # Keep the minimum supported Python on an image that provides it.
-          - os: ubuntu-24.04
-            python: "3.10"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: API/labs
+          sparse-checkout: |
+            API/labs
+            API/downloads
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: ${{ matrix.python }}
-      - name: Check unit tests, offline examples and local web forms
-        working-directory: API/labs
-        env:
-          PYTHONUTF8: "1"
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: python -X utf8 verify.py
-      - name: Check the Lab 1A programming tutor
-        working-directory: API/labs/01a-build-a-tutor
-        run: python -X utf8 -B tutor.py --test
+          python-version: "3.12"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24.15.0"
+          package-manager-cache: false
+      - name: Verify the site, ZIPs and student examples
+        run: python -B -X utf8 API/labs/verify.py

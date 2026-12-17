@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Can a classmate check your answer? · macOS · SIU Scenario 4</title>
+<link href="../../style.css?v=ba76bd38a4" rel="stylesheet"><script src="../../guide.js?v=97c9c99460" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 4<span class="trail-topic"> · Campus assistant</span></span></a></li><li aria-current="page"><span><span class="trail-path">macOS · </span>Step 5</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 4 · Retrieval and citations</div><div class="kicker">macOS</div><strong>Build an SIU campus assistant</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Inspect the sources</a></li><li><a class="step" href="../search/"><i aria-hidden="true">3</i>Find a passage</a></li><li><a class="step" href="../filter/"><i aria-hidden="true">4</i>Check the source</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">5</i>Cite and compare drafts</span><div class="sub"><a href="#put-the-citation-next-to-the-claim">Put the citation next to the claim</a><a href="#check-what-the-source-actually-says">Check what the source actually says</a><a href="#compare-gateway-drafts">Compare answers with and without a source</a></div></li><li><a class="step" href="../decline/"><i aria-hidden="true">6</i>Know when to stop</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Try new questions</a></li></ol><div class="support">macOS<a href="../../../#choose">Change system</a><a href="../../browser/cite/">Try step 5 in the browser</a><a href="../../../../downloads/SIU-Campus-Assistant.zip" download="SIU-Campus-Assistant.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 5 of 7<span>macOS · 25 min</span></div><h1>Can a classmate check your answer?</h1><p>A classmate wants to check the daily limit. First, edit your Python answer so it includes the source ID <code>R1</code> in brackets and a link to the library’s page. Then use the separate comparison program to see what a model can say with and without that source.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Campus-Assistant</code>. In VS Code, edit only <strong><code>assistant.py</code></strong>. Keep <code>sources.json</code> and the files in <code>examples</code> unchanged.</p>
+<details><summary>Reopen the project in macOS Terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Campus-Assistant&quot;</code></pre></div></details><details><summary>Check your starting file</summary><p>Compare this with <strong><code>assistant.py</code></strong> beside <code>sources.json</code>. If you need to catch up, save a copy of your work, then replace the contents of <code>assistant.py</code> with this example. Save with <strong>Command+S</strong>. The same example is in <code>examples/active.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/active.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Build a local assistant for a small set of Morris Library questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> practice <span class="key">import</span> DECLINE, run, words
+
+
+<span class="key">def</span> retrieve(question, sources):
+    terms = words(question)
+    best = <span class="key">None</span>
+    best_score = 0
+    <span class="key">for</span> source <span class="key">in</span> sources:
+        <span class="key">if</span> <span class="key">not</span> source[<span class="str">&quot;active&quot;</span>]:
+            <span class="key">continue</span>
+        score = 0
+        <span class="key">for</span> tag <span class="key">in</span> source[<span class="str">&quot;tags&quot;</span>]:
+            <span class="key">if</span> tag <span class="key">in</span> terms:
+                score += 1
+        <span class="key">if</span> score &gt; best_score:
+            best = source
+            best_score = score
+    <span class="key">return</span> best
+
+
+<span class="key">def</span> answer(question, sources):
+    source = retrieve(question, sources)
+    <span class="key">if</span> source <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span> DECLINE
+    <span class="key">return</span> source[<span class="str">&quot;id&quot;</span>] + <span class="str">&quot; | &quot;</span> + source[<span class="str">&quot;text&quot;</span>]
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(answer)</code></pre></div></details><h2 id="put-the-citation-next-to-the-claim">Put the citation next to the claim</h2>
+<p>In <code>assistant.py</code> find the <strong>last line of <code>answer</code></strong>, the one beginning <code>return source[&quot;id&quot;]</code>. Replace that one line. Keep its four leading spaces.</p>
+<div class="codebox"><div class="bar"><strong>assistant.py · replace the final return in answer</strong></div><pre><code>    <span class="key">return</span> f&quot;{source[<span class="str">&#x27;text&#x27;</span>]} [{source[<span class="str">&#x27;id&#x27;</span>]}]\n{source[<span class="str">&#x27;url&#x27;</span>]}&quot;</code></pre></div><p>This is an <strong>f-string</strong>. Python evaluates each expression between braces and inserts its value. The square brackets around the ID are printed literally. The two characters <code>\n</code> start a new output line. Keep them together on the one line of code.</p>
+<p>Save and run the default question again. Look for [R1] at the end of the policy summary and the library address on a line of its own. If you still see the ID at the beginning, check that you replaced the last return line in the answer function.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 assistant.py</code></pre></div><div class="output"><b>Last two lines · summary with its source</b><pre><code>Study rooms require at least two people. Some group rooms have a two-hour daily limit and others have a four-hour daily limit. You can reserve up to two weeks ahead. [R1]
+https://lib.siu.edu/about/policies/group-study-policy.php</code></pre></div><h2 id="check-what-the-source-actually-says">Check what the source actually says</h2>
+<p><strong>Check the saved copy first.</strong> Open <code>sources.json</code> in VS Code and find <code>"id": "R1"</code>. Compare the <code>text</code>, ID and <code>url</code> with the last two lines in your terminal. If you’re offline, record “Checked against the saved R1” and continue with the example below.</p><p><strong>When you’re online, check the current policy.</strong> Open the <a href="https://lib.siu.edu/about/policies/group-study-policy.php">Morris Library group study guidelines</a>. Compare the minimum group size and daily limits with R1. Record any difference before advising a classmate. Neither source shows which rooms are free today.</p><p><strong>Using the saved R1,</strong> three people meet the minimum. Three hours could fit in a room with a four-hour daily limit, provided the group has enough time left that day and a slot is open. R1 cannot confirm an opening.</p>
+<p>Python prints the summary as written. Try explaining it to your classmates in one sentence. Keep the room condition in your answer. Would “Any room will work [R1]” survive that check?</p>
+<details><summary>Compare the cited version after step 5</summary><p>Compare this with <strong><code>assistant.py</code></strong> beside <code>sources.json</code>. If you need to catch up, save a copy of your work, then replace the contents of <code>assistant.py</code> with this example. Save with <strong>Command+S</strong>. The same example is in <code>examples/cited.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/cited.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Build a local assistant for a small set of Morris Library questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> practice <span class="key">import</span> DECLINE, run, words
+
+
+<span class="key">def</span> retrieve(question, sources):
+    terms = words(question)
+    best = <span class="key">None</span>
+    best_score = 0
+    <span class="key">for</span> source <span class="key">in</span> sources:
+        <span class="key">if</span> <span class="key">not</span> source[<span class="str">&quot;active&quot;</span>]:
+            <span class="key">continue</span>
+        score = 0
+        <span class="key">for</span> tag <span class="key">in</span> source[<span class="str">&quot;tags&quot;</span>]:
+            <span class="key">if</span> tag <span class="key">in</span> terms:
+                score += 1
+        <span class="key">if</span> score &gt; best_score:
+            best = source
+            best_score = score
+    <span class="key">return</span> best
+
+
+<span class="key">def</span> answer(question, sources):
+    source = retrieve(question, sources)
+    <span class="key">if</span> source <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span> DECLINE
+    <span class="key">return</span> f&quot;{source[<span class="str">&#x27;text&#x27;</span>]} [{source[<span class="str">&#x27;id&#x27;</span>]}]\n{source[<span class="str">&#x27;url&#x27;</span>]}&quot;
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(answer)</code></pre></div></details><section class="gateway-lab" aria-labelledby="compare-gateway-drafts"><h2 id="compare-gateway-drafts">Compare answers with and without a source</h2>
+<p>You now have a working search and citation. Leave your assistant unchanged for this experiment. You’ll compare two replies to the same question. The only difference in what the model receives is whether you include R1.</p>
+<p>Open <code>gateway_lab.py</code> and find <code>WITHOUT_SOURCE</code>. This is the first <strong>prompt</strong>, the message you give the model. It asks Qwen4 to use only the evidence provided, but gives it no room policy.</p>
+<p>In <code>main()</code>, find <code>with_source</code>. Python takes the passage from your answer, then the <code>+</code> joins that text to the first prompt. Using a passage you retrieved to help a model write an answer is <strong>retrieval-augmented generation (RAG)</strong>. Leave the file unchanged.</p>
+<p>The program checks that your answer matches the R1 text, citation and link above. If it stops here, compare <code>assistant.py</code> with <code>examples/cited.py.txt</code>, save your changes and try again.</p>
+<h3>Run the comparison</h3>
+<p>In <strong>macOS Terminal</strong>, stay in the project folder. Choose <strong>one</strong> command. To work locally without a key, go straight to <a href="#saved-run">saved examples</a>. To request live drafts with your SIU key, follow the live instructions below. Both paths use the same prompts.</p>
+<p><strong>Live with Qwen4.</strong> Connect on campus or through the <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">SIU VPN</a>. You’ll need your own key with Qwen4 access. See the <a href="https://soc.siu.edu/resources/ai-api-gateway.php">SIU gateway guide</a> for access and setup.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 gateway_lab.py --live</code></pre></div>
+<ol><li>Read the 2 practice prompts in the terminal. Press Enter to cancel, or type <code>send</code> and press Enter to continue.</li>
+<li>At <code>SIU API key (hidden)</code>, paste your key and press Enter. Nothing appears as you paste. Keep the key out of files, screenshots and browser exercises.</li>
+<li>Wait for the numbered replies. Python sends one request at a time and stops on the first error. If a request fails, use the saved examples below.</li></ol>
+<p id="saved-run"><strong>Saved examples.</strong> Run this command without <code>--live</code> to work entirely on your computer. The replies are fictional. Continue with the same checks below.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 gateway_lab.py</code></pre></div>
+<details><summary>How does Python talk to the gateway?</summary>
+<p>Open <code>gateway.py</code> and find <code>request_body</code>. It builds a Python dictionary. The <code>model</code> field chooses <code>Qwen4-35B-A3B-128K</code>. The <code>messages</code> list contains one message, with your prompt in <code>content</code>. Each request starts fresh.</p>
+<p>In <code>ask</code>, Python turns that dictionary into JSON and sends it to <code>https://api.cs.siu.edu/v1/chat/completions</code>. Your key goes in a separate authorization header. In <code>read_reply</code>, <code>data["choices"][0]</code> picks the first result. Its <code>message</code> holds the answer. You can leave both files unchanged.</p></details>
+<details><summary>Missing a file or unable to connect?</summary><p>If <code>gateway_lab.py</code> or <code>gateway.py</code> is missing, check your folder against Step 2. If you started with an older ZIP, extract the current ZIP into a separate folder and copy those two files into your project. Keep your edits.</p>
+<p>For 401 or 403, check your key, connection and model access. For 429 or a timeout, stop sending requests and use the saved command. Check <a href="https://api.cs.siu.edu/soc/status">model status</a> before trying later.</p></details>
+<div class="output"><b>Start of the first saved reply</b><pre><code>Reply 1 (check the claims): I have no room policy to check.</code></pre></div>
+<p><strong>Check both drafts.</strong> Label your notes “saved” or “live” and keep them for Step 7.</p><ol><li>Read reply 1. Did it claim a room limit without a source?</li><li>Read reply 2. Copy one claim and the words in R1 that support it.</li><li>Check both replies for promises of availability. Did either prompt include a booking calendar?</li></ol><p>If the replies agree, ask whether each prompt supplied enough evidence for its answer.</p>
+<details><summary>Check your reasoning</summary>
+<p><strong>Without R1</strong> the model has no evidence for the room rules. Saying it cannot confirm the limit is a good response. Even a correct guess has no support in the first prompt.</p>
+<p><strong>With R1</strong> look for a citation, the two-person minimum and the four-hour room limit that could fit a three-hour visit. Neither prompt includes a calendar. If a draft promises a free room, cross out that claim and tell the group what to check.</p>
+</details></section><p>Only <code>gateway_lab.py --live</code> asks Qwen4 for drafts. Your <code>assistant.py</code> still prints the passage it found. In Step 6, you’ll teach it when to decline.</p>
+<div class="example"><b>Before you continue</b><p>Suppose the next student asks about a room right now. Which words would still match R1? What information would you need to check first?</p>
+</div><div class="pager"><a href="../filter/">← Check the source</a><a rel="next" class="next" href="../decline/">Next · Know when to stop →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

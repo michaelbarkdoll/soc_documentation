@@ -1,0 +1,6 @@
+# Preserve the byte-for-byte published site and student files on every OS.
+www2/** -text whitespace=cr-at-eol
+scenarios/** -text whitespace=cr-at-eol
+*.zip binary
+*.webp binary
+www2.sha256 text eol=lf

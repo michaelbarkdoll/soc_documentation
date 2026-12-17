@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Who should be first in line? · macOS · SIU Series 0</title>
+<link href="../../style.css" rel="stylesheet">
+<script src="../../guide.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header>
+<div class="shell">
+<nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Series 0 · Getting started</div><strong>Build a code explainer</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Set up your workspace</a></li><li><a class="step" href="../run/index.html"><i aria-hidden="true">3</i>Run the example and the explainer</a></li><li><a class="step" href="../access/index.html"><i aria-hidden="true">4</i>Check your connection</a></li><li><a class="step" href="../ask/index.html"><i aria-hidden="true">5</i>Ask Qwen4 to explain</a></li><li><a class="step" href="../check/index.html"><i aria-hidden="true">6</i>Check the explanation</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">7</i>Try a new problem</span><div class="sub"><a href="#1-decide-who-should-get-in">1. Decide who should get in</a><a href="#2-give-your-explainer-a-new-job">2. Give your explainer a new job</a><a href="#3-check-the-prediction-in-python">3. Check the prediction in Python</a><a href="#4-make-a-test-fail-for-the-right-reason">4. Make a test fail for the right reason</a><a href="#5-repair-one-line-and-test-again">5. Repair one line and test again</a><a href="#what-you-can-do-now">What you can do now</a></div></li></ol><div class="support">macOS<a href="../../../START-HERE.html#choose">Change system</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 7 of 7<span>macOS · 10–15 min</span></div><h1>Who should be first in line?</h1><p>A student club has <strong>two tickets</strong>. They go to the first two different people who checked in. Rae checked in first, then Ana, then Rae again, then Bo. A second check-in shouldn’t move anyone or win them an extra ticket.</p>
+<p>The volunteer at the door hands tickets to the first two people on the printed list. You have the code that produces the list. Will the right people get in? Use your explainer to investigate, then give the volunteer a program and a test they can trust.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Code-Explainer</code>. If you just opened <strong>macOS Terminal</strong>, enter the folder with this command.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Code-Explainer&quot;</code></pre></div><h2 id="1-decide-who-should-get-in">1. Decide who should get in</h2>
+<p>Open <strong>lineup.py</strong> in VS Code. Write down the names in first-arrival order, crossing out only repeat visits. Circle the first two. That’s your expected result, independent of Python and Qwen4.</p>
+<div class="codebox"><div class="bar"><strong>lineup.py · complete file</strong></div><pre><code>arrivals = [<span class="str">&quot;Rae&quot;</span>, <span class="str">&quot;Ana&quot;</span>, <span class="str">&quot;Rae&quot;</span>, <span class="str">&quot;Bo&quot;</span>]
+
+<span class="key">for</span> name <span class="key">in</span> <span class="builtin">sorted</span>(<span class="builtin">set</span>(arrivals)):
+    <span class="builtin">print</span>(name)</code></pre></div><p>Read <code>sorted(set(arrivals))</code> from the inside out. First <code>set</code> keeps each name once. Then <code>sorted</code> puts those names in alphabetical order. Will the same two people still get in?</p>
+<h2 id="2-give-your-explainer-a-new-job">2. Give your explainer a new job</h2>
+<p>Open <strong>explain.py</strong>, the program you finished in Step 5. This time it will read <code>lineup.py</code> instead of <code>route.py</code>. Your question needs three parts. Ask what will print, whether the program keeps people in arrival order and how to test that claim.</p>
+<p>Replace the two assignments starting at <code>program =</code> and ending just before <code>print(question)</code>. Keep the imports at the top and everything from <code>print(question)</code> onward. The sample below includes <code>+ program</code> so the model can read the code.</p>
+<p>Leave <code>lineup.py</code> unchanged for now. Copy the two assignments below into <code>explain.py</code> in place of the old ones.</p>
+<div class="codebox"><div class="bar"><strong>explain.py · replace the program and question assignments</strong></div><pre><code>program = Path(<span class="str">&quot;lineup.py&quot;</span>).read_text(encoding=<span class="str">&quot;utf-8-sig&quot;</span>)
+question = (
+    <span class="str">&quot;What order will these people appear in? Explain why. &quot;</span>
+    <span class="str">&quot;Does this preserve the first arrival of each person? &quot;</span>
+    <span class="str">&quot;Suggest one example that would reveal a mistake.\n\n&quot;</span>
+    + program
+)</code></pre></div><p>Save with <strong>Command+S</strong> and run the explainer. Look for <code>arrivals</code> and all four check-ins in the preview. If you still see <code>main.py</code>, press Enter to cancel. Check the filename, save and run the explainer again.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>.venv/bin/python explain.py</code></pre></div><ul><li><strong>Saved reply</strong> · Press Enter without typing anything. Read <strong>Compare your reply with ours</strong> below.</li><li><strong>Live reply</strong> · If the preview contains only the question and the supplied example, type <code>y</code> and press Enter. Use the hidden key prompt if asked.</li></ul><p>Both paths lead to the same test. With the saved example, <code>Stopped. No request sent.</code> is the expected result. Use the reply printed in this guide. With a live request, use the reply in your terminal. Write down the predicted order before running <code>lineup.py</code>.</p>
+<details><summary>Compare your complete explainer</summary><div class="codebox"><div class="bar"><strong>explain.py · waiting-list question</strong></div><pre><code><span class="key">from</span> pathlib <span class="key">import</span> Path
+<span class="key">from</span> time <span class="key">import</span> perf_counter
+<span class="key">from</span> openai <span class="key">import</span> APIError
+<span class="key">from</span> siu <span class="key">import</span> MODEL, connect
+
+program = Path(<span class="str">&quot;lineup.py&quot;</span>).read_text(encoding=<span class="str">&quot;utf-8-sig&quot;</span>)
+question = (
+    <span class="str">&quot;What order will these people appear in? Explain why. &quot;</span>
+    <span class="str">&quot;Does this preserve the first arrival of each person? &quot;</span>
+    <span class="str">&quot;Suggest one example that would reveal a mistake.\n\n&quot;</span>
+    + program
+)
+<span class="builtin">print</span>(question)
+
+<span class="key">if</span> <span class="builtin">input</span>(<span class="str">&quot;Send this message to Qwen4 through the SIU gateway? [y/N] &quot;</span>).strip().lower() != <span class="str">&quot;y&quot;</span>:
+    <span class="key">raise</span> SystemExit(<span class="str">&quot;Stopped. No request sent.&quot;</span>)
+
+client = connect()
+start = perf_counter()
+<span class="key">try</span>:
+    reply = client.chat.completions.create(
+        model=MODEL,
+        messages=[{<span class="str">&quot;role&quot;</span>: <span class="str">&quot;user&quot;</span>, <span class="str">&quot;content&quot;</span>: question}],
+        reasoning_effort=<span class="str">&quot;low&quot;</span>,
+        max_tokens=1024,
+    )
+<span class="key">except</span> APIError <span class="key">as</span> error:
+    <span class="key">raise</span> SystemExit(<span class="str">&quot;Chat request failed: &quot;</span> + <span class="builtin">type</span>(error).__name__) <span class="key">from</span> <span class="key">None</span>
+
+elapsed = perf_counter() - start
+choice = reply.choices[0]
+<span class="builtin">print</span>(<span class="str">&quot;Finished:&quot;</span>, choice.finish_reason)
+<span class="builtin">print</span>(<span class="str">&quot;Seconds:&quot;</span>, <span class="builtin">round</span>(elapsed, 2))
+<span class="key">if</span> reply.usage:
+    <span class="builtin">print</span>(<span class="str">&quot;Total tokens:&quot;</span>, reply.usage.total_tokens)
+<span class="key">if</span> <span class="key">not</span> choice.message.content:
+    <span class="key">raise</span> SystemExit(<span class="str">&quot;Qwen4 returned no explanation. Check the finish reason.&quot;</span>)
+<span class="builtin">print</span>(<span class="str">&quot;Qwen4 explanation:&quot;</span>)
+<span class="builtin">print</span>(choice.message.content)</code></pre></div></details><h3 id="qwen4-reply">Compare your reply with ours</h3><p>We sent the sample question above with the original <code>lineup.py</code>. Here’s what Qwen4 said about the order.</p>
+<div class="example"><b>From Qwen4’s reply</b><p>The code prints <code>Ana, Bo, Rae</code>. Deduplication works correctly; ordering does not.</p>
+</div><details><summary>Read Qwen4’s full reply, including its test and proposed fix</summary><blockquote class="model-reply" id="lineup-reply"><h4>The output</h4>
+<pre><code>Ana
+Bo
+Rae
+</code></pre>
+<h4>Why</h4>
+<p>Two steps are happening:</p>
+<ol>
+<li><strong><code>set(arrivals)</code></strong> → <code>{&quot;Rae&quot;, &quot;Ana&quot;, &quot;Bo&quot;}</code> — duplicates collapse (<code>&quot;Rae&quot;</code> appears twice, but a set keeps one copy). Sets are <em>unordered</em>: iteration order depends on hash values and internal table layout, not insertion. For strings, Python also randomizes hashes per process by default, so even this intermediate order isn't stable across runs.</li>
+<li><strong><code>sorted(...)</code></strong> → <code>['Ana', 'Bo', 'Rae']</code> — sorting overwrites whatever arbitrary order the set had, imposing <strong>alphabetical</strong> order. It happens to be deterministic, which makes the code <em>look</em> reliable.</li>
+</ol>
+<h4>Does it preserve first arrival?</h4>
+<p><strong>No.</strong> Alphabetical order and arrival order are completely independent. The true first-arrival order is:</p>
+<pre><code>Rae, Ana, Bo
+</code></pre>
+<p>The code prints <code>Ana, Bo, Rae</code>. Deduplication works correctly; ordering does not.</p>
+<h4>An example that exposes the bug</h4>
+<pre><code class="language-python">arrivals = [&quot;Zoe&quot;, &quot;Ana&quot;, &quot;Zoe&quot;, &quot;Bo&quot;]
+
+for name in sorted(set(arrivals)):
+    print(name)
+</code></pre>
+<p>Prints:</p>
+<pre><code>Ana
+Bo
+Zoe
+</code></pre>
+<p>but the correct first-arrival order is <code>Zoe, Ana, Bo</code>. The duplicate <code>&quot;Zoe&quot;</code> shows dedup still works, while the reversal of Zoe to last position shows the ordering is wrong. A good test asserts the actual list, not just &quot;no duplicates&quot;:</p>
+<pre><code class="language-python">assert unique(arrivals) == [&quot;Zoe&quot;, &quot;Ana&quot;, &quot;Bo&quot;]
+</code></pre>
+<h4>The fix</h4>
+<p>Use a dict, which is insertion-ordered in Python 3.7+ and dedupes for free:</p>
+<pre><code class="language-python">unique = list(dict.fromkeys(arrivals))   # ['Rae', 'Ana', 'Bo']
+</code></pre>
+<p>Or <code>sorted(set(arrivals), key=...)</code> won't help — there's no key derivable from the name alone. If you need to sort by arrival, record indices:</p>
+<pre><code class="language-python">seen = {}
+for i, name in enumerate(arrivals):
+    seen.setdefault(name, i)
+unique = [n for n, _ in sorted(seen.items(), key=lambda kv: kv[1])]
+</code></pre>
+</blockquote></details><p><strong>Did you get a different answer?</strong> Keep it. Find the order your model predicted and the order it says the club should use. If it left one out, use your own prediction. You’ll check both against Python and the club’s rule. There’s no need to repeat the request.</p>
+<h2 id="3-check-the-prediction-in-python">3. Check the prediction in Python</h2>
+<p>Keep the answer on screen. Run the unedited <code>lineup.py</code> and compare what Python prints with both the prediction and your paper list.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 lineup.py</code></pre></div><div class="output"><b>The original program prints</b><pre><code>Ana
+Bo
+Rae</code></pre></div><p>Ana and Bo would get the tickets. Rae, who arrived first, would miss out. How can the list have the right three names and still be wrong?</p>
+<ul>
+<li><code>set(arrivals)</code> makes a <strong>set</strong>, a collection of distinct values. It keeps one Rae. A set makes no promise about arrival order.</li>
+<li><code>sorted(...)</code> produces a new list in sorted order. For these names that’s alphabetical. Even if Rae happened to come out of the set first, sorting puts Ana ahead of Rae.</li>
+</ul>
+<p>The requirement is to remove repeat visits <strong>and</strong> keep the first occurrence of each person in place. Checking only that there are three names misses the problem.</p>
+<h2 id="4-make-a-test-fail-for-the-right-reason">4. Make a test fail for the right reason</h2>
+<p><strong>Where did Zoe come from?</strong> We asked Qwen4 for an example that would expose a mistake. In <a href="#qwen4-reply">our recorded reply</a>, it replaced both visits by Rae with visits by Zoe. Zoe arrives first but sorts last. That makes it easy to see whether the program respects arrival order.</p>
+<p>Use Zoe’s example for the rest of the walkthrough. <strong>Read the model’s proposed test first.</strong> Leave <code>lineup.py</code> unchanged until you reach the box labeled <strong>lineup.py · keep the old rule and test it with Zoe</strong>. Can you find a function named <code>unique</code> in your original program?</p>
+<blockquote class="model-reply" id="zoe-example"><h3>From Qwen4’s reply · An example that exposes the bug</h3><pre><code class="language-python">arrivals = [&quot;Zoe&quot;, &quot;Ana&quot;, &quot;Zoe&quot;, &quot;Bo&quot;]
+
+for name in sorted(set(arrivals)):
+    print(name)
+</code></pre>
+<p>Prints:</p>
+<pre><code>Ana
+Bo
+Zoe
+</code></pre>
+<p>but the correct first-arrival order is <code>Zoe, Ana, Bo</code>. The duplicate <code>&quot;Zoe&quot;</code> shows dedup still works, while the reversal of Zoe to last position shows the ordering is wrong. A good test asserts the actual list, not just &quot;no duplicates&quot;:</p>
+<pre><code class="language-python">assert unique(arrivals) == [&quot;Zoe&quot;, &quot;Ana&quot;, &quot;Bo&quot;]
+</code></pre>
+</blockquote><h3>What needs to change in that test?</h3>
+<p>Qwen4 got the expected order right. The problem is <code>unique(arrivals)</code>. That line calls a function named <code>unique</code>, and <code>lineup.py</code> never defines or imports one. Python would raise <code>NameError</code> before comparing the lists. Even the proposed fix in the full reply uses <code>unique</code> as a list, so calling it as a function would still fail.</p>
+<p>Now replace all of <strong>lineup.py</strong> with this version. It stores the calculated list in <code>order</code>. The <code>assert</code> line checks whether that list matches the expected order. Save and run it. <strong>Expect an AssertionError.</strong> That means the test caught the old sorting mistake.</p>
+<div class="codebox"><div class="bar"><strong>lineup.py · keep the old rule and test it with Zoe</strong></div><pre><code>arrivals = [<span class="str">&quot;Zoe&quot;</span>, <span class="str">&quot;Ana&quot;</span>, <span class="str">&quot;Zoe&quot;</span>, <span class="str">&quot;Bo&quot;</span>]
+
+order = <span class="builtin">sorted</span>(<span class="builtin">set</span>(arrivals))
+
+<span class="key">for</span> name <span class="key">in</span> order:
+    <span class="builtin">print</span>(name)
+
+<span class="key">assert</span> order == [<span class="str">&quot;Zoe&quot;</span>, <span class="str">&quot;Ana&quot;</span>, <span class="str">&quot;Bo&quot;</span>]</code></pre></div><div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 lineup.py</code></pre></div><div class="output"><b>Printed names with the original rule</b><pre><code>Ana
+Bo
+Zoe</code></pre></div><div class="output"><b>Last line of the error report</b><pre><code>AssertionError</code></pre></div><p>You’ve caught a real error. Python found <code>order</code>, compared the two lists, and saw Ana where it expected Zoe. If you get <code>NameError</code>, check that you used <code>order</code> in all three places.</p>
+<h2 id="5-repair-one-line-and-test-again">5. Repair one line and test again</h2>
+<p><code>dict.fromkeys(arrivals)</code> keeps each name once, in the order it first appeared. A repeat check-in leaves the original position intact. <code>list(...)</code> gives you those names in order.</p>
+<p>In <code>lineup.py</code>, replace only the line that begins with <code>order =</code>. Keep the same input, loop and assertion. Save and run again.</p>
+<div class="codebox"><div class="bar"><strong>lineup.py · replace the order assignment</strong></div><pre><code>order = list(<span class="builtin">dict</span>.fromkeys(arrivals))</code></pre></div><div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 lineup.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>Zoe
+Ana
+Bo</code></pre></div><p>This time the terminal prompt returns without an error. The same test that caught the original bug now passes. Zoe and Ana would receive the tickets.</p>
+<p><strong>Return to the volunteer’s original list.</strong> Change both visits by Zoe back to Rae. Update the expected first name in the assertion to Rae too. Leave the rule unchanged. Save and run once more.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 lineup.py</code></pre></div><details><summary>Check the volunteer’s result and compare complete files</summary><div class="output"><b>Expected order · Rae and Ana get the tickets</b><pre><code>Rae
+Ana
+Bo</code></pre></div><div class="codebox"><div class="bar"><strong>lineup.py · original arrivals with the final check</strong></div><pre><code>arrivals = [<span class="str">&quot;Rae&quot;</span>, <span class="str">&quot;Ana&quot;</span>, <span class="str">&quot;Rae&quot;</span>, <span class="str">&quot;Bo&quot;</span>]
+
+order = list(<span class="builtin">dict</span>.fromkeys(arrivals))
+
+<span class="key">for</span> name <span class="key">in</span> order:
+    <span class="builtin">print</span>(name)
+
+<span class="key">assert</span> order == [<span class="str">&quot;Rae&quot;</span>, <span class="str">&quot;Ana&quot;</span>, <span class="str">&quot;Bo&quot;</span>]</code></pre></div><p>The ZIP includes <code>examples/check_order.py</code> with the Zoe test and <code>examples/first_arrivals.py</code> with the original arrivals and the repaired rule on its own.</p>
+</details><div class="tip"><b>One more test to try</b><p>What if Ana arrives first, Bo arrives twice and Rae arrives last? Write the new input and expected order before you run anything. Explain why you should leave the line that calculates <code>order</code> alone.</p><details><summary>Check after trying</summary><p>One input is <code>["Ana", "Bo", "Bo", "Rae"]</code>. Expect Ana, Bo, Rae. Keep the rule fixed to check how it handles a repeat in the middle. This example also happens to be alphabetical, so keep your earlier test with Rae first to catch accidental sorting.</p></details><p>Once your test passes, save your final code.</p>
+</div><h2 id="what-you-can-do-now">What you can do now</h2>
+<p>You used one explainer for two unrelated programs by changing the source file and the question. You also caught a model suggestion that couldn’t run. To show what you learned, keep the two printed ticket lists, the failing test and your repair. Explain in one sentence why checking only the number of names would let the wrong person in. Leave your key out of your notes.</p>
+<details><summary>Close the project and reopen it tomorrow</summary><p>Every command here finishes on its own. Close the terminal when you are done. A key typed at the hidden prompt lives only in that Python process. If you used an existing environment variable, the lab leaves it unchanged.</p>
+<p>To resume, open the same terminal application and enter the project folder. Open <code>START-HERE.html</code> in a browser for the guide. Review the message before you approve another request.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Code-Explainer&quot;
+.venv/bin/python explain.py</code></pre></div><p>To start over, save separate copies of your edits first. Then copy the contents of these files into the files beside <code>START-HERE.html</code>.</p>
+<ul>
+<li><code>examples/original.py</code> goes into <code>route.py</code>.</li>
+<li><code>examples/preview.py</code> goes into <code>explain.py</code>.</li>
+<li><code>examples/original_lineup.py</code> goes into <code>lineup.py</code>.</li>
+</ul>
+<p>You can leave <code>.venv</code> in place for another run. You may discard the extracted practice folder when you no longer need it.</p>
+</details><div class="tip"><b>You built a code explainer</b><p>You can now change the source file and question separately. That’s useful every time you need to understand unfamiliar code. Send only public examples or code you have permission to share.</p>
+<p>In Scenario 1, you’ll use the same routine on help-desk requests. Preview what you send, then check the reply. Start with the new project ZIP and folder in Step 2.</p>
+</div><div class="pager"><a href="../check/index.html">← Check the explanation</a><a href="#main">Back to the challenge ↑</a></div></main>
+</div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a></footer>
+</body></html>

@@ -1,8 +1,0 @@
-[
-  {"block":1,"effort":"low","reply":{"T1":"A2","T2":"NONE"},"tokens":115,"seconds":1.0},
-  {"block":1,"effort":"high","reply":{"T1":"A1","T2":"NONE"},"tokens":300,"seconds":2.4},
-  {"block":1,"effort":"xhigh","reply":{"T1":"A1","T2":"NONE"},"tokens":500,"seconds":4.2},
-  {"block":2,"effort":"xhigh","reply":{"T1":"A1","T2":"A1"},"tokens":520,"seconds":5.0},
-  {"block":2,"effort":"high","reply":{"T1":"A1","T2":"NONE"},"tokens":350,"seconds":2.8},
-  {"block":2,"effort":"low","reply":{"T1":"A1","T2":"A1"},"tokens":125,"seconds":1.4}
-]

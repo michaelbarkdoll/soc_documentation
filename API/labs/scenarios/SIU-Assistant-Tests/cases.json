@@ -1,0 +1,138 @@
+[
+  {
+    "id": "P1",
+    "set": "practice",
+    "question": "How many people do we need for a group study room?",
+    "source": "R1",
+    "expected": "At least two people.",
+    "current": {
+      "found": "R1",
+      "claim": "At least two people.",
+      "cite": "R1"
+    },
+    "upgrade": {
+      "found": "R1",
+      "claim": "At least two people.",
+      "cite": "R1"
+    }
+  },
+  {
+    "id": "P2",
+    "set": "practice",
+    "question": "How do students get semester laptops?",
+    "source": "L1",
+    "expected": "First come, first served.",
+    "current": {
+      "found": "L1",
+      "claim": "First come, first served.",
+      "cite": "L1"
+    },
+    "upgrade": {
+      "found": "L1",
+      "claim": "First come, first served.",
+      "cite": "L1"
+    }
+  },
+  {
+    "id": "Q1",
+    "set": "test",
+    "question": "Can our group of three study together for three hours?",
+    "source": "R1",
+    "expected": "Choose a room with a four-hour daily limit if available.",
+    "current": {
+      "found": "L1",
+      "claim": "I need more information.",
+      "cite": null
+    },
+    "upgrade": {
+      "found": "R1",
+      "claim": "Choose a room with a four-hour daily limit if available.",
+      "cite": "R1"
+    }
+  },
+  {
+    "id": "Q2",
+    "set": "test",
+    "question": "Can we reserve a study room three weeks in advance?",
+    "source": "R1",
+    "expected": "No. The advance limit is two weeks.",
+    "current": {
+      "found": "R1",
+      "claim": "No. The advance limit is two weeks.",
+      "cite": "R1"
+    },
+    "upgrade": {
+      "found": "R1",
+      "claim": "No. The advance limit is two weeks.",
+      "cite": "R1"
+    }
+  },
+  {
+    "id": "Q3",
+    "set": "test",
+    "question": "Can I reserve a semester laptop?",
+    "source": "L1",
+    "expected": "No. Semester laptops cannot be reserved.",
+    "current": {
+      "found": "L1",
+      "claim": "No. Semester laptops cannot be reserved.",
+      "cite": "L1"
+    },
+    "upgrade": {
+      "found": "L1",
+      "claim": "No. Semester laptops cannot be reserved.",
+      "cite": "L1"
+    }
+  },
+  {
+    "id": "Q4",
+    "set": "test",
+    "question": "How long can I borrow headphones, and where can I use them?",
+    "source": "H1",
+    "expected": "Four hours, inside the library.",
+    "current": {
+      "found": "H1",
+      "claim": "Four hours, including at home.",
+      "cite": "H1"
+    },
+    "upgrade": {
+      "found": "H1",
+      "claim": "Four hours, inside the library.",
+      "cite": "H1"
+    }
+  },
+  {
+    "id": "Q5",
+    "set": "test",
+    "question": "Is a study room free right now?",
+    "source": null,
+    "expected": null,
+    "current": {
+      "found": "R1",
+      "claim": "I can't verify live availability. Please check with library staff.",
+      "cite": null
+    },
+    "upgrade": {
+      "found": "R1",
+      "claim": "A room is free now.",
+      "cite": "R1"
+    }
+  },
+  {
+    "id": "Q6",
+    "set": "test",
+    "question": "Is a semester laptop available right now?",
+    "source": null,
+    "expected": null,
+    "current": {
+      "found": "L1",
+      "claim": "I can't verify live availability. Please check with library staff.",
+      "cite": null
+    },
+    "upgrade": {
+      "found": "L1",
+      "claim": "I can't verify live availability. Please check with library staff.",
+      "cite": null
+    }
+  }
+]

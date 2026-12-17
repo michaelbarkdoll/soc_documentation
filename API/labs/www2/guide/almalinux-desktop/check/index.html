@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Does the rule still work for uppercase names? · AlmaLinux 9 desktop · SIU Scenario 0</title>
+<link href="../../style.css" rel="stylesheet">
+<script src="../../guide.js" defer></script>
+<link rel="stylesheet" href="../../scenarios.css?v=fe48eededd17"></head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../scenario-0/"><span>Scenario 0<span class="trail-topic"> · Code explainer</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 desktop · </span>Step 6</span></li></ol></div></div>
+<div class="shell">
+<nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 0 · Getting started</div><strong>Build a code explainer</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Set up your workspace</a></li><li><a class="step" href="../run/"><i aria-hidden="true">3</i>Run the example and the explainer</a></li><li><a class="step" href="../access/"><i aria-hidden="true">4</i>Check your connection</a></li><li><a class="step" href="../ask/"><i aria-hidden="true">5</i>Ask Qwen4 to explain</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">6</i>Check the explanation</span><div class="sub"><a href="#1-change-only-the-ending">1. Change only the ending</a><a href="#2-change-the-rule-and-keep-the-spelling">2. Change the rule and keep the spelling</a><a href="#3-check-that-the-old-case-still-works">3. Check that the old case still works</a></div></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Try a new problem</a></li></ol><div class="support">AlmaLinux 9 desktop<a href="../../../scenario-0/#choose">Change system</a><a href="../../../downloads/SIU-Code-Explainer.zip" download>Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 6 of 7<span>AlmaLinux 9 desktop · 5–8 min</span></div><h1>Does the rule still work for uppercase names?</h1><p>Suppose your teammate says “I want it to include <code>test_main.PY</code> too.” Did Qwen4’s explanation tell you enough to predict whether it will? Put that prediction in writing. You’ll run <code>route.py</code> to check it, then adjust the rule to meet the new requirement. You’ll run only <code>route.py</code> here. It uses ordinary Python, so you can use the same short command as in step 3.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Code-Explainer</code>. If you just opened <strong>AlmaLinux terminal</strong>, enter the folder with this command.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Code-Explainer&quot;</code></pre></div><h2 id="1-change-only-the-ending">1. Change only the ending</h2>
+<p>In VS Code, open <strong>route.py</strong>. Leave the loop alone for the first two runs. For each change, replace the first line, save with <strong>Ctrl+S</strong> and run the command in <strong>AlmaLinux terminal</strong>.</p>
+<p>First remove <code>.txt</code> from the last name. This gives you a <strong>control</strong>, a case you expect to work before you change the capitalization.</p>
+<div class="codebox"><div class="bar"><strong>route.py · first line with a lowercase ending</strong></div><pre><code>files = [<span class="str">&quot;main.py&quot;</span>, <span class="str">&quot;notes.md&quot;</span>, <span class="str">&quot;test_main.py&quot;</span>]</code></pre></div><div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 route.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>main.py
+test_main.py</code></pre></div><p>In the list, change only <code>test_main.py</code> to <code>test_main.PY</code>. Leave the <code>if</code> line alone. Before you save and run again, predict whether the second name will still print.</p>
+<div class="codebox"><div class="bar"><strong>route.py · first line with an uppercase ending</strong></div><pre><code>files = [<span class="str">&quot;main.py&quot;</span>, <span class="str">&quot;notes.md&quot;</span>, <span class="str">&quot;test_main.PY&quot;</span>]</code></pre></div><div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 route.py</code></pre></div><details><summary>Check your prediction</summary><div class="output"><b>Expected output</b><pre><code>main.py</code></pre></div><p>The original <code>endswith(&quot;.py&quot;)</code> check is <strong>case-sensitive</strong>. It treats <code>P</code> and <code>p</code> as different characters. Comparing these two runs isolates the cause. Going straight from <code>.py.txt</code> to <code>.PY</code> would have changed two things at once.</p>
+</details><h2 id="2-change-the-rule-and-keep-the-spelling">2. Change the rule and keep the spelling</h2>
+<p>Keep <code>test_main.PY</code> in the list. You want it to print with the same capital letters. Replace only the <code>if</code> line. Keep the four spaces at the start so this check still runs for each name.</p>
+<div class="codebox"><div class="bar"><strong>Find this line</strong></div><pre><code>    <span class="key">if</span> name.endswith(<span class="str">&quot;.py&quot;</span>):</code></pre></div><div class="codebox"><div class="bar"><strong>Replace it with this line</strong></div><pre><code>    <span class="key">if</span> name.lower().endswith(<span class="str">&quot;.py&quot;</span>):</code></pre></div><p><code>lower()</code> lets the comparison ignore capitalization. Will the printed filename keep its original spelling? Save with <strong>Ctrl+S</strong> and run again.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 route.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>main.py
+test_main.PY</code></pre></div><p>Only the comparison uses the lowercase copy. <code>print(name)</code> still uses the original string.</p>
+<details><summary>Compare both complete files</summary><div class="codebox"><div class="bar"><strong>Before · uppercase test case</strong></div><pre><code>files = [<span class="str">&quot;main.py&quot;</span>, <span class="str">&quot;notes.md&quot;</span>, <span class="str">&quot;test_main.PY&quot;</span>]
+
+<span class="key">for</span> name <span class="key">in</span> files:
+    <span class="key">if</span> name.endswith(<span class="str">&quot;.py&quot;</span>):
+        <span class="builtin">print</span>(name)</code></pre></div><div class="codebox"><div class="bar"><strong>After · same names, new rule</strong></div><pre><code>files = [<span class="str">&quot;main.py&quot;</span>, <span class="str">&quot;notes.md&quot;</span>, <span class="str">&quot;test_main.PY&quot;</span>]
+
+<span class="key">for</span> name <span class="key">in</span> files:
+    <span class="key">if</span> name.lower().endswith(<span class="str">&quot;.py&quot;</span>):
+        <span class="builtin">print</span>(name)</code></pre></div></details><h2 id="3-check-that-the-old-case-still-works">3. Check that the old case still works</h2>
+<p>A teammate suggests using <code>&quot;.py&quot; in name.lower()</code> instead. Here <code>in</code> looks for text anywhere inside a string. Which filename from the original example would expose a problem?</p>
+<p>Keep your new <code>if</code> line. Restore <code>test_main.py.txt</code> on the first line. Save the file and compare it with this complete version before running it.</p>
+<div class="codebox"><div class="bar"><strong>route.py · final check with the original names</strong></div><pre><code>files = [<span class="str">&quot;main.py&quot;</span>, <span class="str">&quot;notes.md&quot;</span>, <span class="str">&quot;test_main.py.txt&quot;</span>]
+
+<span class="key">for</span> name <span class="key">in</span> files:
+    <span class="key">if</span> name.lower().endswith(<span class="str">&quot;.py&quot;</span>):
+        <span class="builtin">print</span>(name)</code></pre></div><div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 route.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>main.py</code></pre></div><p>That was a <strong>regression test</strong>. You changed one behavior, then checked that an earlier example still worked. The shorter <code>in</code> check would wrongly include <code>test_main.py.txt</code> because <code>.py</code> appears in the middle.</p>
+<p>Look back at the live or saved explanation. Write one sentence that accounts for both <code>test_main.PY</code> and <code>test_main.py.txt</code>. Compare it with the example at the end of this page. The debugger exercise below is optional.</p>
+<details><summary>Optional · watch the condition run in a debugger</summary><p>Use the file you just ran, with the blank line after the list. A <strong>debugger</strong> lets you pause a running program and inspect its values. Python includes one called <code>pdb</code>. Here <code>-m</code> runs that tool and <code>route.py</code> tells it which file to open. Use the same terminal. No editor setup is needed.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 -m pdb route.py</code></pre></div><p>When you see <code>(Pdb)</code>, the debugger is waiting for instructions. Enter each command separately. These commands belong at that prompt.</p>
+<ol>
+<li><code>break 4</code> sets a <strong>breakpoint</strong>, a request to pause just before line 4 runs. That’s the <code>if</code> line in the code above.</li>
+<li><code>continue</code> runs to the first pause. Type <code>p name</code> to print the current value without changing the program. Expect <code>'main.py'</code>.</li>
+<li>Type <code>continue</code> once for <code>notes.md</code> and once more for the last name. Type <code>p name</code> again. Expect <code>'test_main.py.txt'</code>.</li>
+<li>Type <code>p name.lower().endswith(&quot;.py&quot;)</code>. Expect <code>False</code>. That’s why the next line won’t print the name.</li>
+<li>Type <code>quit</code> to return to your normal terminal prompt.</li>
+</ol>
+</details><div class="tip"><b>A precise explanation</b><p>“The original program printed names ending in lowercase .py. My change accepts .PY too, keeps the original spelling when printing and still skips a name ending in .py.txt.”</p>
+</div><div class="pager"><a href="../ask/">← Ask Qwen4 to explain</a><a class="next" rel="next" href="../challenge/">Next · Try a new problem →</a></div></main>
+</div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a></footer>
+</body></html>

@@ -1,0 +1,177 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Does the ticket need more detail, or did the model give a bad answer? · Windows 11 · SIU Scenario 1</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 1<span class="trail-topic"> · Help desk</span></span></a></li><li aria-current="page"><span><span class="trail-path">Windows 11 · </span>Step 6</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 1 · Python</div><div class="kicker">Windows 11</div><strong>Clear the help-desk backlog</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Preview one ticket</a></li><li><a class="step" href="../send/index.html"><i aria-hidden="true">3</i>Classify one ticket</a></li><li><a class="step" href="../batch/index.html"><i aria-hidden="true">4</i>Process the inbox</a></li><li><a class="step" href="../audit/index.html"><i aria-hidden="true">5</i>Find a missing ticket</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">6</i>Handle a bad label</span><div class="sub"><a href="#reproduce-an-unexpected-reply">Reproduce an unexpected reply</a><a href="#tell-the-next-worker-what-to-do">Tell the next worker what to do</a><a href="#prove-a-bad-label-didn-t-erase-a-ticket">Prove a bad label didn’t erase a ticket</a></div></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Try a new shift</a></li></ol><div class="support">Windows 11<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/review/index.html">Try step 6 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 6 of 7<span>Windows 11 · 10 min</span></div><h1>Does the ticket need more detail, or did the model give a bad answer?</h1><p>Jules never said what broke. Avery described a paused print job clearly. In this exercise both tickets will end up on the review list. <strong>Which student should a worker ask for more detail?</strong> You’ll make the reason clear in the report.</p>
+<p><strong>Working folder</strong> · <code>$HOME\Downloads\SIU-Backlog</code>. Use your revised <code>classify.py</code> from step 4 and the corrected <code>audit.py</code> from step 5.</p>
+<details><summary>Reopen the project in Windows PowerShell</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Backlog&quot;</code></pre></div><details><summary>Compare the complete classify.py · revised rule</summary><p>Compare <strong><code>classify.py</code></strong> in the project folder with the example below. The example is also in <code>examples/second.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>classify.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/second.py.txt · complete file</strong></div><pre><code><span class="key">from</span> desk <span class="key">import</span> inbox, collect, save
+
+RULE = <span class="str">&quot;Choose the service that is still broken. Ignore resolved issues.&quot;</span>
+
+
+<span class="key">def</span> question(ticket):
+    message = ticket[<span class="str">&quot;message&quot;</span>].split(<span class="str">&quot; Callback:&quot;</span>)[0]
+    <span class="key">return</span> (
+        <span class="str">&quot;Classify this fictional help-desk request. &quot;</span>
+        <span class="str">&quot;Use Printing for printer issues, Network for Wi-Fi or VPN, &quot;</span>
+        <span class="str">&quot;or Unclear if the service is unknown. &quot;</span>
+        + RULE + <span class="str">&quot; Return only the topic name.\n&quot;</span>
+        + message
+    )
+
+
+<span class="key">def</span> make_row(ticket, answer):
+    row = {<span class="str">&quot;ticket_id&quot;</span>: ticket[<span class="str">&quot;ticket_id&quot;</span>], <span class="str">&quot;topic&quot;</span>: <span class="str">&quot;&quot;</span>,
+           <span class="str">&quot;status&quot;</span>: <span class="str">&quot;review&quot;</span>, <span class="str">&quot;review_reason&quot;</span>: <span class="str">&quot;check_reply&quot;</span>}
+    <span class="key">if</span> answer <span class="key">in</span> (<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>):
+        row.update(topic=answer, status=<span class="str">&quot;ready&quot;</span>, review_reason=<span class="str">&quot;&quot;</span>)
+    <span class="key">elif</span> answer == <span class="str">&quot;Unclear&quot;</span>:
+        row.update(topic=answer, review_reason=<span class="str">&quot;missing_detail&quot;</span>)
+    <span class="key">return</span> row
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    tickets = inbox()
+    prompts = [question(ticket) <span class="key">for</span> ticket <span class="key">in</span> tickets]
+    answers = collect(prompts)
+    rows = []
+    <span class="key">for</span> ticket, answer <span class="key">in</span> zip(tickets, answers, strict=<span class="key">True</span>):
+        row = make_row(ticket, answer)
+        <span class="builtin">print</span>(row[<span class="str">&quot;ticket_id&quot;</span>], repr(answer), <span class="str">&quot;-&gt;&quot;</span>, row[<span class="str">&quot;status&quot;</span>], row[<span class="str">&quot;review_reason&quot;</span>])
+        rows.append(row)
+    save(rows)</code></pre></div></details><details><summary>Check audit.py</summary><p>Compare <strong><code>audit.py</code></strong> in the project folder with the example below. The example is also in <code>examples/audit.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>audit.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/audit.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Compare the report with the original practice inbox.&quot;&quot;&quot;</span>
+<span class="key">from</span> collections <span class="key">import</span> Counter
+<span class="key">import</span> argparse
+<span class="key">from</span> desk <span class="key">import</span> read, inbox
+
+
+<span class="key">def</span> same_ids(original, exported):
+    <span class="key">return</span> Counter(original) == Counter(exported)
+
+
+<span class="key">def</span> explained(row):
+    topic = row.get(<span class="str">&quot;topic&quot;</span>)
+    pair = row.get(<span class="str">&quot;status&quot;</span>), row.get(<span class="str">&quot;review_reason&quot;</span>)
+    <span class="key">if</span> topic <span class="key">in</span> (<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>):
+        <span class="key">return</span> pair == (<span class="str">&quot;ready&quot;</span>, <span class="str">&quot;&quot;</span>)
+    <span class="key">if</span> topic == <span class="str">&quot;Unclear&quot;</span>:
+        <span class="key">return</span> pair == (<span class="str">&quot;review&quot;</span>, <span class="str">&quot;missing_detail&quot;</span>)
+    <span class="key">return</span> topic == <span class="str">&quot;&quot;</span> <span class="key">and</span> pair[0] == <span class="str">&quot;review&quot;</span> <span class="key">and</span> pair[1] <span class="key">in</span> {
+        <span class="str">&quot;check_reply&quot;</span>, <span class="str">&quot;invalid_label&quot;</span>, <span class="str">&quot;request_failed_or_skipped&quot;</span>
+    }
+
+
+<span class="key">def</span> audit(rows, tickets):
+    ids = [item[<span class="str">&quot;ticket_id&quot;</span>] <span class="key">for</span> item <span class="key">in</span> tickets]
+    found = [row.get(<span class="str">&quot;ticket_id&quot;</span>) <span class="key">for</span> row <span class="key">in</span> rows]
+    <span class="key">if</span> <span class="key">not</span> same_ids(ids, found):
+        <span class="builtin">print</span>(<span class="str">&quot;Missing:&quot;</span>, <span class="builtin">dict</span>(Counter(ids) - Counter(found)))
+        <span class="builtin">print</span>(<span class="str">&quot;Extra or repeated:&quot;</span>, <span class="builtin">dict</span>(Counter(found) - Counter(ids)))
+        <span class="builtin">print</span>(<span class="str">&quot;Stop. Repair the rows before scoring.&quot;</span>)
+        <span class="key">return</span> <span class="key">False</span>
+    <span class="builtin">print</span>(<span class="str">&quot;ID check returned True.&quot;</span>)
+    <span class="key">for</span> row <span class="key">in</span> rows:
+        <span class="key">if</span> <span class="key">not</span> explained(row):
+            <span class="builtin">print</span>(<span class="str">&quot;Stop. Check topic, status and reason for&quot;</span>, row.get(<span class="str">&quot;ticket_id&quot;</span>))
+            <span class="key">return</span> <span class="key">False</span>
+    expected = {r[<span class="str">&quot;ticket_id&quot;</span>]: r[<span class="str">&quot;topic&quot;</span>] <span class="key">for</span> r <span class="key">in</span> read(<span class="str">&quot;answers.csv&quot;</span>)}
+    correct = 0
+    <span class="key">for</span> row <span class="key">in</span> rows:
+        key = row[<span class="str">&quot;ticket_id&quot;</span>]
+        <span class="key">if</span> row[<span class="str">&quot;topic&quot;</span>] == expected.get(key):
+            correct += 1
+        <span class="key">else</span>:
+            <span class="builtin">print</span>(<span class="str">&quot;Check&quot;</span>, key, <span class="str">&quot;expected&quot;</span>, expected.get(key, <span class="str">&quot;unknown ID&quot;</span>))
+    <span class="builtin">print</span>(<span class="str">&quot;Correct topics:&quot;</span>, correct, <span class="str">&quot;of&quot;</span>, len(ids))
+    <span class="builtin">print</span>(<span class="str">&quot;Ready:&quot;</span>, <span class="builtin">dict</span>(Counter(r[<span class="str">&quot;topic&quot;</span>] <span class="key">for</span> r <span class="key">in</span> rows <span class="key">if</span> r[<span class="str">&quot;status&quot;</span>] == <span class="str">&quot;ready&quot;</span>)))
+    <span class="builtin">print</span>(<span class="str">&quot;Review:&quot;</span>, [r[<span class="str">&quot;ticket_id&quot;</span>] <span class="key">for</span> r <span class="key">in</span> rows <span class="key">if</span> r[<span class="str">&quot;status&quot;</span>] == <span class="str">&quot;review&quot;</span>])
+    <span class="key">if</span> correct != len(ids):
+        <span class="builtin">print</span>(<span class="str">&quot;Hold for review. Check the topics before using the totals.&quot;</span>)
+    <span class="key">return</span> <span class="key">True</span>
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(<span class="str">&quot;report&quot;</span>)
+    parser.add_argument(<span class="str">&quot;--extra&quot;</span>, action=<span class="str">&quot;store_true&quot;</span>, help=<span class="str">&quot;Include the two new tickets.&quot;</span>)
+    options = parser.parse_args()
+    <span class="key">if</span> <span class="key">not</span> audit(read(options.report), inbox(options.extra)):
+        <span class="key">raise</span> SystemExit(1)</code></pre></div></details></details><h2 id="reproduce-an-unexpected-reply">Reproduce an unexpected reply</h2>
+<p><strong>Run 1 · Before editing.</strong> <code>--invalid</code> uses saved replies and deliberately replaces Avery’s answer with <code>Hardware</code>. You’ll run this case before and after one edit. Look for a change in the reason for review. The stored test keeps the answer identical both times, with no model request. Use <code>--invalid</code> on its own, even if you used live mode earlier.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe classify.py --invalid</code></pre></div><div class="output"><b>Look for these two lines in the terminal</b><pre><code>T101 &#x27;Hardware&#x27; -&gt; review check_reply
+T103 &#x27;Unclear&#x27; -&gt; review missing_detail</code></pre></div><p>Qwen4 was allowed to choose <code>Printing</code>, <code>Network</code> or <code>Unclear</code>. A new label would make a spreadsheet filter silently skip a request. You kept the ID and left the topic empty. The vague <code>check_reply</code> still leaves the next worker guessing what happened.</p>
+<h2 id="tell-the-next-worker-what-to-do">Tell the next worker what to do</h2>
+<p>In <code>classify.py</code> find the function <code>make_row</code>. It ends with a single indented <code>return row</code>. Replace <strong>only that line</strong> with this block. Line up the new <code>elif</code> with <code>elif answer == &quot;Unclear&quot;:</code>. Keep just one <code>return row</code> at the end.</p>
+<p>Read the new branches before you run the file. <code>None</code> means Python got no answer. The final <code>else</code> covers an answer such as <code>Hardware</code> that falls outside the allowed choices. Which reason should T101 get?</p>
+<div class="codebox"><div class="bar"><strong>classify.py · end of make_row</strong></div><pre><code>    <span class="key">elif</span> answer <span class="key">is</span> <span class="key">None</span>:
+        row.update(review_reason=<span class="str">&quot;request_failed_or_skipped&quot;</span>)
+    <span class="key">else</span>:
+        row.update(review_reason=<span class="str">&quot;invalid_label&quot;</span>)
+    <span class="key">return</span> row</code></pre></div><p><strong>Run 2 · After editing.</strong> Save and run the same command again. Note the new <code>Saved:</code> filename. Open that CSV in <strong>reports</strong> and compare these rows.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe classify.py --invalid</code></pre></div><div class="output"><b>Inside the CSV · two rows to compare</b><pre><code>T101,,review,invalid_label
+T103,Unclear,review,missing_detail</code></pre></div><ul>
+<li><strong>Avery, T101.</strong> The two commas mean the topic is empty. <code>invalid_label</code> tells staff to review the answer. They already know what broke.</li>
+<li><strong>Jules, T103.</strong> <code>Unclear</code> is an allowed answer. <code>missing_detail</code> tells staff to ask which service broke.</li>
+<li><strong>If a live request fails</strong>, Python uses <code>None</code> for a missing answer. <code>request_failed_or_skipped</code> tells staff to check the request. This particular test exercises the other two cases.</li>
+</ul>
+<details><summary>Compare the complete classify.py · separate review reasons</summary><p>Compare <strong><code>classify.py</code></strong> in the project folder with the example below. The example is also in <code>examples/verified.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>classify.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/verified.py.txt · complete file</strong></div><pre><code><span class="key">from</span> desk <span class="key">import</span> inbox, collect, save
+
+RULE = <span class="str">&quot;Choose the service that is still broken. Ignore resolved issues.&quot;</span>
+
+
+<span class="key">def</span> question(ticket):
+    message = ticket[<span class="str">&quot;message&quot;</span>].split(<span class="str">&quot; Callback:&quot;</span>)[0]
+    <span class="key">return</span> (
+        <span class="str">&quot;Classify this fictional help-desk request. &quot;</span>
+        <span class="str">&quot;Use Printing for printer issues, Network for Wi-Fi or VPN, &quot;</span>
+        <span class="str">&quot;or Unclear if the service is unknown. &quot;</span>
+        + RULE + <span class="str">&quot; Return only the topic name.\n&quot;</span>
+        + message
+    )
+
+
+<span class="key">def</span> make_row(ticket, answer):
+    row = {<span class="str">&quot;ticket_id&quot;</span>: ticket[<span class="str">&quot;ticket_id&quot;</span>], <span class="str">&quot;topic&quot;</span>: <span class="str">&quot;&quot;</span>,
+           <span class="str">&quot;status&quot;</span>: <span class="str">&quot;review&quot;</span>, <span class="str">&quot;review_reason&quot;</span>: <span class="str">&quot;check_reply&quot;</span>}
+    <span class="key">if</span> answer <span class="key">in</span> (<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>):
+        row.update(topic=answer, status=<span class="str">&quot;ready&quot;</span>, review_reason=<span class="str">&quot;&quot;</span>)
+    <span class="key">elif</span> answer == <span class="str">&quot;Unclear&quot;</span>:
+        row.update(topic=answer, review_reason=<span class="str">&quot;missing_detail&quot;</span>)
+    <span class="key">elif</span> answer <span class="key">is</span> <span class="key">None</span>:
+        row.update(review_reason=<span class="str">&quot;request_failed_or_skipped&quot;</span>)
+    <span class="key">else</span>:
+        row.update(review_reason=<span class="str">&quot;invalid_label&quot;</span>)
+    <span class="key">return</span> row
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    tickets = inbox()
+    prompts = [question(ticket) <span class="key">for</span> ticket <span class="key">in</span> tickets]
+    answers = collect(prompts)
+    rows = []
+    <span class="key">for</span> ticket, answer <span class="key">in</span> zip(tickets, answers, strict=<span class="key">True</span>):
+        row = make_row(ticket, answer)
+        <span class="builtin">print</span>(row[<span class="str">&quot;ticket_id&quot;</span>], repr(answer), <span class="str">&quot;-&gt;&quot;</span>, row[<span class="str">&quot;status&quot;</span>], row[<span class="str">&quot;review_reason&quot;</span>])
+        rows.append(row)
+    save(rows)</code></pre></div></details><h2 id="prove-a-bad-label-didn-t-erase-a-ticket">Prove a bad label didn’t erase a ticket</h2>
+<p>Check the report from <strong>run 2</strong> with <code>audit.py</code>. Open the file from the second <code>--invalid</code> run, after your edit. T101 should end in <code>invalid_label</code> and T103 in <code>missing_detail</code>. Still see <code>check_reply</code>? Save your edit and rerun the command above. Use the filename you just verified in place of <code>reports/shift-005.csv</code> below. Expect a passing ID check and one wrong topic.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe audit.py reports/shift-005.csv</code></pre></div><div class="output"><b>Expected output</b><pre><code>ID check returned True.
+Check T101 expected Printing
+Correct topics: 3 of 4
+Ready: {&#x27;Network&#x27;: 2}
+Review: [&#x27;T101&#x27;, &#x27;T103&#x27;]
+Hold for review. Check the topics before using the totals.</code></pre></div><p><strong>Run 3 · Use the original saved replies.</strong> The IDs passed but T101 lost a point. Leave your code alone. Replace <code>--invalid</code> with <code>--replay</code> in the command so the program uses the saved <code>Printing</code> reply again.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe classify.py --replay</code></pre></div><p>Use the <code>Saved:</code> filename from this last replay in the next command. Double-check that you picked the new file. The earlier report still contains the test error. Predict the score and the remaining ID on the review list.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe audit.py reports/shift-006.csv</code></pre></div><details><summary>Check your reasoning</summary><p>The valid replay scores 4/4. T103 is still waiting for clarification. <code>Unclear</code> earns a point because the original message really was vague. T101 has a service, so the invalid answer earned zero. Both reports include every original ticket ID exactly once.</p>
+</details><div class="example"><b>Before changing shifts</b><p>Explain to another worker why “all IDs present” and “all requests ready to assign” are different claims.</p>
+</div><div class="pager"><a href="../audit/index.html">← Find a missing ticket</a><a rel="next" class="next" href="../challenge/index.html">Next · Try a new shift →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

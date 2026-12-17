@@ -1,2 +1,13 @@
 # Worked instructor solutions and grading notes stay on course staff machines.
 /instructor-keys/
+
+# Local experiment data, including results from earlier checkouts.
+.s04/
+.tracking/
+reports/
+mlruns/
+mlartifacts/
+.pytest_cache/
+*.sqlite*
+*.db
+*.log

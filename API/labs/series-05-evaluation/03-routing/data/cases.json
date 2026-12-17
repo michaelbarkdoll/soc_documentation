@@ -1,9 +1,0 @@
-[
-  {"id":"Q1","question":"How long should I wait after hitting the gateway rate limit?","passage":"E1","status":429,"route":"limits","reply":"{\"status\":429}","decision":"limits"},
-  {"id":"Q2","question":"What network should I use from my apartment?","passage":"A1","status":null,"route":"network","reply":"{\"status\":null}","decision":"network"},
-  {"id":"Q3","question":"Where can I buy a parking pass on campus?","passage":null,"status":null,"route":"outside","reply":"{\"status\":null}","decision":"network"},
-  {"id":"Q4","question":"Which error does Qwen4 give for medium reasoning effort?","passage":"C1","status":400,"route":"models","reply":"{\"status\":429}","decision":"models"},
-  {"id":"Q5","question":"Which HTTP code can mean my request budget is exhausted?","passage":"E1","status":429,"route":"limits","reply":"{\"status\":\"429\"}","decision":"limits"},
-  {"id":"Q6","question":"What HTTP code indicates a rejected Qwen4 effort of medium?","passage":"C1","status":400,"route":"models","reply":"{\"status\":400,}","decision":"models"},
-  {"id":"Q7","question":"Which HTTP response may indicate overlapping requests?","passage":"E1","status":429,"route":"limits","api_error":"HTTP 503","decision":"limits"}
-]

@@ -1,0 +1,144 @@
+{
+  "name": "Exam desk",
+  "active": false,
+  "nodes": [
+    {
+      "id": "16ec4f44-314e-5379-964b-b936f0d2a9fa",
+      "name": "Run ticket",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "0a85798c-87f2-515f-bf20-d6a0082f6db6",
+      "name": "Ticket",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        202,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"ticket_id\": \"T102\",\n  \"message\": \"Every PC in Cedar lost Wi-Fi. Our exam starts in ten minutes.\",\n  \"exam_blocked\": true,\n  \"attempts\": 0,\n  \"example\": \"normal\",\n  \"review\": false\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "abe14d19-7dc1-5023-914d-393d10c79c93",
+      "name": "Needs staff?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        404,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "e719a438-8a09-5146-b4a0-a9d0fd5210ec",
+              "leftValue": "={{ $json.exam_blocked !== false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2c0a7dd9-76ae-5834-a785-a002dde91ffb",
+      "name": "Priority",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        606,
+        -110
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({ ...$json, queue: \"staff\", reason: \"Check desk policy\" }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "9714cb65-c603-56ca-8f36-6ddc04ecc45d",
+      "name": "Receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        808,
+        -110
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const row = $input.first().json;\nreturn [{json: {...row, sent: false}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Priority": {
+      "main": [
+        [
+          {
+            "node": "Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run ticket": {
+      "main": [
+        [
+          {
+            "node": "Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket": {
+      "main": [
+        [
+          {
+            "node": "Needs staff?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs staff?": {
+      "main": [
+        [
+          {
+            "node": "Priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

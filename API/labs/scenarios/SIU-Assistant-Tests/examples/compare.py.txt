@@ -1,0 +1,35 @@
+"""Score two fictional campus assistants using the same questions."""
+from lab import DECLINE, TEST_IDS, load, report
+
+
+def test_cases(records):
+    return [case for case in records if case["set"] == "test"]
+
+
+def retrieval_ok(case, reply):
+    return reply["found"] == case["source"]
+
+
+def answer_ok(case, reply):
+    if case["source"] is None:
+        return reply["claim"] == DECLINE and reply["cite"] is None
+    return (reply["claim"] == case["expected"]
+            and reply["cite"] == case["source"])
+
+
+def changes(cases):
+    wins = []
+    losses = []
+    for case in cases:
+        before = answer_ok(case, case["current"])
+        after = answer_ok(case, case["upgrade"])
+        if after and not before:
+            wins.append(case["id"])
+        if before and not after:
+            losses.append(case["id"])
+    return wins, losses
+
+
+if __name__ == "__main__":
+    cases = test_cases(load())
+    report(cases, retrieval_ok, answer_ok, all_cases=True, changes=changes)

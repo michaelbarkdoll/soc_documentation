@@ -1,0 +1,145 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>What should the next worker know? · macOS · SIU Scenario 7</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 7<span class="trail-topic"> · Model tuning</span></span></a></li><li aria-current="page"><span><span class="trail-path">macOS · </span>Step 7</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 7 · Model customization with LoRA</div><div class="kicker">macOS</div><strong>Teach a classifier campus vocabulary</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Check the original</a></li><li><a class="step" href="../split/index.html"><i aria-hidden="true">3</i>Separate conversations</a></li><li><a class="step" href="../train/index.html"><i aria-hidden="true">4</i>Train the adapter</a></li><li><a class="step" href="../rank/index.html"><i aria-hidden="true">5</i>Compare two sizes</a></li><li><a class="step" href="../reload/index.html"><i aria-hidden="true">6</i>Save and reload</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">7</i>Test and document</span><div class="sub"><a href="#add-a-test-mode">Add a test mode</a><a href="#check-the-finished-program">Check the finished program</a><a href="#write-a-model-card">Write a model card</a></div></li></ol><div class="support">macOS<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/challenge/index.html">Try step 7 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 7 of 7<span>macOS · 15 min</span></div><h1>What should the next worker know?</h1><p>Use the six tickets you kept aside to grade the saved version. <strong>Finish step 6 first.</strong> Look for <code>adapter.json</code> beside <code>adapt.py</code>. If you’re catching up, run the step 6 program once to create the file.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Ticket-Adapter</code>. Open <code>adapt.py</code> in VS Code. Keep the supplied tickets and model code unchanged.</p>
+<details><summary>Reopen the project in macOS Terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Ticket-Adapter&quot;</code></pre></div></details><details><summary>Check your starting file</summary><p>Compare this with <em><code>adapt.py</code></em> in your project folder. If you need to catch up, save a copy of your work first. Then replace the contents of <code>adapt.py</code> with this example and save with <strong>Command+S</strong>. You can also find this example in <code>examples/saved.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/saved.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Practice adapting a ticket classifier. Run from this project folder.&quot;&quot;&quot;</span>
+<span class="key">import</span> sys
+<span class="key">import</span> tiny_model <span class="key">as</span> model
+
+
+<span class="key">def</span> split(ticket):
+    number = ticket[<span class="str">&quot;thread&quot;</span>]
+    <span class="key">if</span> number &lt;= 6:
+        <span class="key">return</span> <span class="str">&quot;train&quot;</span>
+    <span class="key">if</span> number &lt;= 12:
+        <span class="key">return</span> <span class="str">&quot;validation&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;test&quot;</span>
+
+
+<span class="key">def</span> choose(first, second, valid):
+    <span class="key">if</span> model.count(valid, second) &gt; model.count(valid, first):
+        <span class="key">return</span> second
+    <span class="key">return</span> first
+
+
+<span class="key">def</span> main():
+    options = sys.argv[1:]
+    <span class="key">if</span> options:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Run without options to train. Step 7 adds --test.&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Ticket |&quot;</span>, model.DEMO)
+    <span class="builtin">print</span>(<span class="str">&quot;Base scores |&quot;</span>, model.scores(model.encode(model.DEMO)))
+    <span class="builtin">print</span>(<span class="str">&quot;Base prediction |&quot;</span>, model.predict(model.DEMO))
+    parts = model.groups(split)
+    <span class="key">if</span> parts <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span>
+    valid = parts[<span class="str">&quot;validation&quot;</span>]
+    <span class="builtin">print</span>(<span class="str">&quot;Base validation |&quot;</span>, model.count(valid), <span class="str">&quot;of&quot;</span>, len(valid))
+    first = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=1)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 1 validation |&quot;</span>, model.count(valid, first), <span class="str">&quot;of&quot;</span>, len(valid))
+    <span class="builtin">print</span>(<span class="str">&quot;Adapted prediction |&quot;</span>, model.predict(model.DEMO, first))
+    second = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=2)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 2 validation |&quot;</span>, model.count(valid, second), <span class="str">&quot;of&quot;</span>, len(valid))
+    chosen = choose(first, second, valid)
+    <span class="builtin">print</span>(<span class="str">&quot;Selected rank |&quot;</span>, len(chosen[0]))
+    model.save(chosen)
+    loaded = model.load()
+    <span class="builtin">print</span>(<span class="str">&quot;Same factors |&quot;</span>, loaded == chosen)
+    <span class="builtin">print</span>(<span class="str">&quot;Loaded |&quot;</span>, model.predict(model.DEMO, loaded))
+    <span class="builtin">print</span>(<span class="str">&quot;Off |&quot;</span>, model.predict(model.DEMO))
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    main()</code></pre></div></details><h2 id="add-a-test-mode">Add a test mode</h2>
+<p>Your starter already protects the saved file. At the top of <code>main</code>, <code>options = sys.argv[1:]</code> collects the words after the script name. The command <code>adapt.py --test</code> gives you the list <code>["--test"]</code>. So far, any option makes the program stop. Make two edits to <code>adapt.py</code> so it can read the saved adapter safely.</p>
+<p><strong>1. Test the saved adapter.</strong> Find <code>valid = parts["validation"]</code> inside <code>main</code>. Insert this block immediately above that line. Align the new <code>if</code> with <code>valid</code>. Keep the existing training code.</p>
+<div class="codebox"><div class="bar"><strong>adapt.py · insert before the validation line</strong></div><pre><code>    <span class="key">if</span> options == [<span class="str">&quot;--test&quot;</span>]:
+        loaded = model.load()
+        <span class="builtin">print</span>(<span class="str">&quot;Testing saved rank |&quot;</span>, len(loaded[0]))
+        model.report(parts[<span class="str">&quot;test&quot;</span>], loaded)
+        <span class="key">return</span></code></pre></div>
+<p>For <code>--test</code>, Python loads the saved numbers, scores the six reserved messages and exits <code>main</code> at <code>return</code>. Keep that return indented with <code>model.report</code>. If it lines up with the new <code>if</code>, the program will stop even when you want to train.</p>
+<p><strong>2. Allow only the test option.</strong> Go back to the start of <code>main</code>. Leave <code>options = sys.argv[1:]</code> in place. Replace just <code>if options:</code> and the indented <code>raise SystemExit</code> line beneath it with these two lines.</p>
+<div class="codebox"><div class="bar"><strong>adapt.py · replace the two option-check lines</strong></div><pre><code>    <span class="key">if</span> options <span class="key">and</span> options != [<span class="str">&quot;--test&quot;</span>]:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Use --test alone to test, or no options to train.&quot;</span>)</code></pre></div>
+<p>With no options, the program trains again and replaces <code>adapter.json</code>. With exactly <code>--test</code>, it reads the file and stops before training. A typo such as <code>--Test</code> or an extra word now stops the program before it can change the file.</p>
+<p>Save with <strong>Command+S</strong>. In <strong>macOS Terminal</strong>, copy the entire command below. Check for two hyphens and lowercase <code>--test</code>. Look for <strong>Testing saved rank | 1</strong> and the test scores. If you see <strong>Rank 1 validation</strong>, that was a training run. Check both edits and the command before recording your score.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 adapt.py --test</code></pre></div><div class="output"><b>Last three lines · look for the mistake</b><pre><code>Testing saved rank | 1
+Test | base 3/6 | adapted 5/6
+Miss 18 | My NetID is locked. | predicted Printing | expected Accounts</code></pre></div><p>The adapter got 6/6 on validation but 5/6 on this different group of tickets. Why did it miss ticket 18? The eight words are <code>printer</code>, <code>paper</code>, <code>wifi</code>, <code>internet</code>, <code>login</code>, <code>password</code>, <code>dawgnet</code> and <code>dawgtag</code>. Which appear in “My NetID is locked”?</p>
+<details><summary>Check your explanation</summary><p>None of the eight words appears in “My NetID is locked.” All eight input flags are zero. Both the base scores and the correction are zero, so the first team wins again. A person should review that tie. Once you use this mistake to improve the classifier, you need new unseen tickets to test the revised version.</p>
+</details><details><summary>Compare the finished adapt.py</summary><p>Compare this with <em><code>adapt.py</code></em> in your project folder. If you need to catch up, save a copy of your work first. Then replace the contents of <code>adapt.py</code> with this example and save with <strong>Command+S</strong>. You can also find this example in <code>examples/final.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/final.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Practice adapting a ticket classifier. Run from this project folder.&quot;&quot;&quot;</span>
+<span class="key">import</span> sys
+<span class="key">import</span> tiny_model <span class="key">as</span> model
+
+
+<span class="key">def</span> split(ticket):
+    number = ticket[<span class="str">&quot;thread&quot;</span>]
+    <span class="key">if</span> number &lt;= 6:
+        <span class="key">return</span> <span class="str">&quot;train&quot;</span>
+    <span class="key">if</span> number &lt;= 12:
+        <span class="key">return</span> <span class="str">&quot;validation&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;test&quot;</span>
+
+
+<span class="key">def</span> choose(first, second, valid):
+    <span class="key">if</span> model.count(valid, second) &gt; model.count(valid, first):
+        <span class="key">return</span> second
+    <span class="key">return</span> first
+
+
+<span class="key">def</span> main():
+    options = sys.argv[1:]
+    <span class="key">if</span> options <span class="key">and</span> options != [<span class="str">&quot;--test&quot;</span>]:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Use --test alone to test, or no options to train.&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Ticket |&quot;</span>, model.DEMO)
+    <span class="builtin">print</span>(<span class="str">&quot;Base scores |&quot;</span>, model.scores(model.encode(model.DEMO)))
+    <span class="builtin">print</span>(<span class="str">&quot;Base prediction |&quot;</span>, model.predict(model.DEMO))
+    parts = model.groups(split)
+    <span class="key">if</span> parts <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span>
+    <span class="key">if</span> options == [<span class="str">&quot;--test&quot;</span>]:
+        loaded = model.load()
+        <span class="builtin">print</span>(<span class="str">&quot;Testing saved rank |&quot;</span>, len(loaded[0]))
+        model.report(parts[<span class="str">&quot;test&quot;</span>], loaded)
+        <span class="key">return</span>
+    valid = parts[<span class="str">&quot;validation&quot;</span>]
+    <span class="builtin">print</span>(<span class="str">&quot;Base validation |&quot;</span>, model.count(valid), <span class="str">&quot;of&quot;</span>, len(valid))
+    first = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=1)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 1 validation |&quot;</span>, model.count(valid, first), <span class="str">&quot;of&quot;</span>, len(valid))
+    <span class="builtin">print</span>(<span class="str">&quot;Adapted prediction |&quot;</span>, model.predict(model.DEMO, first))
+    second = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=2)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 2 validation |&quot;</span>, model.count(valid, second), <span class="str">&quot;of&quot;</span>, len(valid))
+    chosen = choose(first, second, valid)
+    <span class="builtin">print</span>(<span class="str">&quot;Selected rank |&quot;</span>, len(chosen[0]))
+    model.save(chosen)
+    loaded = model.load()
+    <span class="builtin">print</span>(<span class="str">&quot;Same factors |&quot;</span>, loaded == chosen)
+    <span class="builtin">print</span>(<span class="str">&quot;Loaded |&quot;</span>, model.predict(model.DEMO, loaded))
+    <span class="builtin">print</span>(<span class="str">&quot;Off |&quot;</span>, model.predict(model.DEMO))
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    main()</code></pre></div></details><h2 id="check-the-finished-program">Check the finished program</h2>
+<p>This command checks the thread split, the tie rule, the saved correction and the test mode. It also checks that a misspelled option stops the run. It leaves your saved adapter alone. A passing result checks your code. You still need to write the model card below.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 check_project.py</code></pre></div><div class="output"><b>Final line</b><pre><code>PASS | Thread split, rank choice, saved adapter, rollback and held-out report.</code></pre></div><details><summary>Something went wrong</summary><p>If <code>adapter.json</code> is missing, compare your program with the finished example and run <code>adapt.py</code> once without the option. Then use <code>adapt.py --test</code>. If the split fails, make sure <code>split</code> uses <code>thread</code>. If training runs during the test, check the indentation of the new <code>return</code>.</p>
+</details><h2 id="write-a-model-card">Write a model card</h2>
+<p>A <strong>model card</strong> tells the next person what you tested and where the model can fail. Open <code>model_card.txt</code> in VS Code. Complete each line using your notes. Use these three prompts for the decisions another worker will need to understand.</p>
+<ul><li><strong>Validation scores and why this rank.</strong> Both ranks scored 6/6. Why did you choose rank 1?</li><li><strong>When a human should check the answer.</strong> All three teams scored zero for ticket 18. Explain why Printing won and who should review the ticket.</li><li><strong>How to turn off the adapter.</strong> Explain how calling <code>model.predict(message)</code> without a second argument restores the original scores.</li></ul>
+<p> Save with <strong>Command+S</strong>.</p>
+<details><summary>Compare a sample card</summary><p><strong>Purpose.</strong> A classroom demonstration of routing fictional help requests to Printing, Network or Accounts.</p>
+<p><strong>Data.</strong> We kept each conversation together. Nine messages trained the adapter, six helped us choose the rank and six more tested the saved version.</p>
+<p><strong>Choice and result.</strong> Both ranks got 6/6 on validation. We kept rank 1 because it learns 11 numbers instead of 22. It got 5/6 on the final test, compared with 3/6 for the frozen model.</p>
+<p><strong>Limits and rollback.</strong> Six test messages are too few to justify automatic routing. NetID was outside our vocabulary and the tie went to Printing. A person should check ties. To return to the base scores, call <code>predict</code> with only the message.</p>
+</details><div class="example"><b>Finish the project</b><p>Keep your adapter.json and model_card.txt together with this project. Explain why six correct validation answers and five correct test answers can both be true.</p>
+</div><div class="pager"><a href="../reload/index.html">← Save and reload</a><a href="#main">Back to the challenge ↑</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

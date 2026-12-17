@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Which passage fits the question? · AlmaLinux 9 desktop · SIU Scenario 4</title>
+<link href="../../style.css?v=ba76bd38a4" rel="stylesheet"><script src="../../guide.js?v=97c9c99460" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 4<span class="trail-topic"> · Campus assistant</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 desktop · </span>Step 3</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 4 · Retrieval and citations</div><div class="kicker">AlmaLinux 9 desktop</div><strong>Build an SIU campus assistant</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Inspect the sources</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">3</i>Find a passage</span><div class="sub"><a href="#count-topic-words">Count topic words</a></div></li><li><a class="step" href="../filter/"><i aria-hidden="true">4</i>Check the source</a></li><li><a class="step" href="../cite/"><i aria-hidden="true">5</i>Cite and compare drafts</a></li><li><a class="step" href="../decline/"><i aria-hidden="true">6</i>Know when to stop</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Try new questions</a></li></ol><div class="support">AlmaLinux 9 desktop<a href="../../../#choose">Change system</a><a href="../../browser/search/">Try step 3 in the browser</a><a href="../../../../downloads/SIU-Campus-Assistant.zip" download="SIU-Campus-Assistant.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 3 of 7<span>AlmaLinux 9 desktop · 10 min</span></div><h1>Which passage fits the question?</h1><p>Your program currently lists four records. In this step you’ll replace that list with <strong>one search result</strong>. A result is only a candidate, a passage worth checking. The first search will pick a retired source on purpose.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Campus-Assistant</code>. In VS Code, edit only <strong><code>assistant.py</code></strong>. Keep <code>sources.json</code> and the files in <code>examples</code> unchanged.</p>
+<details><summary>Reopen the project in AlmaLinux terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Campus-Assistant&quot;</code></pre></div></details><details><summary>Check your starting file</summary><p>Compare this with <strong><code>assistant.py</code></strong> beside <code>sources.json</code>. If you need to catch up, save a copy of your work, then replace the contents of <code>assistant.py</code> with this example. Save with <strong>Ctrl+S</strong>. The same example is in <code>examples/start.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/start.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Build a local assistant for a small set of Morris Library questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> practice <span class="key">import</span> DECLINE, run, words
+
+
+<span class="key">def</span> answer(question, sources):
+    lines = []
+    <span class="key">for</span> source <span class="key">in</span> sources:
+        status = <span class="str">&quot;active&quot;</span> <span class="key">if</span> source[<span class="str">&quot;active&quot;</span>] <span class="key">else</span> <span class="str">&quot;inactive&quot;</span>
+        lines.append(source[<span class="str">&quot;id&quot;</span>] + <span class="str">&quot; | &quot;</span> + status + <span class="str">&quot; | &quot;</span> + source[<span class="str">&quot;text&quot;</span>])
+    <span class="key">return</span> <span class="str">&quot;\n&quot;</span>.join(lines)
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(answer)</code></pre></div></details><h2 id="count-topic-words">Count topic words</h2>
+<p>Return to the original question, “Can three of us reserve a study room for three hours?” R0 and R1 both have the tags <code>study</code> and <code>room</code>. Each matching tag earns one point. Both room passages score two and the others score zero. If the program keeps the first card to reach two points, which ID do you expect? Write down your prediction.</p>
+<p><strong>In <code>assistant.py</code></strong>, select from <code>def answer(question, sources):</code> through <code>return &quot;\n&quot;.join(lines)</code>. Replace that entire function with the two functions below. The first chooses a passage. The second decides what to print. Keep the import at the top and the <code>if __name__</code> block at the bottom.</p>
+<div class="codebox"><div class="bar"><strong>assistant.py · replace the original answer function</strong></div><pre><code><span class="key">def</span> retrieve(question, sources):
+    terms = words(question)
+    best = <span class="key">None</span>
+    best_score = 0
+    <span class="key">for</span> source <span class="key">in</span> sources:
+        score = 0
+        <span class="key">for</span> tag <span class="key">in</span> source[<span class="str">&quot;tags&quot;</span>]:
+            <span class="key">if</span> tag <span class="key">in</span> terms:
+                score += 1
+        <span class="key">if</span> score &gt; best_score:
+            best = source
+            best_score = score
+    <span class="key">return</span> best
+
+
+<span class="key">def</span> answer(question, sources):
+    source = retrieve(question, sources)
+    <span class="key">if</span> source <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span> DECLINE
+    <span class="key">return</span> source[<span class="str">&quot;id&quot;</span>] + <span class="str">&quot; | &quot;</span> + source[<span class="str">&quot;text&quot;</span>]</code></pre></div><p>Follow the question through the loops.</p>
+<ol>
+<li><code>words(question)</code> returns a list of lowercase words. The outer loop visits one source at a time. <code>score = 0</code> gives each source a fresh count.</li>
+<li>The inner loop checks each tag once. For the room question it finds “study” and then “room”. <code>score += 1</code> adds a point for a match.</li>
+<li><code>best</code> changes only when the score is <strong>higher</strong>. R0 gets 2 points first. R1 also gets 2, so the comparison <code>2 &gt; 2</code> is false. R0 stays in the lead. If no tag matches, <code>best</code> stays <code>None</code>.</li>
+<li><code>answer</code> asks <code>retrieve</code> for a passage. If there’s no match, <code>DECLINE</code> supplies a message directing the student to library staff.</li>
+</ol>
+<p><strong>Save with Ctrl+S.</strong> Run the usual command in <strong>AlmaLinux terminal</strong>. Look at the last line.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 assistant.py</code></pre></div><div class="output"><b>Deliberately wrong source · the first tie went to R0</b><pre><code>R0 | All rooms have a two-hour limit.</code></pre></div><p><strong>Seeing R0 here means you reproduced the problem.</strong> Your search found the right topic, but the first match is a retired note. Leave the data in place. You’ll fix the search in step 4.</p>
+<h3>Try a question with no topic</h3>
+<p>The <code>--ask</code> option lets you test a local question. Keep the quotation marks around it so the terminal passes the whole sentence to Python. Predict which tag matches “Can I reserve one?” Run the command and read the last line.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 assistant.py --ask &quot;Can I reserve one?&quot;</code></pre></div><div class="output"><b>Last line · no matching tag</b><pre><code>I don&#x27;t have a source for that question. Please check with library staff.</code></pre></div><details><summary>Compare both functions after step 3</summary><p>Compare this with <strong><code>assistant.py</code></strong> beside <code>sources.json</code>. If you need to catch up, save a copy of your work, then replace the contents of <code>assistant.py</code> with this example. Save with <strong>Ctrl+S</strong>. The same example is in <code>examples/search.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/search.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Build a local assistant for a small set of Morris Library questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> practice <span class="key">import</span> DECLINE, run, words
+
+
+<span class="key">def</span> retrieve(question, sources):
+    terms = words(question)
+    best = <span class="key">None</span>
+    best_score = 0
+    <span class="key">for</span> source <span class="key">in</span> sources:
+        score = 0
+        <span class="key">for</span> tag <span class="key">in</span> source[<span class="str">&quot;tags&quot;</span>]:
+            <span class="key">if</span> tag <span class="key">in</span> terms:
+                score += 1
+        <span class="key">if</span> score &gt; best_score:
+            best = source
+            best_score = score
+    <span class="key">return</span> best
+
+
+<span class="key">def</span> answer(question, sources):
+    source = retrieve(question, sources)
+    <span class="key">if</span> source <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span> DECLINE
+    <span class="key">return</span> source[<span class="str">&quot;id&quot;</span>] + <span class="str">&quot; | &quot;</span> + source[<span class="str">&quot;text&quot;</span>]
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(answer)</code></pre></div></details><div class="example"><b>Check your prediction</b><p>If you changed the order of the records, could the first answer change? Would that make the search reliable?</p>
+</div><div class="pager"><a href="../setup/">← Inspect the sources</a><a rel="next" class="next" href="../filter/">Next · Check the source →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

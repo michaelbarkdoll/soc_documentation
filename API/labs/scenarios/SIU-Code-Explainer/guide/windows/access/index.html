@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Can your program reach Qwen4? · Windows 11 · SIU Series 0</title>
+<link href="../../style.css" rel="stylesheet">
+<script src="../../guide.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header>
+<div class="shell">
+<nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Series 0 · Getting started</div><strong>Build a code explainer</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Set up your workspace</a></li><li><a class="step" href="../run/index.html"><i aria-hidden="true">3</i>Run the example and the explainer</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">4</i>Check your connection</span><div class="sub"><a href="#install-the-client-in-this-project">Install the client in this project</a><a href="#read-the-connection-code">Read the connection code</a><a href="#run-or-import">What runs when you start siu.py?</a><a href="#check-your-access-with-siu-py">Check your access with siu.py</a></div></li><li><a class="step" href="../ask/index.html"><i aria-hidden="true">5</i>Ask Qwen4 to explain</a></li><li><a class="step" href="../check/index.html"><i aria-hidden="true">6</i>Check the explanation</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Try a new problem</a></li></ol><div class="support">Windows 11<a href="../../../START-HERE.html#choose">Change system</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 4 of 7<span>Windows 11 · 8–12 min</span></div><h1>Can your program reach Qwen4?</h1><p>First, install the Python package that talks to the gateway. Then, if you have a key, ask the gateway which models you can use. That check sends a request for names only. Your Python code stays on your computer.</p>
+<p><strong>No key today?</strong> Follow the installation steps until the version check prints <code>3.68.0</code>. You’ll need that package to run the cancel test in Step 5. Read the connection example, skip <strong>Check your access with siu.py</strong> and choose Next at the bottom of this page.</p>
+<p><strong>Working folder</strong> · <code>$HOME\Downloads\SIU-Code-Explainer</code>. If you just opened <strong>Windows PowerShell</strong>, enter the folder with this command.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Code-Explainer&quot;</code></pre></div><h2 id="install-the-client-in-this-project">Install the client in this project</h2>
+<p>A <strong>client</strong> is a package that lets Python talk to the gateway. The next command creates a <strong>virtual environment</strong>. Think of it as a folder named <code>.venv</code> that keeps this project’s Python packages separate from your other work. Run the command once inside the project folder.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 -m venv .venv</code></pre></div><p>The command may finish silently. Use <code>.\.venv\Scripts\python.exe</code> to run this project’s Python. Install the <code>openai</code> client, which supports the SIU gateway’s request format.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe -m pip install openai==3.68.0</code></pre></div><p>Once installation finishes, run this check with the same project Python. The last line should show just the package version.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe -c &quot;import openai; print(openai.__version__)&quot;</code></pre></div><div class="output"><b>Expected output</b><pre><code>3.68.0</code></pre></div><p>If you see <code>ModuleNotFoundError</code>, Python couldn’t find the package. Compare the start of the install and check commands. Both must use the Python in <code>.venv</code>.</p>
+<h2 id="read-the-connection-code">Read the connection code</h2>
+<p>Open <strong>siu.py</strong> in VS Code. Leave it unchanged. <code>MODEL</code> identifies the version of Qwen4 to request. <code>connect()</code> returns a client configured with your key and the SIU gateway address. The client makes its first request when you ask for the model list.</p>
+<div class="codebox"><div class="bar"><strong>siu.py · where requests go</strong></div><pre><code>    <span class="key">return</span> OpenAI(
+        base_url=<span class="str">&quot;https://api.cs.siu.edu/v1&quot;</span>,
+        api_key=key,
+        timeout=45,
+        max_retries=0,
+    )</code></pre></div><details><summary>Read the complete siu.py and see how it handles your key</summary><p><code>connect()</code> checks for <code>SIU_AI_KEY</code> in your environment. If it’s missing or blank, <code>getpass</code> prompts privately. The program stops if it can’t hide your input. The client uses a 45-second network timeout and leaves retries to you.</p>
+<div class="codebox"><div class="bar"><strong>siu.py · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;SIU connection settings. Run this file to check model access.&quot;&quot;&quot;</span>
+<span class="key">from</span> getpass <span class="key">import</span> getpass, GetPassWarning
+<span class="key">import</span> os
+<span class="key">import</span> sys
+<span class="key">import</span> warnings
+
+<span class="key">from</span> openai <span class="key">import</span> APIError, OpenAI
+
+MODEL = <span class="str">&quot;Qwen4-35B-A3B-128K&quot;</span>
+
+
+<span class="key">def</span> connect():
+    key = os.getenv(<span class="str">&quot;SIU_AI_KEY&quot;</span>, <span class="str">&quot;&quot;</span>).strip()
+    <span class="key">if</span> <span class="key">not</span> key:
+        <span class="key">if</span> <span class="key">not</span> sys.stdin.isatty():
+            <span class="key">raise</span> SystemExit(<span class="str">&quot;Open an interactive terminal to enter the key.&quot;</span>)
+        <span class="key">with</span> warnings.catch_warnings():
+            warnings.simplefilter(<span class="str">&quot;error&quot;</span>, GetPassWarning)
+            <span class="key">try</span>:
+                key = getpass(<span class="str">&quot;SIU API key (hidden): &quot;</span>).strip()
+            <span class="key">except</span> (GetPassWarning, EOFError):
+                <span class="key">raise</span> SystemExit(<span class="str">&quot;Private input unavailable. No request sent.&quot;</span>) <span class="key">from</span> <span class="key">None</span>
+    <span class="key">if</span> <span class="key">not</span> key:
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;No key supplied. No request sent.&quot;</span>)
+    <span class="key">return</span> OpenAI(
+        base_url=<span class="str">&quot;https://api.cs.siu.edu/v1&quot;</span>,
+        api_key=key,
+        timeout=45,
+        max_retries=0,
+    )
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    client = connect()
+    <span class="key">try</span>:
+        catalog = client.models.list()
+    <span class="key">except</span> APIError <span class="key">as</span> error:
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;Catalog request failed: &quot;</span> + <span class="builtin">type</span>(error).__name__) <span class="key">from</span> <span class="key">None</span>
+
+    names = [model.id <span class="key">for</span> model <span class="key">in</span> catalog.data]
+    <span class="key">if</span> MODEL <span class="key">not</span> <span class="key">in</span> names:
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;SIU replied, but this key cannot see &quot;</span> + MODEL)
+    <span class="builtin">print</span>(<span class="str">&quot;Available:&quot;</span>, MODEL)</code></pre></div></details><h2 id="run-or-import">What runs when you start siu.py?</h2><p>Find the following block at the bottom of <strong>siu.py</strong>. Read the first line as “Run this check when I start this file directly.”</p>
+<div class="codebox"><div class="bar"><strong>siu.py · the model-list check</strong></div><pre><code><span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    client = connect()
+    <span class="key">try</span>:
+        catalog = client.models.list()
+    <span class="key">except</span> APIError <span class="key">as</span> error:
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;Catalog request failed: &quot;</span> + <span class="builtin">type</span>(error).__name__) <span class="key">from</span> <span class="key">None</span>
+
+    names = [model.id <span class="key">for</span> model <span class="key">in</span> catalog.data]
+    <span class="key">if</span> MODEL <span class="key">not</span> <span class="key">in</span> names:
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;SIU replied, but this key cannot see &quot;</span> + MODEL)
+    <span class="builtin">print</span>(<span class="str">&quot;Available:&quot;</span>, MODEL)</code></pre></div><p>When you run <code>siu.py</code> directly, Python sets <code>__name__</code> inside that file to <code>&quot;__main__&quot;</code>. The condition is true, so Python runs the indented code.</p>
+<p><code>connect()</code> prepares the client. <code>client.models.list()</code> then requests the model list from <code>https://api.cs.siu.edu/v1/models</code>. The program looks for <code>MODEL</code> in the returned IDs.</p>
+<h2 id="check-your-access-with-siu-py">Check your access with siu.py</h2>
+<p><strong>Using saved replies?</strong> Skip to Step 5 now.</p>
+<p><strong>Checking a live connection?</strong> Connect on campus or through the <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">SIU VPN</a>. Your <strong>API key</strong> is a private credential the gateway uses to check your access. See the <a href="https://soc.siu.edu/resources/ai-api-gateway.php">School of Computing gateway guide</a> if you need one.</p>
+<p>Use a private terminal and stop screen sharing. Run the command below. Wait for <code>SIU API key (hidden)</code> before pasting your key and pressing Enter. Nothing appears as you type. Never put the key in code, in a command or on this page.</p>
+<p>If your terminal already has a nonblank <code>SIU_AI_KEY</code> <strong>environment variable</strong>, a named value passed to programs, the client uses it automatically. You can complete the lab with the hidden prompt alone.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe siu.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>Available: Qwen4-35B-A3B-128K</code></pre></div><div class="tip"><b>What did you prove?</b><p>The gateway accepted your key and returned a list containing <code>Qwen4-35B-A3B-128K</code>. You haven’t sent any code to Qwen4 yet.</p>
+</div><details><summary>Something went wrong</summary><ul>
+<li><strong>No such file</strong> or <strong>path not found</strong> — check you’re in the project folder. Look for <code>siu.py</code>. If <code>.venv</code> is missing, return to Step 4 and repeat the commands under <strong>Install the client in this project</strong>, including the version check.</li>
+<li><strong>ModuleNotFoundError</strong> — run the version check in step 4. Confirm the command starts with the project’s Python.</li>
+<li><strong>AuthenticationError</strong> — check your assigned key. If <code>SIU_AI_KEY</code> is set, the hidden prompt is skipped. Check with your SIU contact if you’re unsure whose key is configured.</li>
+<li><strong>APIConnectionError</strong> or <strong>APITimeoutError</strong> — verify the campus connection or VPN. Check <a href="https://api.cs.siu.edu/soc/status">SIU model status</a>, then retry once.</li>
+<li><strong>RateLimitError</strong> — wait before trying again. Avoid running the same request repeatedly.</li>
+<li><strong>Key cannot see Qwen4</strong> — ask your gateway contact whether your key has access. The rest of the exercise uses the exact ID shown above.</li>
+</ul>
+</details><div class="pager"><a href="../run/index.html">← Run the example and the explainer</a><a class="next" rel="next" href="../ask/index.html">Next · Ask Qwen4 to explain →</a></div></main>
+</div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a></footer>
+</body></html>

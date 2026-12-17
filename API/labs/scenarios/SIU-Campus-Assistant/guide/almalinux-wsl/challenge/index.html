@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Would you let a classmate use it? · AlmaLinux 9 in WSL 2 · SIU Scenario 4</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 4<span class="trail-topic"> · Campus assistant</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 in WSL 2 · </span>Step 7</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 4 · Retrieval and citations</div><div class="kicker">AlmaLinux 9 in WSL 2</div><strong>Build an SIU campus assistant</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Inspect the sources</a></li><li><a class="step" href="../search/index.html"><i aria-hidden="true">3</i>Find a passage</a></li><li><a class="step" href="../filter/index.html"><i aria-hidden="true">4</i>Check the source</a></li><li><a class="step" href="../cite/index.html"><i aria-hidden="true">5</i>Cite and compare drafts</a></li><li><a class="step" href="../decline/index.html"><i aria-hidden="true">6</i>Know when to stop</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">7</i>Try new questions</span><div class="sub"><a href="#run-the-nine-checks">Run the nine checks</a><a href="#compare-the-words-in-order">Compare the words in order</a><a href="#test-a-source-change">Test a source change</a><a href="#give-a-recommendation">Give a recommendation</a></div></li></ol><div class="support">AlmaLinux 9 in WSL 2<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/challenge/index.html">Try step 7 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 7 of 7<span>AlmaLinux 9 in WSL 2 · 15 min</span></div><h1>Would you let a classmate use it?</h1><p>Before sharing your assistant, try a mix of questions. A good test checks both the answers you expect and the ones the program should decline.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Campus-Assistant</code>. In VS Code, edit only <strong><code>assistant.py</code></strong>. Keep <code>sources.json</code> and the files in <code>examples</code> unchanged.</p>
+<details><summary>Reopen the project in AlmaLinux WSL terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Campus-Assistant&quot;</code></pre></div></details><details><summary>Check your starting file</summary><p>Compare this with <strong><code>assistant.py</code></strong> beside <code>sources.json</code>. If you need to catch up, save a copy of your work, then replace the contents of <code>assistant.py</code> with this example. Save with <strong>Ctrl+S</strong>. The same example is in <code>examples/guarded.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/guarded.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Build a local assistant for a small set of Morris Library questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> practice <span class="key">import</span> DECLINE, run, words
+
+
+<span class="key">def</span> retrieve(question, sources):
+    terms = words(question)
+    best = <span class="key">None</span>
+    best_score = 0
+    <span class="key">for</span> source <span class="key">in</span> sources:
+        <span class="key">if</span> <span class="key">not</span> source[<span class="str">&quot;active&quot;</span>]:
+            <span class="key">continue</span>
+        score = 0
+        <span class="key">for</span> tag <span class="key">in</span> source[<span class="str">&quot;tags&quot;</span>]:
+            <span class="key">if</span> tag <span class="key">in</span> terms:
+                score += 1
+        <span class="key">if</span> score &gt; best_score:
+            best = source
+            best_score = score
+    <span class="key">return</span> best
+
+
+<span class="key">def</span> answer(question, sources):
+    source = retrieve(question, sources)
+    <span class="key">if</span> source <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span> DECLINE
+    <span class="key">if</span> question <span class="key">not</span> <span class="key">in</span> source[<span class="str">&quot;questions&quot;</span>]:
+        <span class="key">return</span> DECLINE
+    <span class="key">return</span> f&quot;{source[<span class="str">&#x27;text&#x27;</span>]} [{source[<span class="str">&#x27;id&#x27;</span>]}]\n{source[<span class="str">&#x27;url&#x27;</span>]}&quot;
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(answer)</code></pre></div></details><h2 id="run-the-nine-checks">Run the nine checks</h2>
+<p>Run the command below <strong>before editing</strong>. The supplied test compares the complete response with the expected passage and URL, or with the decline message. Expect eight of nine checks to pass on this first run. Read the ID after <code>FAIL</code> as the source the test expected. Compare it with the next line to see what the assistant actually returned.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>python3.12 assistant.py --test</code></pre></div><div class="output"><b>Expected first attempt · the last three lines</b><pre><code>FAIL L1 | CAN I RESERVE A SEMESTER LAPTOP
+Got: I don&#x27;t have a source for that question. Please check with library staff.
+8 of 9 checks passed.</code></pre></div><p>Find the reviewed question in L1, <code>Can I reserve a semester laptop?</code> Compare it with the failed question. The student used capitals and left out the question mark. The tag search found <code>laptop</code>, but the second check compared the original strings character by character.</p>
+<h2 id="compare-the-words-in-order">Compare the words in order</h2>
+<p>In <code>assistant.py</code> find <code>if question not in source[&quot;questions&quot;]:</code> inside <code>answer</code>. Replace <strong>that one line</strong> with the two lines below. Keep its indented <code>return DECLINE</code> immediately below the new <code>if</code>.</p>
+<div class="codebox"><div class="bar"><strong>assistant.py · replace the question check</strong></div><pre><code>    approved = [words(item) <span class="key">for</span> item <span class="key">in</span> source[<span class="str">&quot;questions&quot;</span>]]
+    <span class="key">if</span> words(question) <span class="key">not</span> <span class="key">in</span> approved:</code></pre></div><p>The first line is a <strong>list comprehension</strong>, a compact loop. For each approved question, it saves the result of <code>words(item)</code>. The second line applies the same cleanup to the new question before comparing.</p><p>Both versions of the laptop question become <code>[&quot;can&quot;, &quot;i&quot;, &quot;reserve&quot;, &quot;a&quot;, &quot;semester&quot;, &quot;laptop&quot;]</code>. Differences in capitalization, spacing and the final question mark disappear. Word order and numbers still matter.</p><p>Compare the reviewed question <code>Can three of us reserve a study room for three hours?</code> with <code>Can our team reserve three hours?</code> from the browser quiz. A person can explain when R1 allows three hours. Even after your edit, the program declines the second wording because those words don’t match a reviewed question.</p>
+<p>Save and rerun the checks. Look for nine passes. A decline counts as a pass when the source cannot support an answer. If the laptop case still fails, check that you applied the same word cleanup to both the student’s question and each reviewed question.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>python3.12 assistant.py --test</code></pre></div><div class="output"><b>Last line after the edit</b><pre><code>9 of 9 checks passed.</code></pre></div><details><summary>Compare the finished assistant.py</summary><p>Compare this with <strong><code>assistant.py</code></strong> beside <code>sources.json</code>. If you need to catch up, save a copy of your work, then replace the contents of <code>assistant.py</code> with this example. Save with <strong>Ctrl+S</strong>. The same example is in <code>examples/final.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/final.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Build a local assistant for a small set of Morris Library questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> practice <span class="key">import</span> DECLINE, run, words
+
+
+<span class="key">def</span> retrieve(question, sources):
+    terms = words(question)
+    best = <span class="key">None</span>
+    best_score = 0
+    <span class="key">for</span> source <span class="key">in</span> sources:
+        <span class="key">if</span> <span class="key">not</span> source[<span class="str">&quot;active&quot;</span>]:
+            <span class="key">continue</span>
+        score = 0
+        <span class="key">for</span> tag <span class="key">in</span> source[<span class="str">&quot;tags&quot;</span>]:
+            <span class="key">if</span> tag <span class="key">in</span> terms:
+                score += 1
+        <span class="key">if</span> score &gt; best_score:
+            best = source
+            best_score = score
+    <span class="key">return</span> best
+
+
+<span class="key">def</span> answer(question, sources):
+    source = retrieve(question, sources)
+    <span class="key">if</span> source <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span> DECLINE
+    approved = [words(item) <span class="key">for</span> item <span class="key">in</span> source[<span class="str">&quot;questions&quot;</span>]]
+    <span class="key">if</span> words(question) <span class="key">not</span> <span class="key">in</span> approved:
+        <span class="key">return</span> DECLINE
+    <span class="key">return</span> f&quot;{source[<span class="str">&#x27;text&#x27;</span>]} [{source[<span class="str">&#x27;id&#x27;</span>]}]\n{source[<span class="str">&#x27;url&#x27;</span>]}&quot;
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(answer)</code></pre></div></details><h2 id="test-a-source-change">Test a source change</h2>
+<p>Run the final checker. It repeats the nine cases, then changes R1’s text in a temporary copy in memory. It checks that the reply uses that revision. Next it retires R1 in the copy and checks that the assistant declines instead of falling back to R0. Your <code>sources.json</code> stays intact.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>python3.12 check_project.py</code></pre></div><div class="output"><b>Final two lines</b><pre><code>9 of 9 checks passed.
+PASS | Active sources, citations, revisions and declines.</code></pre></div><details><summary>Something went wrong</summary><p>If the first run passes only a few checks, compare <code>assistant.py</code> with the complete file above. Keep <code>return DECLINE</code> one indentation level inside each <code>if</code>. If a source is missing, restore <code>sources.json</code> from the ZIP and test again.</p>
+</details><h2 id="give-a-recommendation">Give a recommendation</h2>
+<p>Read the question in the command below. Predict whether it needs a policy or a live count. Run it and compare your prediction with the reply. Would you let a classmate rely on this program for every library question?</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>python3.12 assistant.py --ask &quot;Is a laptop available right now?&quot;</code></pre></div><details><summary>Check your recommendation</summary><p>The assistant should decline. L1 describes borrowing rules but has no live inventory. This program can point students to specific policies. Different wording can still fail, and staff have to keep the summaries current. For a real visit, check the library’s current guidance or ask staff.</p>
+</details><p><strong>One last check.</strong> Think back to <a href="../cite/index.html#compare-gateway-drafts">the Step 5 comparison</a>. Name a claim you could support only after adding the retrieved passage. Why can’t either draft tell you whether a room is free? Say whether you used live replies or saved examples.</p><div class="example"><b>Finish the project</b><p>Explain one case that needs a citation, one case that needs a decline and one wording change your tests now accept. Keep assistant.py and the passing results. You can close the terminal.</p>
+</div><div class="pager"><a href="../decline/index.html">← Know when to stop</a><a href="#main">Back to the challenge ↑</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

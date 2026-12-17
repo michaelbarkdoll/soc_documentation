@@ -1,7 +1,0 @@
-[
-  {"id":"R1","question":"I need access from my apartment.","target":"A1","before":["A2","A1","B1","B2"],"indices":[1,0,3,2]},
-  {"id":"R2","question":"How do I list the available models?","target":"B1","before":["B1","A2","D2","A1"],"indices":[1,0,2,3]},
-  {"id":"R3","question":"Which response may mean my budget is exhausted?","target":"E1","before":["C2","C1","B1","E1"],"indices":[3,1,2,0]},
-  {"id":"R4","question":"Which reasoning levels are allowed for Qwen4?","target":"C1","before":["D2","C2","B1","A1"],"indices":[1,0,2,3]},
-  {"id":"R5","question":"Where can I buy a parking pass on campus?","target":"NONE","before":["A1","A2","B1","B2"],"indices":[0,2,1,3]}
-]

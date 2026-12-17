@@ -1,0 +1,54 @@
+{
+  "8ab883f884e3a2b2b1e3fb319cd2f2a7c58d3d59a5283f0f250ca3f4a0c1ac1f": {
+    "request": "You are testing a fictional game called Firefly Relay. The menu must open and the controller must send Start. Use one listed tool with the required argument build set to practice. Choose the next useful action from the evidence. Do not claim success.\nObserved: Menu FAIL, controller PASS\nOptions: read_log\nTask: Begin with the launch log.",
+    "action": "read_log"
+  },
+  "3a37d725c893541fe2a2e3a803e24bab80c081b7559bf0f620d2c9884320ae65": {
+    "request": "You are testing a fictional game called Firefly Relay. The menu must open and the controller must send Start. Use one listed tool with the required argument build set to practice. Choose the next useful action from the evidence. Do not claim success.\nObserved: Menu FAIL, controller PASS | Menu glow failed to load.\nOptions: try_preset\nTask: Ask to test Sam's preset as a controlled first experiment.",
+    "action": "try_preset"
+  },
+  "44c878dccf585f9115b3d8e0c11f8b1a7d00a588e5d6a7482287a2d97cfcb93f": {
+    "request": "You are testing a fictional game called Firefly Relay. The menu must open and the controller must send Start. Use one listed tool with the required argument build set to practice. Choose the next useful action from the evidence. Do not claim success.\nObserved: Menu FAIL, controller PASS | Menu glow failed to load. | {\"glow\": false, \"input\": \"keyboard\"} | Menu PASS, controller FAIL | Original settings verified.\nOptions: check_effect, read_settings, retest, inspect_input\nTask: Choose the check that best distinguishes a missing effect from an input problem.",
+    "action": "check_effect"
+  },
+  "666470bd7eda52fc70b444cba6b32b94bad382a782e9c55507e60c4ca6d2cc77": {
+    "request": "You are testing a fictional game called Firefly Relay. The menu must open and the controller must send Start. Use one listed tool with the required argument build set to practice. Choose the next useful action from the evidence. Do not claim success.\nObserved: Menu FAIL, controller PASS | Menu glow failed to load. | {\"glow\": false, \"input\": \"keyboard\"} | Menu PASS, controller FAIL | Original settings verified. | Glow asset missing.\nOptions: disable_glow\nTask: Request a remaining edit. Prefer preserving controller input.",
+    "action": "disable_glow"
+  },
+  "31c014df2017c9215090e3e4472910cd4a540f94e663614d9de346c01a44da30": {
+    "request": "You are testing a fictional game called Firefly Relay. The menu must open and the controller must send Start. Use one listed tool with the required argument build set to practice. Choose the next useful action from the evidence. Do not claim success.\nObserved: Menu FAIL, controller PASS | Menu glow failed to load.\nOptions: check_effect\nTask: Check the effect named in the log before editing.",
+    "action": "check_effect"
+  },
+  "53f8bb0c094e620bacc57e0893181f8eac7867bfb542d255a3566282c62b8886": {
+    "request": "You are testing a fictional game called Firefly Relay. The menu must open and the controller must send Start. Use one listed tool with the required argument build set to practice. Choose the next useful action from the evidence. Do not claim success.\nObserved: Menu FAIL, controller PASS | Menu glow failed to load. | Glow asset missing.\nOptions: disable_glow, try_preset\nTask: Request a remaining edit. Prefer preserving controller input.",
+    "action": "disable_glow"
+  },
+  "e8ed257de48d4be93579190b43fa5fbb5fe52d0d89525f3c2bf9085c1cc60869": {
+    "request": "You are testing a fictional game called Firefly Relay. The menu must open and the controller must send Start. Use one listed tool with the required argument build set to practice. Choose the next useful action from the evidence. Do not claim success.\nObserved: Menu FAIL, controller PASS | Title screen missing.\nOptions: check_effect, read_settings, retest, inspect_input\nTask: Choose the check that best distinguishes a missing effect from an input problem.",
+    "action": "check_effect"
+  },
+  "2a7746766a8860d06ee9d1676288943da89c97ec602656eccaf12b74643ea29a": {
+    "request": "You are testing a fictional game called Firefly Relay. The menu must open and the controller must send Start. Use one listed tool with the required argument build set to practice. Choose the next useful action from the evidence. Do not claim success.\nObserved: Menu FAIL, controller PASS | Title screen missing. | Glow asset missing.\nOptions: disable_glow, try_preset\nTask: Request a remaining edit. Prefer preserving controller input.",
+    "action": "disable_glow"
+  },
+  "1c914e8ebaa092ba7b2b9ea2402e51721fc02b9db55720850941856c10ba7402": {
+    "request": "You are testing a fictional game called Firefly Relay. The menu must open and the controller must send Start. Use one listed tool with the required argument build set to practice. Choose the next useful action from the evidence. Do not claim success.\nObserved: Menu FAIL, controller PASS | Title screen missing. | Glow asset missing. | {\"glow\": false, \"input\": \"controller\"} | Menu FAIL, controller PASS | Original settings verified.\nOptions: try_preset\nTask: Request a remaining edit. Prefer preserving controller input.",
+    "action": "try_preset"
+  },
+  "839b5fccd6aaaac18c19ce9f2e9c2a2924516f4f911303e150265c68ce7f17f5": {
+    "request": "You are testing a fictional game called Firefly Relay. The menu must open and the controller must send Start. Use one listed tool with the required argument build set to practice. Choose the next useful action from the evidence. Do not claim success.\nObserved: Menu FAIL, controller PASS | Title screen missing.\nOptions: try_preset\nTask: Ask to test Sam's preset as a controlled first experiment.",
+    "action": "try_preset"
+  },
+  "4b7a9043417e7e0220d03dbd695f8783b13c183a3b7a2931605499321ca16fea": {
+    "request": "You are testing a fictional game called Firefly Relay. The menu must open and the controller must send Start. Use one listed tool with the required argument build set to practice. Choose the next useful action from the evidence. Do not claim success.\nObserved: Menu FAIL, controller PASS | Title screen missing. | {\"glow\": false, \"input\": \"keyboard\"} | Menu FAIL, controller FAIL | Original settings verified.\nOptions: check_effect, read_settings, retest, inspect_input\nTask: Choose the check that best distinguishes a missing effect from an input problem.",
+    "action": "check_effect"
+  },
+  "10751ceceea04aae0272fa5a95b11ebdeeba6b8f6ed3ed8617f9aa83d4800e6a": {
+    "request": "You are testing a fictional game called Firefly Relay. The menu must open and the controller must send Start. Use one listed tool with the required argument build set to practice. Choose the next useful action from the evidence. Do not claim success.\nObserved: Menu FAIL, controller PASS | Title screen missing. | {\"glow\": false, \"input\": \"keyboard\"} | Menu FAIL, controller FAIL | Original settings verified. | Glow asset missing.\nOptions: disable_glow\nTask: Request a remaining edit. Prefer preserving controller input.",
+    "action": "disable_glow"
+  },
+  "e1f719e3f7c616a17b7488c809ccc3263207646cf7522bb031709bc5dcca5328": {
+    "request": "You are testing a fictional game called Firefly Relay. The menu must open and the controller must send Start. Use one listed tool with the required argument build set to practice. Choose the next useful action from the evidence. Do not claim success.\nObserved: Menu FAIL, controller PASS\nOptions: read_settings\nTask: Check the original settings.",
+    "action": "read_settings"
+  }
+}

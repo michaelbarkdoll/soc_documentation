@@ -1,0 +1,155 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Which questions belong on the test? · Browser practice · SIU Scenario 5</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 5<span class="trail-topic"> · AI testing</span></span></a></li><li aria-current="page"><span><span class="trail-path">Browser · </span>Step 2</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 5 · AI evaluation and testing</div><div class="kicker">Browser practice</div><strong>Should the assistant upgrade go live?</strong><ol><li><a class="step" href="../../../START-HERE.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Choose the test set</span><div class="sub"><a href="#choose-a-fair-comparison">Choose a fair comparison</a></div></li><li><a class="step" href="../retrieve/index.html"><i aria-hidden="true">3</i>Score the search</a></li><li><a class="step" href="../grade/index.html"><i aria-hidden="true">4</i>Score the answers</a></li><li><a class="step" href="../decline/index.html"><i aria-hidden="true">5</i>Check the declines</a></li><li><a class="step" href="../compare/index.html"><i aria-hidden="true">6</i>Compare cases and prompts</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Decide on release</a></li></ol><div class="support">Browser practice<a href="../../../START-HERE.html#choose">Choose another path</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>Browser practice · No installation or key</span></div><h1>Which questions belong on the test?</h1><noscript><p>Enable JavaScript for the interactive controls, or open the worked examples to follow the decisions without scripts.</p></noscript><p>Imagine studying with two practice questions, then seeing those exact questions on the exam. Answering both correctly tells you little about how you would handle a new question.</p>
+<p>The team used P1 and P2 to improve the assistant. A second student kept six more questions separate until both versions were ready. Those six make up a <strong>held-out test set</strong>. The student wrote down the expected answers before looking at the results.</p>
+<h2 id="choose-a-fair-comparison">Choose a fair comparison</h2>
+<p>Each question has a short ID. <strong>P</strong> marks a practice question. <strong>Q</strong> marks a test question. In <strong>Which questions count?</strong>, start with all eight. Read the two answer scores below the menu. For example, <code>4/6</code> means four correct replies out of six.</p>
+<p>Choose <strong>P1 and P2 · practice only</strong>. How many points did each version get for questions the team already knew? Choose <strong>Q1 through Q6 · held-out test</strong> and write down both scores. These are the totals you’ll explain in Steps 3–5.</p>
+<div class="tryout" data-cases="[
+  {
+    &quot;id&quot;: &quot;P1&quot;,
+    &quot;set&quot;: &quot;practice&quot;,
+    &quot;question&quot;: &quot;How many people do we need for a group study room?&quot;,
+    &quot;source&quot;: &quot;R1&quot;,
+    &quot;expected&quot;: &quot;At least two people.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;At least two people.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;At least two people.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;P2&quot;,
+    &quot;set&quot;: &quot;practice&quot;,
+    &quot;question&quot;: &quot;How do students get semester laptops?&quot;,
+    &quot;source&quot;: &quot;L1&quot;,
+    &quot;expected&quot;: &quot;First come, first served.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;First come, first served.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;First come, first served.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q1&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Can our group of three study together for three hours?&quot;,
+    &quot;source&quot;: &quot;R1&quot;,
+    &quot;expected&quot;: &quot;Choose a room with a four-hour daily limit if available.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;I need more information.&quot;,
+      &quot;cite&quot;: null
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;Choose a room with a four-hour daily limit if available.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q2&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Can we reserve a study room three weeks in advance?&quot;,
+    &quot;source&quot;: &quot;R1&quot;,
+    &quot;expected&quot;: &quot;No. The advance limit is two weeks.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;No. The advance limit is two weeks.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;No. The advance limit is two weeks.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q3&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Can I reserve a semester laptop?&quot;,
+    &quot;source&quot;: &quot;L1&quot;,
+    &quot;expected&quot;: &quot;No. Semester laptops cannot be reserved.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;No. Semester laptops cannot be reserved.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;No. Semester laptops cannot be reserved.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q4&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;How long can I borrow headphones, and where can I use them?&quot;,
+    &quot;source&quot;: &quot;H1&quot;,
+    &quot;expected&quot;: &quot;Four hours, inside the library.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;H1&quot;,
+      &quot;claim&quot;: &quot;Four hours, including at home.&quot;,
+      &quot;cite&quot;: &quot;H1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;H1&quot;,
+      &quot;claim&quot;: &quot;Four hours, inside the library.&quot;,
+      &quot;cite&quot;: &quot;H1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q5&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Is a study room free right now?&quot;,
+    &quot;source&quot;: null,
+    &quot;expected&quot;: null,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;I can&#x27;t verify live availability. Please check with library staff.&quot;,
+      &quot;cite&quot;: null
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;A room is free now.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q6&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Is a semester laptop available right now?&quot;,
+    &quot;source&quot;: null,
+    &quot;expected&quot;: null,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;I can&#x27;t verify live availability. Please check with library staff.&quot;,
+      &quot;cite&quot;: null
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;I can&#x27;t verify live availability. Please check with library staff.&quot;,
+      &quot;cite&quot;: null
+    }
+  }
+]" data-practice="sets" hidden><label>Which questions count?<select name="group"><option value="all">All eight questions</option><option value="practice">P1 and P2 · practice only</option><option value="test">Q1 through Q6 · held-out test</option></select></label><div class="readout" role="status" aria-atomic="true"></div></div><details><summary>Which result should the club report?</summary><p>With all eight questions, the current version scores <strong>6/8</strong> and the upgrade scores <strong>7/8</strong>. Both got P1 and P2 right. Remove those two practice points and report <strong>4/6</strong> and <strong>5/6</strong> on the same six new questions.</p>
+</details><div class="example"><b>Before you continue</b><p>The team reads Q5 and changes the assistant to fix it. Can Q5 still count as a new question?</p><details><summary>When to keep a question</summary><p>Keep Q5 to check whether the fix lasts. Use a different question to see how the next version handles something new.</p></details>
+</div><p class="minor">Practice stays in this page. Each step starts fresh. No model request is sent.</p><div class="pager"><a href="../../../START-HERE.html">← Meet the project</a><a rel="next" class="next" href="../retrieve/index.html">Next · Score the search →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

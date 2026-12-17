@@ -1,0 +1,220 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Why did a login ticket go to Printing? · AlmaLinux 9 in WSL 2 · SIU Scenario 7</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 7<span class="trail-topic"> · Model tuning</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 in WSL 2 · </span>Step 2</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 7 · Model customization with LoRA</div><div class="kicker">AlmaLinux 9 in WSL 2</div><strong>Teach a classifier campus vocabulary</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Check the original</span><div class="sub"><a href="#set-up-your-workspace">Set up your workspace</a><a href="#try-the-original-classifier">Try the original classifier</a><a href="#find-the-reason-for-printing">Find the reason for Printing</a></div></li><li><a class="step" href="../split/index.html"><i aria-hidden="true">3</i>Separate conversations</a></li><li><a class="step" href="../train/index.html"><i aria-hidden="true">4</i>Train the adapter</a></li><li><a class="step" href="../rank/index.html"><i aria-hidden="true">5</i>Compare two sizes</a></li><li><a class="step" href="../reload/index.html"><i aria-hidden="true">6</i>Save and reload</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Test and document</a></li></ol><div class="support">AlmaLinux 9 in WSL 2<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/setup/index.html">Try step 2 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>AlmaLinux 9 in WSL 2 · 10 min plus setup</span></div><h1>Why did a login ticket go to Printing?</h1><p><strong>Your goal</strong> · Find out why the program sends DawgTag to Printing. Then teach it with examples and check whether its predictions improve on new messages. This project runs in Python without an API key.</p>
+<h2 id="set-up-your-workspace">Set up your workspace</h2>
+<p>Enter commands in <strong>AlmaLinux WSL terminal</strong>, one line at a time. Wait for the prompt to return before entering the next command. Answer any questions in the same window. Boxes labeled with filenames show code. Output boxes show what to expect.</p>
+<h3>Check Python</h3>
+<p>Open the <strong>AlmaLinux 9</strong> profile in Windows Terminal. Use this Linux terminal for all the project commands. If you haven’t installed Windows Subsystem for Linux (WSL) yet, open the setup instructions below first. Check for Python 3.12.x.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>python3.12 --version</code></pre></div><details><summary>Install Python, set up AlmaLinux 9 in WSL 2 or get VS Code</summary><h3>Find your Linux installation in Windows</h3>
+<p>Windows Subsystem for Linux (WSL) runs Linux inside Windows. Each Linux
+installation is called a distribution. We’ll use Windows to open the editor
+and AlmaLinux to run Python.</p>
+<p>Open <strong>Start → Windows PowerShell</strong> and check for WSL and any
+distributions you already have.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>wsl --version
+wsl --list --verbose</code></pre></div>
+<p><strong>Already have AlmaLinux 9 on WSL 2?</strong> Look for <strong>2</strong>
+in its VERSION column. In the next command replace <code>SIU-Alma9-Labs</code>
+with the exact name from your list, including when you reopen it later. Then
+skip to <strong>Check Python in AlmaLinux</strong>.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>wsl -d SIU-Alma9-Labs --cd ~</code></pre></div>
+<h3>Set up WSL 2 for the first time</h3>
+<p>The new installation below uses an x64 Windows 11 PC. Check <strong>Settings →
+System → About → System type</strong>. Allow 12 GB of free space and a possible
+restart. Press <strong>Ctrl+Shift+Esc</strong>, then choose <strong>Performance →
+CPU</strong>. Look for <strong>Virtualization: Enabled</strong>. If disabled,
+consult <a href="https://learn.microsoft.com/en-us/windows/wsl/troubleshooting">Microsoft’s
+WSL troubleshooting guide</a> or your administrator.</p>
+<p>If WSL is already installed, skip this command. Otherwise save your work,
+search Start for Windows PowerShell, choose <strong>Run as administrator</strong>
+and install only the Windows feature. Restart if prompted.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>wsl --install --no-distribution</code></pre></div>
+<p>Back in a <strong>regular Windows PowerShell</strong> window, update WSL.
+Check that the name <code>SIU-Alma9-Labs</code> is unused and that the last
+command returns <code>False</code>. If either is in use, choose a different
+name and folder throughout these instructions. Leave existing systems intact.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>wsl --update
+wsl --list --verbose
+Test-Path &quot;$HOME\SIU-WSL9&quot;</code></pre></div>
+<h3>Install a separate copy of AlmaLinux 9</h3>
+<p>Open the <a href="https://github.com/AlmaLinux/wsl-images/releases/tag/v9.9.20261116.0">AlmaLinux
+9.9 WSL release</a> in Windows. Under <strong>Assets</strong>, save
+<code>AlmaLinux-9.9_x64_20261116.0.wsl</code> in Downloads. Leave the file unopened.
+In PowerShell, check the file’s SHA-256 fingerprint. This value is calculated from
+the contents of the download. A mismatch means you have a different file.
+<code>Set-Location</code> opens Downloads under your Windows home folder
+(<code>$HOME</code>). <code>$labFile</code> stores the filename for reuse.
+<code>Get-FileHash</code> calculates the fingerprint.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads&quot;
+$labFile = &#x27;.\AlmaLinux-9.9_x64_20261116.0.wsl&#x27;
+(Get-FileHash $labFile -Algorithm SHA256).Hash</code></pre></div>
+<p>For this exact file, compare all 64 characters with the fingerprint from
+the <a href="https://github.com/microsoft/WSL/blob/master/distributions/DistributionInfo.json">Microsoft
+WSL catalog</a>. Uppercase and lowercase letters mean the same thing.
+Stop if the file or fingerprint differs.</p>
+<p><strong>Expected fingerprint</strong><br><code>bfb570358d90c4beec777913944652be5725ad7fa4e883d1678b113182e449d1</code></p>
+<p>Use the same PowerShell window so <code>$labFile</code> still refers to
+your download. The first two lines collect the installation options in a list.
+<code>+=</code> adds more options. <code>@labOptions</code> passes them to
+WSL to give the new system a name and a separate disk folder.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>$labOptions = @(&#x27;--name&#x27;, &#x27;SIU-Alma9-Labs&#x27;, &#x27;--version&#x27;, &#x27;2&#x27;)
+$labOptions += @(&#x27;--location&#x27;, &quot;$HOME\SIU-WSL9&quot;, &#x27;--no-launch&#x27;)
+wsl --install --from-file $labFile @labOptions
+wsl --list --verbose</code></pre></div>
+<p>Find <code>SIU-Alma9-Labs</code> with VERSION 2. A state of Stopped is fine.
+If <code>--from-file</code> is unrecognized, update WSL and restart Windows.
+Start the distribution from PowerShell.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>wsl -d SIU-Alma9-Labs</code></pre></div>
+<p>Create your own lowercase username and a private Linux password. Retype it
+when prompted. The password stays hidden. This login belongs to your Linux
+installation and is separate from your SIU account. From here, you’re in Linux.</p>
+
+<h3>Check Python in AlmaLinux</h3>
+<p>Run these commands in the <strong>AlmaLinux terminal</strong>.
+<code>cd ~</code> moves you to your Linux home folder. <code>cat</code> shows
+the contents of the file naming your AlmaLinux release. <code>whoami</code>
+shows your login and <code>pwd</code> prints your current folder.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>cd ~
+cat /etc/almalinux-release
+whoami
+pwd</code></pre></div>
+<p>Look for AlmaLinux 9, your own username and a path like <code>/home/learner</code>.
+If the login is <code>root</code>, return to your usual account before continuing.</p>
+<p>Linux bundles software into packages. <code>rpm -q</code> checks which
+of the named packages are installed. Python runs your program and <code>pip</code>
+installs Python packages. The remaining tools let VS Code connect to Linux.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>rpm -q python3.12 python3.12-pip tar gzip libstdc++</code></pre></div>
+<p>Skip installation if every package shows a version. If any are missing, use the
+following command on a machine you administer. On a managed computer, ask the
+administrator to install the missing packages.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>sudo dnf install python3.12 python3.12-pip tar gzip libstdc++</code></pre></div>
+<p><code>dnf install</code> downloads and installs the named packages.
+<code>sudo</code> requests administrator privileges for this command.
+Enter your Linux password if prompted. It stays hidden as you type. Review
+the package list and press <strong>y</strong> then <strong>Enter</strong> to proceed.
+Check both tools below. <code>-m pip</code> runs the installer belonging to this Python version.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>python3.12 --version
+python3.12 -m pip --version</code></pre></div>
+<p>Expect <code>Python 3.12</code> with a patch number on the first line and
+<code>python 3.12</code> on the pip line. Keep using <code>python3.12</code>
+for this guide. Leave the system’s default Python in place.</p>
+
+<h3>Connect your Windows editor to Linux</h3>
+<p>Leave the AlmaLinux terminal open. On the Windows side, use VS Code.</p>
+
+<p>If Visual Studio Code (VS Code) is already installed, open it from Start.
+Otherwise, go to <strong>Settings → System → About → System type</strong>.
+On the <a href="https://code.visualstudio.com/download">VS Code download page</a>,
+choose <strong>Windows → User Installer</strong> for x64 or Arm64 to match your PC.
+Run the installer, keep <strong>Add to PATH</strong> selected so your terminal can find the editor, and choose
+<strong>Install → Finish</strong>. Open Visual Studio Code from Start.</p>
+
+<ol>
+<li>In VS Code choose <strong>View → Extensions</strong>. Search for
+<code>@id:ms-vscode-remote.remote-wsl</code>. Select <strong>WSL</strong> by
+Microsoft and choose <strong>Install</strong>.</li>
+<li>Press <strong>F1</strong>, choose <strong>WSL: Connect to WSL using Distro</strong>
+and select your AlmaLinux distribution. Wait for the first connection to finish.</li>
+<li>Check the lower-left corner for <strong>WSL</strong> and your distribution name.
+In this window <strong>File → Open Folder</strong> should show Linux paths
+such as <code>/home/learner</code>. If Windows drive letters appear,
+<a href="https://code.visualstudio.com/docs/remote/wsl">reconnect to WSL</a>.</li>
+</ol></details><p><strong>You already have the project.</strong> Follow these pages from the extracted folder. Keep the examples and guide together.</p>
+<p>Your extracted folder should be <code>$HOME/SIU-Ticket-Adapter</code>.</p>
+<details><summary>Where should I put this folder?</summary><ol>
+<li>Download <code>SIU-Ticket-Adapter.zip</code> in Windows. In the AlmaLinux terminal, enter <code>cd</code> on its own and then <code>explorer.exe .</code> including the space and final dot. This opens your <strong>Linux</strong> home folder in File Explorer.</li>
+<li>Make a folder named <code>SIU-Ticket-Adapter</code> there. In a second Explorer window, open the downloaded ZIP. Copy <strong>everything inside</strong> it into the Linux folder.</li>
+<li>Open VS Code with the WSL extension connected to AlmaLinux. Check for <strong>WSL</strong> at bottom left. Use your Windows browser for the pages you open.</li>
+</ol>
+</details><h3>Check the folder</h3>
+<p>In <strong>AlmaLinux WSL terminal</strong>, go to the folder and list its contents. Keep <code>$HOME</code> as written. It stands for your home folder.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Ticket-Adapter&quot;
+pwd
+ls</code></pre></div><p>Look for <strong><code>adapt.py</code></strong>, <code>check_project.py</code> and <code>START-HERE.html</code> together. If you see another <code>SIU-Ticket-Adapter</code> folder inside this folder, open the inner folder and move its contents into <code>$HOME/SIU-Ticket-Adapter</code>. Check the listing again. Keep this terminal open.</p>
+<p>In <strong>Visual Studio Code → File → Open Folder</strong>, open <strong>SIU-Ticket-Adapter</strong> in your home folder. Select <strong>adapt.py</strong> in the Explorer panel. Your editor and terminal should show the same project. In WSL, copy the path printed by <code>pwd</code> into <strong>Open Folder</strong>. If you see Windows drives, reconnect VS Code to WSL first.</p>
+<h3>Files you’ll use</h3>
+<ul>
+<li><strong><code>adapt.py</code></strong> contains the classifier settings and functions you’ll change.</li>
+<li><strong><code>tickets.json</code></strong> holds 21 fictional messages with the team that should receive each one.</li>
+<li><strong><code>tiny_model.py</code></strong> provides the scoring and training math. You can leave it unchanged.</li>
+<li><strong><code>model_card.txt</code></strong> is a blank form for recording your results and limits in Step 7.</li>
+<li><strong><code>examples</code></strong> has working versions for comparison. Use <strong><code>check_project.py</code></strong> at the end.</li>
+</ul>
+
+<p>Keep <strong>AlmaLinux WSL terminal</strong> open at <code>$HOME/SIU-Ticket-Adapter</code>.</p>
+<h2 id="try-the-original-classifier">Try the original classifier</h2>
+<p><strong>Run the starter before changing anything.</strong> In <strong>AlmaLinux WSL terminal</strong>, enter this command. A <strong>classifier</strong> chooses one label for each message. In this exercise DawgTag questions belong to Accounts and DawgNet questions belong to Network. All tickets are fictional.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>python3.12 adapt.py</code></pre></div><div class="output"><b>Expected first run · both problems are intentional</b><pre><code>Ticket | My DawgTag stopped working.
+Base scores | [0, 0, 0]
+Base prediction | Printing
+Overlap | threads 1, 2, 3</code></pre></div><h2 id="find-the-reason-for-printing">Find the reason for Printing</h2>
+<p>Read the scores from left to right as <strong>Printing, Network, Accounts</strong>. A higher score wins. The original classifier, called the <strong>base model</strong>, checks for eight words. Each word counts once even if you repeat it.</p>
+<div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Words found</th>
+<th scope="col">Points per word</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>printer</code>, <code>paper</code></td>
+<td>2 for Printing</td>
+</tr>
+<tr>
+<td><code>wifi</code>, <code>internet</code></td>
+<td>2 for Network</td>
+</tr>
+<tr>
+<td><code>login</code>, <code>password</code></td>
+<td>2 for Accounts</td>
+</tr>
+<tr>
+<td><code>dawgnet</code>, <code>dawgtag</code></td>
+<td>0 for every team</td>
+</tr>
+</tbody>
+</table></div>
+<p>The program ignores capitalization. It recognizes the word DawgTag, but nobody gave it any points. With three zero scores, Python picks the first team in the list. <strong>Printing is a tie result.</strong> There is no printing clue in the message.</p>
+<p>The last line, <strong>Overlap | threads 1, 2, 3</strong>, is expected. A thread is a conversation. This message means some questions and their follow-ups went into different groups. The starter stops here. In Step 3 you’ll keep each conversation together before training.</p>
+<details><summary>Read the starter program</summary><p>Compare this with <em><code>adapt.py</code></em> in your project folder. If you need to catch up, save a copy of your work first. Then replace the contents of <code>adapt.py</code> with this example and save with <strong>Ctrl+S</strong>. You can also find this example in <code>examples/start.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/start.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Practice adapting a ticket classifier. Run from this project folder.&quot;&quot;&quot;</span>
+<span class="key">import</span> sys
+<span class="key">import</span> tiny_model <span class="key">as</span> model
+
+
+<span class="key">def</span> split(ticket):
+    number = ticket[<span class="str">&quot;id&quot;</span>]
+    <span class="key">if</span> number &lt;= 6:
+        <span class="key">return</span> <span class="str">&quot;train&quot;</span>
+    <span class="key">if</span> number &lt;= 12:
+        <span class="key">return</span> <span class="str">&quot;validation&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;test&quot;</span>
+
+
+<span class="key">def</span> main():
+    options = sys.argv[1:]
+    <span class="key">if</span> options:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Run without options to train. Step 7 adds --test.&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Ticket |&quot;</span>, model.DEMO)
+    <span class="builtin">print</span>(<span class="str">&quot;Base scores |&quot;</span>, model.scores(model.encode(model.DEMO)))
+    <span class="builtin">print</span>(<span class="str">&quot;Base prediction |&quot;</span>, model.predict(model.DEMO))
+    parts = model.groups(split)
+    <span class="key">if</span> parts <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span>
+    valid = parts[<span class="str">&quot;validation&quot;</span>]
+    <span class="builtin">print</span>(<span class="str">&quot;Base validation |&quot;</span>, model.count(valid), <span class="str">&quot;of&quot;</span>, len(valid))
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    main()</code></pre></div></details><details><summary>Something went wrong</summary><p>If Python cannot find <code>adapt.py</code>, check the folder listed above. Keep <code>adapt.py</code>, <code>tiny_model.py</code> and <code>tickets.json</code> together. The project needs only Python’s standard library.</p>
+</details><div class="example"><b>Predict another score</b><p>What scores would “My wifi dropped” get? How about “DawgNet dropped”?</p><details><summary>Check your prediction</summary><p>Wifi gives Network two points, so the scores are [0, 2, 0]. DawgNet earns [0, 0, 0]. The second message goes to Printing because the program breaks a tie by choosing the first team.</p></details>
+</div><div class="pager"><a href="../read/index.html">← Meet the project</a><a rel="next" class="next" href="../split/index.html">Next · Separate conversations →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

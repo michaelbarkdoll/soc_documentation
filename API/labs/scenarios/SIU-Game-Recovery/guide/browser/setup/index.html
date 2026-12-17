@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>What can you learn from the launch log? · Browser practice · SIU Scenario 3</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 3<span class="trail-topic"> · Game repair</span></span></a></li><li aria-current="page"><span><span class="trail-path">Browser · </span>Step 2</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 3 · LangChain, LangGraph and LangSmith</div><div class="kicker">Browser practice</div><strong>Recover a broken game build</strong><ol><li><a class="step" href="../../../START-HERE.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Request and run a tool</span><div class="sub"><a href="#try-two-rounds">Try two rounds</a></div></li><li><a class="step" href="../approve/index.html"><i aria-hidden="true">3</i>Pause for approval</a></li><li><a class="step" href="../rollback/index.html"><i aria-hidden="true">4</i>Catch a regression</a></li><li><a class="step" href="../investigate/index.html"><i aria-hidden="true">5</i>Try one change</a></li><li><a class="step" href="../trace/index.html"><i aria-hidden="true">6</i>Compare two runs</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Test a new build</a></li></ol><div class="support">Browser practice<a href="../../../START-HERE.html#choose">Choose another path</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>Browser practice · No installation or key</span></div><h1>What can you learn from the launch log?</h1><noscript><p>Interactive controls need JavaScript. You can still follow each case and open the worked answers below.</p></noscript><p>The game opens to a black screen. Its menu test fails, but its controller test passes. That test only checks whether the game recognizes Start. It can pass even when the screen is blank. A <strong>log</strong> is a note the game writes about what happened during launch. How could Qwen4, the language model, ask for that note?</p>
+<p>A <strong>tool</strong> is a function Python can run for the model. Qwen4 can see the test scores and the name of one available tool. Can it tell what the log says just by requesting the tool? Look for the moment the answer first appears.</p>
+<h2 id="try-two-rounds">Try two rounds</h2>
+<ol>
+<li>In <strong>Offer one tool</strong>, leave <strong>Read the log</strong> selected. Choose <strong>Show request</strong> to enable the <strong>Run tool</strong> button. Find <code>Requested: read_log</code>. The model has named a function. The log is still hidden.</li>
+<li>Choose <strong>Run tool</strong>. Read the new line starting with <code>Observed</code>. Write down the name of the failed effect. Changing tools clears this result.</li>
+<li>Select <strong>Read settings</strong>. Choose <strong>Show request</strong> again. Check that the name changed to <code>read_settings</code>, then choose <strong>Run tool</strong>. Was the failed effect turned on?</li>
+</ol>
+<p>Use the buttons below for both rounds. They show saved examples. To see the two results side by side, open <strong>Compare both rounds</strong>.</p>
+<div class="tryout" data-activity="tools" hidden><label>Offer one tool<select name="tool"><option value="read_log">Read the log</option><option value="read_settings">Read settings</option></select></label><button type="button" name="request">Show request</button><button type="button" name="invoke">Run tool</button><div class="readout" role="status" aria-atomic="true"></div></div><details><summary>Compare both rounds</summary><div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Requested function</th>
+<th scope="col">Result after you run it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read_log</code></td>
+<td>Menu glow failed to load.</td>
+</tr>
+<tr>
+<td><code>read_settings</code></td>
+<td>Glow is on and input is set to controller.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The log tells you <strong>what failed</strong>. Glow is a visual effect around the menu. In the second result, <strong>true</strong> means the game was trying to use that effect. The input setting tells you which control to keep working. Which of these two tools actually changed the game?</p>
+</details><details><summary>How does this map to first_tool.py?</summary><p>The live program waits for <code>send</code> before it asks Qwen4. Offline replay reads the saved choice and skips that prompt. Both modes print <code>Requested</code> and wait for <code>run</code>. Then Python calls the function and prints the result beside <code>Observed</code>. It ends there, without sending that result back to the model.</p>
+<div class="codebox"><div class="bar"><strong>Python · the request and the action</strong></div><pre><code>action = choose(client, tools, options, prompt)
+<span class="builtin">print</span>(<span class="str">&quot;Requested:&quot;</span>, action, TARGET)
+<span class="key">if</span> <span class="builtin">input</span>(<span class="str">&quot;Type run to execute the tool: &quot;</span>).strip() == <span class="str">&quot;run&quot;</span>:
+    <span class="builtin">print</span>(<span class="str">&quot;Observed:&quot;</span>, tools[action].invoke(TARGET))</code></pre></div></details><p class="minor">This practice uses fictional examples on this page. No model request is sent. Each step starts with a fresh example.</p><div class="pager"><a href="../../../START-HERE.html">← Meet the project</a><a rel="next" class="next" href="../approve/index.html">Next · Pause for approval →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

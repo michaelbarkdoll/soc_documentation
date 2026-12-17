@@ -1,0 +1,20 @@
+"""Score two fictional campus assistants using the same questions."""
+from lab import DECLINE, TEST_IDS, load, report
+
+
+def test_cases(records):
+    return [case for case in records if case["set"] == "test"]
+
+
+def retrieval_ok(case, reply):
+    return reply["found"] == case["source"]
+
+
+def answer_ok(case, reply):
+    return (reply["claim"] == case["expected"]
+            and reply["cite"] == case["source"])
+
+
+if __name__ == "__main__":
+    cases = test_cases(load())
+    report(cases, retrieval_ok, answer_ok)

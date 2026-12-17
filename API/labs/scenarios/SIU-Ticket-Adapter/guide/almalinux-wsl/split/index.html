@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Which tickets belong together? · AlmaLinux 9 in WSL 2 · SIU Scenario 7</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 7<span class="trail-topic"> · Model tuning</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 in WSL 2 · </span>Step 3</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 7 · Model customization with LoRA</div><div class="kicker">AlmaLinux 9 in WSL 2</div><strong>Teach a classifier campus vocabulary</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Check the original</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">3</i>Separate conversations</span><div class="sub"><a href="#keep-a-conversation-together">Keep a conversation together</a></div></li><li><a class="step" href="../train/index.html"><i aria-hidden="true">4</i>Train the adapter</a></li><li><a class="step" href="../rank/index.html"><i aria-hidden="true">5</i>Compare two sizes</a></li><li><a class="step" href="../reload/index.html"><i aria-hidden="true">6</i>Save and reload</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Test and document</a></li></ol><div class="support">AlmaLinux 9 in WSL 2<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/split/index.html">Try step 3 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 3 of 7<span>AlmaLinux 9 in WSL 2 · 10 min</span></div><h1>Which tickets belong together?</h1><p>A reply to an old ticket can repeat almost the same words. If the model studies the original and you grade it on the reply, it can look better than it is. This problem is called <strong>data leakage</strong>.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Ticket-Adapter</code>. Open <code>adapt.py</code> in VS Code. Keep the supplied tickets and model code unchanged.</p>
+<details><summary>Reopen the project in AlmaLinux WSL terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Ticket-Adapter&quot;</code></pre></div></details><details><summary>Check your starting file</summary><p>Compare this with <em><code>adapt.py</code></em> in your project folder. If you need to catch up, save a copy of your work first. Then replace the contents of <code>adapt.py</code> with this example and save with <strong>Ctrl+S</strong>. You can also find this example in <code>examples/start.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/start.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Practice adapting a ticket classifier. Run from this project folder.&quot;&quot;&quot;</span>
+<span class="key">import</span> sys
+<span class="key">import</span> tiny_model <span class="key">as</span> model
+
+
+<span class="key">def</span> split(ticket):
+    number = ticket[<span class="str">&quot;id&quot;</span>]
+    <span class="key">if</span> number &lt;= 6:
+        <span class="key">return</span> <span class="str">&quot;train&quot;</span>
+    <span class="key">if</span> number &lt;= 12:
+        <span class="key">return</span> <span class="str">&quot;validation&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;test&quot;</span>
+
+
+<span class="key">def</span> main():
+    options = sys.argv[1:]
+    <span class="key">if</span> options:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Run without options to train. Step 7 adds --test.&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Ticket |&quot;</span>, model.DEMO)
+    <span class="builtin">print</span>(<span class="str">&quot;Base scores |&quot;</span>, model.scores(model.encode(model.DEMO)))
+    <span class="builtin">print</span>(<span class="str">&quot;Base prediction |&quot;</span>, model.predict(model.DEMO))
+    parts = model.groups(split)
+    <span class="key">if</span> parts <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span>
+    valid = parts[<span class="str">&quot;validation&quot;</span>]
+    <span class="builtin">print</span>(<span class="str">&quot;Base validation |&quot;</span>, model.count(valid), <span class="str">&quot;of&quot;</span>, len(valid))
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    main()</code></pre></div></details><h2 id="keep-a-conversation-together">Keep a conversation together</h2>
+<p>Look at two entries from <code>tickets.json</code>. The <strong>id</strong> identifies one message. The <strong>thread</strong> identifies the conversation. The <strong>label</strong> is the team that should receive it.</p>
+<div class="output"><b>Read only · an original ticket and a follow-up</b><pre><code>{&quot;id&quot;: 2, &quot;thread&quot;: 2, &quot;text&quot;: &quot;DawgNet drops every minute.&quot;, &quot;label&quot;: &quot;Network&quot;}
+{&quot;id&quot;: 20, &quot;thread&quot;: 2, &quot;text&quot;: &quot;DawgNet dropped again.&quot;, &quot;label&quot;: &quot;Network&quot;}</code></pre></div><p>Read the two records above. Ticket 20 follows up on ticket 2. In <code>split</code>, the starter compares 20 with the cutoffs 6 and 12. Since 20 is above both, that reply goes into the test group. Trace the same comparisons using the thread number, 2. Where would both messages go?</p>
+<div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Thread numbers</th>
+<th scope="col">Group</th>
+<th scope="col">What you may use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–6</td>
+<td>Training</td>
+<td>Learn new scores from the labels.</td>
+</tr>
+<tr>
+<td>7–12</td>
+<td>Validation</td>
+<td>Compare two versions and choose one.</td>
+</tr>
+<tr>
+<td>13–18</td>
+<td>Test</td>
+<td>Grade the chosen version at the end.</td>
+</tr>
+</tbody>
+</table></div>
+<p>These ranges were set in advance for this exercise. In VS Code, find <code>def split(ticket):</code> in <code>adapt.py</code>. Replace only the line <code>number = ticket[&quot;id&quot;]</code> with the following line. Include the four leading spaces.</p>
+<div class="codebox"><div class="bar"><strong>adapt.py · replace one line inside split</strong></div><pre><code>    number = ticket[<span class="str">&quot;thread&quot;</span>]</code></pre></div><p>Save with <strong>Ctrl+S</strong> and run again in <strong>AlmaLinux WSL terminal</strong>.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>python3.12 adapt.py</code></pre></div><div class="output"><b>Last two lines · the overlap warning should disappear</b><pre><code>Split | train 9 | validation 6 | test 6
+Base validation | 4 of 6</code></pre></div><p>The overlap warning should disappear. If you still see it, check that the line you saved reads the thread number. Six training conversations contain nine messages because three have follow-ups.</p>
+<p>Write down the three group sizes and the original validation result, 4 of 6. This is your <strong>baseline</strong>. In Step 4 you’ll compare the trained model on those same six validation tickets. Save the six test tickets for Step 7.</p>
+<details><summary>Compare the corrected split</summary><p>Compare this with <em><code>adapt.py</code></em> in your project folder. If you need to catch up, save a copy of your work first. Then replace the contents of <code>adapt.py</code> with this example and save with <strong>Ctrl+S</strong>. You can also find this example in <code>examples/split.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/split.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Practice adapting a ticket classifier. Run from this project folder.&quot;&quot;&quot;</span>
+<span class="key">import</span> sys
+<span class="key">import</span> tiny_model <span class="key">as</span> model
+
+
+<span class="key">def</span> split(ticket):
+    number = ticket[<span class="str">&quot;thread&quot;</span>]
+    <span class="key">if</span> number &lt;= 6:
+        <span class="key">return</span> <span class="str">&quot;train&quot;</span>
+    <span class="key">if</span> number &lt;= 12:
+        <span class="key">return</span> <span class="str">&quot;validation&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;test&quot;</span>
+
+
+<span class="key">def</span> main():
+    options = sys.argv[1:]
+    <span class="key">if</span> options:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Run without options to train. Step 7 adds --test.&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Ticket |&quot;</span>, model.DEMO)
+    <span class="builtin">print</span>(<span class="str">&quot;Base scores |&quot;</span>, model.scores(model.encode(model.DEMO)))
+    <span class="builtin">print</span>(<span class="str">&quot;Base prediction |&quot;</span>, model.predict(model.DEMO))
+    parts = model.groups(split)
+    <span class="key">if</span> parts <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span>
+    valid = parts[<span class="str">&quot;validation&quot;</span>]
+    <span class="builtin">print</span>(<span class="str">&quot;Base validation |&quot;</span>, model.count(valid), <span class="str">&quot;of&quot;</span>, len(valid))
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    main()</code></pre></div></details><div class="example"><b>Before training</b><p>Why should both messages in thread 2 belong to training? What decision will you make using validation?</p>
+</div><div class="pager"><a href="../setup/index.html">← Check the original</a><a rel="next" class="next" href="../train/index.html">Next · Train the adapter →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

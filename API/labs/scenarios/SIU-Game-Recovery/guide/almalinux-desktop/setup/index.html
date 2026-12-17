@@ -1,0 +1,289 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>What can a model learn from a game log? · AlmaLinux 9 desktop · SIU Scenario 3</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 3<span class="trail-topic"> · Game repair</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 desktop · </span>Step 2</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 3 · LangChain, LangGraph and LangSmith</div><div class="kicker">AlmaLinux 9 desktop</div><strong>Recover a broken game build</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Give Qwen4 a tool</span><div class="sub"><a href="#set-up-your-workspace">Set up your workspace</a><a href="#test-the-original-build">Test the original build</a><a href="#offer-one-narrow-tool">Run 1 · Read the launch log</a><a href="#ask-for-different-evidence">Run 2 · Check the settings</a></div></li><li><a class="step" href="../approve/index.html"><i aria-hidden="true">3</i>Pause for approval</a></li><li><a class="step" href="../rollback/index.html"><i aria-hidden="true">4</i>Catch a regression</a></li><li><a class="step" href="../investigate/index.html"><i aria-hidden="true">5</i>Investigate again</a></li><li><a class="step" href="../trace/index.html"><i aria-hidden="true">6</i>Compare two runs</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Handle a new fault</a></li></ol><div class="support">AlmaLinux 9 desktop<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/setup/index.html">Try step 2 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>AlmaLinux 9 desktop · 15–20 min plus setup</span></div><h1>What can a model learn from a game log?</h1><p>When the screen went black, the game recorded what happened in a <strong>log</strong>. That record can tell you which part of the menu failed.</p>
+<p>Was the game set to use that feature? You’ll compare the log with the game settings before trying a repair. In this step, the game itself stays unchanged.</p><p><strong>What to record.</strong> Set aside two lines in your notes, one for the log and one for the settings. For each, write the function Python was asked to use and what it found.</p>
+<h2 id="set-up-your-workspace">Set up your workspace</h2>
+<p>Enter commands in <strong>AlmaLinux terminal</strong>, one line at a time. Wait for the prompt to return before entering the next command. Answer any questions in the same window. Boxes labeled with filenames show code. Output boxes show what to expect.</p>
+<h3>Check Python</h3>
+<p>Open <strong>Activities → Terminal</strong> on your AlmaLinux 9 desktop. Check for Python 3.12.x.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 --version</code></pre></div><details><summary>Install Python, set up AlmaLinux 9 desktop or get VS Code</summary><p>On the AlmaLinux desktop choose <strong>Activities</strong>, search for
+<strong>Terminal</strong> and open it.</p>
+
+<h3>Check Python in AlmaLinux</h3>
+<p>Run these commands in the <strong>AlmaLinux terminal</strong>.
+<code>cd ~</code> moves you to your Linux home folder. <code>cat</code> shows
+the contents of the file naming your AlmaLinux release. <code>whoami</code>
+shows your login and <code>pwd</code> prints your current folder.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd ~
+cat /etc/almalinux-release
+whoami
+pwd</code></pre></div>
+<p>Look for AlmaLinux 9, your own username and a path like <code>/home/learner</code>.
+If the login is <code>root</code>, return to your usual account before continuing.</p>
+<p>Linux bundles software into packages. <code>rpm -q</code> checks which
+of the named packages are installed. Python runs your program and <code>pip</code>
+installs Python packages.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>rpm -q python3.12 python3.12-pip</code></pre></div>
+<p>Skip installation if every package shows a version. If any are missing, use the
+following command on a machine you administer. On a managed computer, ask the
+administrator to install the missing packages.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>sudo dnf install python3.12 python3.12-pip</code></pre></div>
+<p><code>dnf install</code> downloads and installs the named packages.
+<code>sudo</code> requests administrator privileges for this command.
+Enter your Linux password if prompted. It stays hidden as you type. Review
+the package list and press <strong>y</strong> then <strong>Enter</strong> to proceed.
+Check both tools below. <code>-m pip</code> runs the installer belonging to this Python version.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 --version
+python3.12 -m pip --version</code></pre></div>
+<p>Expect <code>Python 3.12</code> with a patch number on the first line and
+<code>python 3.12</code> on the pip line. Keep using <code>python3.12</code>
+for this guide. Leave the system’s default Python in place.</p>
+
+<h3>Open your Linux editor</h3>
+<p>In <strong>Activities</strong>, look for <strong>Visual Studio Code</strong>.
+If it opens, you’re ready. If you already use a plain text editor, that works too.</p>
+<p>To install VS Code on your own machine, first check the processor type.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>uname -m</code></pre></div>
+<p>On the <a href="https://code.visualstudio.com/download">VS Code download page</a>
+choose the Linux <strong>.rpm</strong> package for x64 if you saw <code>x86_64</code>
+or Arm64 if you saw <code>aarch64</code>. In <strong>Files → Downloads</strong>
+select the download, press <strong>F2</strong> and rename it <code>vscode-lab.rpm</code>.
+If that name is taken, use a fresh name here and in the command below.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>sudo dnf install ~/Downloads/vscode-lab.rpm</code></pre></div>
+<p>Review the installation prompt. Once installed, open Visual Studio Code
+from <strong>Activities</strong> as your ordinary user.</p></details><p><strong>You already have the project.</strong> Follow these pages from the extracted folder. Keep the examples and guide together.</p>
+<p>Your extracted folder should be <code>$HOME/SIU-Game-Recovery</code>.</p>
+<details><summary>Where should I put this folder?</summary><ol>
+<li>Open <strong>Files → Downloads</strong>. Right-click <code>SIU-Game-Recovery.zip</code> and select <strong>Extract Here</strong>.</li>
+<li>Move the extracted folder to <strong>Home</strong>. Its name should be <code>SIU-Game-Recovery</code>.</li>
+</ol>
+</details><h3>Check the folder</h3>
+<p>In <strong>AlmaLinux terminal</strong>, go to the folder and list its contents. Keep <code>$HOME</code> as written. It stands for your home folder.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Game-Recovery&quot;
+pwd
+ls</code></pre></div><p>Look for <strong><code>first_tool.py</code></strong>, <code>siu.py</code> and <code>START-HERE.html</code> together. If you see another <code>SIU-Game-Recovery</code> folder inside this folder, open the inner folder and move its contents into <code>$HOME/SIU-Game-Recovery</code>. Check the listing again. Keep this terminal open.</p>
+<p>In <strong>Visual Studio Code → File → Open Folder</strong>, open <strong>SIU-Game-Recovery</strong> in your home folder. Select <strong>first_tool.py</strong> in the Explorer panel. Your editor and terminal should show the same project.</p>
+<h3>Files you’ll use</h3>
+<ul>
+<li><code>first_tool.py</code> is the only file you’ll edit in this step. Leave it unchanged for the log check. In the settings check you’ll replace two lines.</li>
+<li><code>sandbox.py</code> runs the tests. <code>game/engine.js</code> supplies the same rules to the tests and the browser game in <code>game/index.html</code>.</li>
+<li><code>planner.py</code> describes the tools. In step 3 you’ll switch to <code>agent.py</code> to connect them.</li>
+</ul>
+
+<h3>Give the project its own Python packages</h3>
+<p>In <strong>AlmaLinux terminal</strong> at <code>$HOME/SIU-Game-Recovery</code>, create a <strong>virtual environment</strong>. That’s a private copy of Python’s package folder for this project. The second command installs LangChain, LangGraph, LangSmith and the gateway client using the versions in <code>requirements.txt</code>. You need internet access for installation, even if you’ll use saved replies later. Run each line once and wait for it to finish.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip check</code></pre></div><div class="output"><b>Last line of the package check</b><pre><code>No broken requirements found.</code></pre></div><details><summary>Why do the commands now start with .venv?</summary><p><code>.venv/bin/python</code> starts the copy of Python you just prepared. This keeps every command in the right environment without activating it or changing the computer’s settings. If the file is missing, run <code>cd &quot;$HOME/SIU-Game-Recovery&quot;</code> and check that the first command finished. If a download failed, check the connection and repeat the installation and package check.</p>
+</details><h3>Check Node.js</h3>
+<p>Python will run the tests, but the game itself is written in JavaScript. Node.js runs that JavaScript on your computer. You can test the same menu and Start button you tried in the browser without plugging in a controller.</p>
+<p>The provided Linux helper checks for Node.js 24.15.0 in <code>$HOME/siu-s02</code>. If missing, it downloads the official Linux archive for x86-64 or Arm64 and checks the file’s fingerprint before unpacking. This is the shared tools directory for the n8n and game projects. No administrator password is needed.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>.venv/bin/python node24.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>Ready: v24.15.0 in ~/siu-s02</code></pre></div><details><summary>What did the installer change?</summary><p>The launcher finds the shared files itself. You don’t have to change your shell configuration. If a download or fingerprint check fails, stop before launching. Check network access and the filenames in <code>$HOME/siu-s02</code>. Leave any existing tools there intact.</p>
+</details><h2 id="test-the-original-build">Test the original build</h2>
+<p>In <strong>AlmaLinux terminal</strong>, run this command from <code>$HOME/SIU-Game-Recovery</code>. The first result is your <strong>baseline</strong>, the test scores before any change. This command uses the game on your computer.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>.venv/bin/python sandbox.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>Original: Menu FAIL, controller PASS
+Log: Menu glow failed to load.</code></pre></div><p>The controller test passes because the game recognized Start. The black screen still prevents play. You can see the log here. In the next program the only test evidence Qwen4 starts with is <code>Menu FAIL, controller PASS</code>.</p>
+<details><summary>How does the game test a controller without plugging one in?</summary><p>The test asks the game what would happen if a controller sent Start. <code>menu</code> checks the first screen, <code>pad</code> checks the button press and <code>playable</code> checks whether play actually began. You can leave this JavaScript as supplied.</p>
+<div class="codebox"><div class="bar"><strong>game/check.cjs · JavaScript tests</strong></div><pre><code>// No prompt is executed. Python supplies only a local settings object and asset list.
+const fs = require(&quot;node:fs&quot;);
+const game = require(&quot;./engine.js&quot;);
+const {settings, assets} = JSON.parse(fs.readFileSync(0,&quot;utf8&quot;));
+const start = game.scene(settings,assets);
+const press = game.input(settings,&quot;pad&quot;,&quot;Start&quot;);
+const after = game.update(start, press);
+console.log(JSON.stringify({
+  menu: start.screen === &quot;menu&quot;,
+  pad: press === &quot;start&quot;,
+  playable: after.screen === &quot;playing&quot;,
+  log: start.log
+}));</code></pre></div></details><h3>Choose how to get model replies</h3>
+<p><strong>For your first attempt, use saved replies.</strong> Skip the live access check and continue to the launch log. In both runs, use the command ending in <strong>--replay</strong> and leave <strong>Live option</strong> closed. The model’s request is saved. Python still calls the real function on your computer.</p>
+<p><strong>Live mode</strong> sends the practice questions to Qwen4 through SIU. Answers can differ from the examples. If you want to use it, check your access first.</p>
+<details><summary>Live mode only · check your SIU access</summary><h3>Check access before asking a question</h3>
+<p><strong>Qwen4</strong> is the language model. The <strong>SIU AI API Gateway</strong> is the service that checks your access and forwards the request. The next command asks which models your key can use. It sends no ticket or game data.</p>
+<p>On campus or on the <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">SIU VPN</a>, get your personal key using the <a href="https://soc.siu.edu/resources/ai-api-gateway.php">gateway guide</a>. Run the check and paste it only at the hidden terminal prompt. Nothing appears while you paste. Press Enter. A private <code>SIU_AI_KEY</code> already set in this terminal is used automatically. Never put the key in a file, exercise, browser form or screenshot.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>.venv/bin/python siu.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>Available: Qwen4-35B-A3B-128K</code></pre></div><details><summary>No connection or no key today?</summary><p>Check the VPN, the <a href="https://api.cs.siu.edu/soc/status">model status page</a> and whether your key can use that model. An access error means the program couldn’t verify permission. Stop live requests if you see a rate limit. You can still choose replay. The program won’t switch modes on its own.</p>
+</details><details><summary>How the private connection works</summary><p><code>connect()</code> creates a client fixed to the gateway. Starting <code>siu.py</code> runs the check under <code>if __name__ == &quot;__main__&quot;:</code>. Importing the file lets another program use the functions without starting the check again. Your key stays in the calling process. When that process ends you may need to enter it again.</p>
+<div class="codebox"><div class="bar"><strong>siu.py · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Private terminal connection to the SIU AI API Gateway.&quot;&quot;&quot;</span>
+<span class="key">from</span> getpass <span class="key">import</span> getpass, GetPassWarning
+<span class="key">import</span> os
+<span class="key">import</span> sys
+<span class="key">import</span> warnings
+
+MODEL = <span class="str">&quot;Qwen4-35B-A3B-128K&quot;</span>
+BASE_URL = <span class="str">&quot;https://api.cs.siu.edu/v1&quot;</span>
+
+
+<span class="key">def</span> private_key():
+    key = os.getenv(<span class="str">&quot;SIU_AI_KEY&quot;</span>, <span class="str">&quot;&quot;</span>).strip()
+    <span class="key">if</span> <span class="key">not</span> key:
+        <span class="key">if</span> <span class="key">not</span> sys.stdin.isatty():
+            <span class="key">raise</span> SystemExit(<span class="str">&quot;Use an interactive terminal for private key entry.&quot;</span>)
+        <span class="key">with</span> warnings.catch_warnings():
+            warnings.simplefilter(<span class="str">&quot;error&quot;</span>, GetPassWarning)
+            <span class="key">try</span>:
+                key = getpass(<span class="str">&quot;SIU API key (hidden): &quot;</span>).strip()
+            <span class="key">except</span> (GetPassWarning, EOFError):
+                <span class="key">raise</span> SystemExit(<span class="str">&quot;No private prompt available. No request sent.&quot;</span>) <span class="key">from</span> <span class="key">None</span>
+    <span class="key">if</span> <span class="key">not</span> key <span class="key">or</span> <span class="key">not</span> key.isascii() <span class="key">or</span> any(c.isspace() <span class="key">for</span> c <span class="key">in</span> key):
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;Missing or invalid key. No request sent.&quot;</span>)
+    <span class="key">return</span> key
+
+
+<span class="key">def</span> connect():
+    <span class="key">try</span>:
+        <span class="key">import</span> httpx
+        <span class="key">from</span> openai <span class="key">import</span> OpenAI
+    <span class="key">except</span> ImportError:
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;Missing gateway packages. Install requirements.txt with this project&#x27;s Python.&quot;</span>) <span class="key">from</span> <span class="key">None</span>
+    <span class="comment"># The end point is fixed. No automatic retry, proxy or redirect.</span>
+    <span class="key">return</span> OpenAI(api_key=private_key(), base_url=BASE_URL, timeout=60,
+                  max_retries=0, http_client=httpx.Client(trust_env=<span class="key">False</span>,
+                                                         follow_redirects=<span class="key">False</span>))
+
+
+<span class="key">def</span> failure(error):
+    status = getattr(error, <span class="str">&quot;status_code&quot;</span>, 0)
+    <span class="key">if</span> status <span class="key">in</span> (401, 403):
+        <span class="key">return</span> <span class="str">&quot;Access denied. Check the private key and model access.&quot;</span>
+    <span class="key">if</span> status == 429:
+        <span class="key">return</span> <span class="str">&quot;Rate limited. Stop here and try later.&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;No usable response. Check campus or VPN access and model status.&quot;</span>
+
+
+<span class="key">def</span> ask(client, question):
+    reply = client.chat.completions.create(
+        model=MODEL,
+        messages=[{<span class="str">&quot;role&quot;</span>: <span class="str">&quot;user&quot;</span>, <span class="str">&quot;content&quot;</span>: question}],
+        reasoning_effort=<span class="str">&quot;low&quot;</span>,
+        max_tokens=1024,
+        temperature=0,
+    )
+    <span class="key">if</span> <span class="key">not</span> reply.choices <span class="key">or</span> reply.choices[0].finish_reason != <span class="str">&quot;stop&quot;</span>:
+        <span class="key">raise</span> ValueError(<span class="str">&quot;Incomplete answer.&quot;</span>)
+    text = reply.choices[0].message.content
+    <span class="key">if</span> <span class="key">not</span> isinstance(text, str) <span class="key">or</span> <span class="key">not</span> text.strip():
+        <span class="key">raise</span> ValueError(<span class="str">&quot;Empty answer.&quot;</span>)
+    <span class="key">return</span> text.strip()
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    <span class="key">try</span>:
+        <span class="key">with</span> connect() <span class="key">as</span> client:
+            ids = [item.id <span class="key">for</span> item <span class="key">in</span> client.models.list()]
+    <span class="key">except</span> Exception <span class="key">as</span> error:
+        <span class="key">raise</span> SystemExit(failure(error)) <span class="key">from</span> <span class="key">None</span>
+    <span class="key">if</span> MODEL <span class="key">not</span> <span class="key">in</span> ids:
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;This key cannot see &quot;</span> + MODEL)
+    <span class="builtin">print</span>(<span class="str">&quot;Available:&quot;</span>, MODEL)</code></pre></div></details></details><h2 id="offer-one-narrow-tool">Run 1 · Read the launch log</h2><p><strong>Leave <code>first_tool.py</code> unchanged.</strong> Look for two separate events. First the model asks for a function by name. Then you give Python permission to run it. LangChain describes the available functions to Qwen4. Here it offers just one, <code>read_log</code>, which reads the game’s launch message.</p>
+<p>In <strong>AlmaLinux terminal</strong>, run the command below for saved replies. It skips the key and <code>send</code> prompts. For a live run, use only the command under <strong>Live option</strong>.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>.venv/bin/python first_tool.py --replay</code></pre></div><details><summary>Live option · ask Qwen4 instead of using a saved reply</summary><p>If you checked your SIU access above, use this command <strong>in place of</strong> the replay command.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>.venv/bin/python first_tool.py</code></pre></div><p>Review the test results, <code>Options</code> and <code>Task</code>. At <code>Type send for one SIU request</code> type <code>send</code> and press Enter. If prompted, enter your key privately at the hidden terminal prompt. Wait for <code>Requested</code>. Now follow the same <code>run</code> instruction below. Each live run sends one request.</p>
+</details><div class="output"><b>Find these four lines in the terminal</b><pre><code>Observed: Menu FAIL, controller PASS
+Options: read_log
+Task: Begin with the launch log.
+Requested: read_log {&#x27;build&#x27;: &#x27;practice&#x27;}</code></pre></div><p>When the terminal says <code>Type run to execute the tool</code>, pause. The pause is expected. Read the lines above the prompt before you type anything.</p><p><code>Observed</code> shows the starting scores. <code>Requested</code> means “Please run <code>read_log</code> on the practice build.” You haven’t seen the log in this run yet.</p>
+<p><strong>In that same terminal</strong>, type <code>run</code> and press Enter. Python calls <code>read_log</code> and prints one more line.</p>
+<div class="output"><b>Result after you type run</b><pre><code>Observed: Menu glow failed to load.</code></pre></div><p>The second <code>Observed</code> line is the tool’s answer. Menu glow is a visual effect on the game’s title screen. Python prints the failure message for you and exits without sending it back to Qwen4.</p><p>Once the terminal prompt returns, leave that window open. You can skip the optional code below and go straight to <strong>Run 2</strong>.</p>
+<details><summary>Optional reading · how Python runs the request</summary><p>These functions are already in your project. <code>@tool</code> lets LangChain describe the function to Qwen4. <code>Literal[&quot;practice&quot;]</code> allows one build name. There’s no argument for a file path or command.</p>
+<div class="codebox"><div class="bar"><strong>planner.py · one permitted tool</strong></div><pre><code>    @tool
+    <span class="key">def</span> read_log(build: Literal[<span class="str">&quot;practice&quot;</span>]) -&gt; str:
+        <span class="str">&quot;&quot;&quot;Read the short game boot log for this build.&quot;&quot;&quot;</span>
+        <span class="key">return</span> lab.log()</code></pre></div><p>In <code>inspect</code>, <code>choose(...)</code> gets the requested name. Only after you enter <code>run</code> does <code>tools[action].invoke(TARGET)</code> call the function with the practice build as its input.</p>
+<div class="codebox"><div class="bar"><strong>first_tool.py · the first investigation</strong></div><pre><code><span class="key">def</span> inspect(lab, replay):
+    tools = make_tools(lab)
+    options = [<span class="str">&quot;read_log&quot;</span>]
+    prompt = request([lab.summary(lab.test())], options, <span class="str">&quot;Begin with the launch log.&quot;</span>)
+    <span class="builtin">print</span>(prompt)
+    <span class="key">if</span> <span class="key">not</span> replay <span class="key">and</span> <span class="builtin">input</span>(<span class="str">&quot;Type send for one SIU request: &quot;</span>).strip() != <span class="str">&quot;send&quot;</span>:
+        <span class="builtin">print</span>(<span class="str">&quot;Canceled before the request.&quot;</span>)
+        <span class="key">return</span>
+    client = <span class="key">None</span> <span class="key">if</span> replay <span class="key">else</span> model()
+    action = choose(client, tools, options, prompt)
+    <span class="builtin">print</span>(<span class="str">&quot;Requested:&quot;</span>, action, TARGET)
+    <span class="key">if</span> <span class="builtin">input</span>(<span class="str">&quot;Type run to execute the tool: &quot;</span>).strip() == <span class="str">&quot;run&quot;</span>:
+        <span class="builtin">print</span>(<span class="str">&quot;Observed:&quot;</span>, tools[action].invoke(TARGET))
+    <span class="key">else</span>:
+        <span class="builtin">print</span>(<span class="str">&quot;Tool not run.&quot;</span>)</code></pre></div></details><details><summary>Optional reading · how choose checks Qwen4’s reply</summary><p>In replay, <code>choose</code> looks up the saved reply for this exact prompt. In live mode it offers Qwen4 only the tools in <code>options</code>. Both paths require one allowed name and the expected argument. An invalid reply stops the program.</p>
+<div class="codebox"><div class="bar"><strong>planner.py · choose</strong></div><pre><code><span class="key">def</span> choose(client, tools, options, prompt):
+    <span class="key">if</span> client <span class="key">is</span> <span class="key">None</span>:
+        records = json.loads((ROOT / <span class="str">&quot;decisions.json&quot;</span>).read_text(encoding=<span class="str">&quot;utf-8&quot;</span>))
+        key = sha256(prompt.encode()).hexdigest()
+        <span class="key">if</span> key <span class="key">not</span> <span class="key">in</span> records <span class="key">or</span> records[key][<span class="str">&quot;request&quot;</span>] != prompt:
+            <span class="key">raise</span> ValueError(<span class="str">&quot;No matching replay. Check your rule or use the supplied example.&quot;</span>)
+        reply = AIMessage(content=<span class="str">&quot;&quot;</span>, tool_calls=[{<span class="str">&quot;id&quot;</span>: <span class="str">&quot;local&quot;</span>, <span class="str">&quot;name&quot;</span>: records[key][<span class="str">&quot;action&quot;</span>],
+                                                 <span class="str">&quot;args&quot;</span>: TARGET, <span class="str">&quot;type&quot;</span>: <span class="str">&quot;tool_call&quot;</span>}])
+    <span class="key">else</span>:
+        offered = [tools[name] <span class="key">for</span> name <span class="key">in</span> options]
+        reply = client.bind_tools(offered, tool_choice=<span class="str">&quot;required&quot;</span>).invoke(prompt)
+    <span class="key">if</span> len(reply.tool_calls) != 1 <span class="key">or</span> reply.invalid_tool_calls:
+        <span class="key">raise</span> ValueError(<span class="str">&quot;No single valid tool request. Stop for review.&quot;</span>)
+    call = reply.tool_calls[0]
+    <span class="key">if</span> call[<span class="str">&quot;name&quot;</span>] <span class="key">not</span> <span class="key">in</span> options <span class="key">or</span> call[<span class="str">&quot;args&quot;</span>] != TARGET:
+        <span class="key">raise</span> ValueError(<span class="str">&quot;Action outside this step. Stop for review.&quot;</span>)
+    <span class="key">return</span> call[<span class="str">&quot;name&quot;</span>]</code></pre></div><p><a href="https://docs.langchain.com/oss/python/langchain/tools">LangChain’s guide to tools</a> explains how to describe a Python function to a model.</p>
+</details><h2 id="ask-for-different-evidence">Run 2 · Check the settings</h2><p>The log reports that glow failed to load. Was the game actually set to use it? Keep the terminal open and switch to VS Code. You’ll change which function the model can request, then run the same command again.</p>
+<p><strong>In VS Code</strong>, open <code>first_tool.py</code> and find the function named <code>inspect</code>. Select the two lines between <code>tools = make_tools(lab)</code> and <code>print(prompt)</code>, including the spaces at the start.</p>
+<div class="output"><b>Find these two lines in first_tool.py</b><pre><code>    options = [&quot;read_log&quot;]
+    prompt = request([lab.summary(lab.test())], options, &quot;Begin with the launch log.&quot;)</code></pre></div><p>Replace those two lines with the two below. Keep <code>tools = make_tools(lab)</code> above them and <code>print(prompt)</code> below them. All four lines should start in the same column, four spaces in from the left.</p>
+<div class="codebox"><div class="bar"><strong>first_tool.py · offer read_settings</strong></div><pre><code>    options = [<span class="str">&quot;read_settings&quot;</span>]
+    prompt = request([lab.summary(lab.test())], options, <span class="str">&quot;Check the original settings.&quot;</span>)</code></pre></div><p>Press <strong>Ctrl+S</strong> to save. The first line offers a different tool. The second changes the task. You need both edits because replay looks up the saved response using the exact wording of the request. Keep the period in <code>Check the original settings.</code></p>
+<p><strong>Back in AlmaLinux terminal</strong>, start the program again.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>.venv/bin/python first_tool.py --replay</code></pre></div><details><summary>Live option · ask Qwen4 instead of using a saved reply</summary><p>If you checked your SIU access above, use this command <strong>in place of</strong> the replay command.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>.venv/bin/python first_tool.py</code></pre></div><p>Review the test results, <code>Options</code> and <code>Task</code>. At <code>Type send for one SIU request</code> type <code>send</code> and press Enter. If prompted, enter your key privately at the hidden terminal prompt. Wait for <code>Requested</code>. Now follow the same <code>run</code> instruction below. Each live run sends one request.</p>
+</details><div class="output"><b>Check the requested tool before you continue</b><pre><code>Requested: read_settings {&#x27;build&#x27;: &#x27;practice&#x27;}</code></pre></div><p>Check that <code>Requested</code> names <code>read_settings</code>. At <code>Type run to execute the tool</code>, type <code>run</code> in that same terminal and press Enter.</p>
+<div class="output"><b>Result from the settings tool</b><pre><code>Observed: {&quot;glow&quot;: true, &quot;input&quot;: &quot;controller&quot;}</code></pre></div><p>Read <code>"glow": true</code> as “glow is switched on.” The game expects the effect, but Run 1 showed that it failed to load. The other value, <code>"controller"</code>, tells you which input to preserve in any repair. Both runs only read information.</p>
+<details><summary>Compare the edited first_tool.py</summary><p>Compare <strong><code>first_tool.py</code></strong> in the project folder with the example below. The example is also in <code>examples/settings.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>first_tool.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/settings.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;One LangChain call. Read the requested tool name before running it.&quot;&quot;&quot;</span>
+<span class="key">import</span> os
+<span class="key">import</span> sys
+os.environ[<span class="str">&quot;LANGSMITH_TRACING&quot;</span>] = <span class="str">&quot;false&quot;</span>
+os.environ[<span class="str">&quot;LANGCHAIN_TRACING_V2&quot;</span>] = <span class="str">&quot;false&quot;</span>
+<span class="key">from</span> langsmith <span class="key">import</span> tracing_context
+<span class="key">from</span> planner <span class="key">import</span> TARGET, choose, make_tools, model, request
+<span class="key">from</span> sandbox <span class="key">import</span> Lab
+<span class="key">from</span> siu <span class="key">import</span> failure
+
+
+<span class="key">def</span> inspect(lab, replay):
+    tools = make_tools(lab)
+    options = [<span class="str">&quot;read_settings&quot;</span>]
+    prompt = request([lab.summary(lab.test())], options, <span class="str">&quot;Check the original settings.&quot;</span>)
+    <span class="builtin">print</span>(prompt)
+    <span class="key">if</span> <span class="key">not</span> replay <span class="key">and</span> <span class="builtin">input</span>(<span class="str">&quot;Type send for one SIU request: &quot;</span>).strip() != <span class="str">&quot;send&quot;</span>:
+        <span class="builtin">print</span>(<span class="str">&quot;Canceled before the request.&quot;</span>)
+        <span class="key">return</span>
+    client = <span class="key">None</span> <span class="key">if</span> replay <span class="key">else</span> model()
+    action = choose(client, tools, options, prompt)
+    <span class="builtin">print</span>(<span class="str">&quot;Requested:&quot;</span>, action, TARGET)
+    <span class="key">if</span> <span class="builtin">input</span>(<span class="str">&quot;Type run to execute the tool: &quot;</span>).strip() == <span class="str">&quot;run&quot;</span>:
+        <span class="builtin">print</span>(<span class="str">&quot;Observed:&quot;</span>, tools[action].invoke(TARGET))
+    <span class="key">else</span>:
+        <span class="builtin">print</span>(<span class="str">&quot;Tool not run.&quot;</span>)
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    <span class="key">import</span> argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument(<span class="str">&quot;--replay&quot;</span>, action=<span class="str">&quot;store_true&quot;</span>)
+    args = parser.parse_args()
+    <span class="builtin">print</span>(<span class="str">&quot;Offline replay&quot;</span> <span class="key">if</span> args.replay <span class="key">else</span> <span class="str">&quot;Live Qwen4&quot;</span>)
+    <span class="key">try</span>:
+        <span class="key">with</span> tracing_context(enabled=<span class="key">False</span>), Lab() <span class="key">as</span> lab:
+            inspect(lab, args.replay)
+    <span class="key">except</span> Exception <span class="key">as</span> error:
+        <span class="key">raise</span> SystemExit(failure(error)) <span class="key">from</span> <span class="key">None</span></code></pre></div></details><details><summary>Something went wrong</summary><ul>
+<li>Still seeing <code>read_log</code>? Save <code>first_tool.py</code> in the project folder and run it again.</li>
+<li><code>Tool not run.</code> means the program stopped before the tool ran. Restart it and type <code>run</code> when prompted.</li>
+<li>If replay stops after the edit, compare both lines above, including the punctuation inside the quotes. A replay needs an exact match. If <code>sandbox.py</code> failed earlier, check Node.js 24 first.</li>
+</ul>
+</details><div class="example"><b>Before step 3</b><p>Check your notes. You should have one result about a failed effect and another about which settings were on. Neither changed the game. Should the program ask your permission to read the settings, change them or both? Keep your edited <code>first_tool.py</code>. In step 3 you’ll start a new program in <code>agent.py</code>.</p>
+</div><div class="pager"><a href="../read/index.html">← Meet the project</a><a rel="next" class="next" href="../approve/index.html">Next · Pause for approval →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

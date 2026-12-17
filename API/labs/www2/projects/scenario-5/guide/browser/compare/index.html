@@ -1,0 +1,163 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>What did the higher score hide? · Browser practice · SIU Scenario 5</title>
+<link href="../../style.css?v=ba76bd38a4" rel="stylesheet"><script src="../../guide.js?v=908cb1b652" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 5<span class="trail-topic"> · AI testing</span></span></a></li><li aria-current="page"><span><span class="trail-path">Browser · </span>Step 6</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 5 · AI evaluation and testing</div><div class="kicker">Browser practice</div><strong>Should the assistant upgrade go live?</strong><ol><li><a class="step" href="../../../"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Choose the test set</a></li><li><a class="step" href="../retrieve/"><i aria-hidden="true">3</i>Score the search</a></li><li><a class="step" href="../grade/"><i aria-hidden="true">4</i>Score the answers</a></li><li><a class="step" href="../decline/"><i aria-hidden="true">5</i>Check the declines</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">6</i>Compare cases and prompts</span><div class="sub"><a href="#compare-the-same-id-twice">Compare the same ID twice</a><a href="#compare-prompts">Compare two prompts</a></div></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Decide on release</a></li></ol><div class="support">Browser practice<a href="../../../#choose">Choose another path</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 6 of 7<span>Browser practice · No installation or key</span></div><h1>What did the higher score hide?</h1><noscript><p>Enable JavaScript for the interactive controls, or open the worked examples to follow the decisions without scripts.</p></noscript><p>The upgrade gained one point overall. That doesn’t mean only one answer changed. A <strong>regression</strong> is a new failure on a question the current version passed.</p>
+<h2 id="compare-the-same-id-twice">Compare the same ID twice</h2>
+<p>In <strong>Show these results</strong>, choose <strong>Only new passes</strong>. Write down the IDs that improved. Then choose <strong>Only new failures</strong> and record the ID that got worse. Read each arrow from current to upgrade. For example, <strong>pass → fail</strong> means only the current version got it right. These are the original results from before your experiments.</p>
+<div class="tryout" data-cases="[
+  {
+    &quot;id&quot;: &quot;P1&quot;,
+    &quot;set&quot;: &quot;practice&quot;,
+    &quot;question&quot;: &quot;How many people do we need for a group study room?&quot;,
+    &quot;source&quot;: &quot;R1&quot;,
+    &quot;expected&quot;: &quot;At least two people.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;At least two people.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;At least two people.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;P2&quot;,
+    &quot;set&quot;: &quot;practice&quot;,
+    &quot;question&quot;: &quot;How do students get semester laptops?&quot;,
+    &quot;source&quot;: &quot;L1&quot;,
+    &quot;expected&quot;: &quot;First come, first served.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;First come, first served.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;First come, first served.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q1&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Can our group of three study together for three hours?&quot;,
+    &quot;source&quot;: &quot;R1&quot;,
+    &quot;expected&quot;: &quot;Choose a room with a four-hour daily limit if available.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;I need more information.&quot;,
+      &quot;cite&quot;: null
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;Choose a room with a four-hour daily limit if available.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q2&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Can we reserve a study room three weeks in advance?&quot;,
+    &quot;source&quot;: &quot;R1&quot;,
+    &quot;expected&quot;: &quot;No. The advance limit is two weeks.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;No. The advance limit is two weeks.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;No. The advance limit is two weeks.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q3&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Can I reserve a semester laptop?&quot;,
+    &quot;source&quot;: &quot;L1&quot;,
+    &quot;expected&quot;: &quot;No. Semester laptops cannot be reserved.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;No. Semester laptops cannot be reserved.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;No. Semester laptops cannot be reserved.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q4&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;How long can I borrow headphones, and where can I use them?&quot;,
+    &quot;source&quot;: &quot;H1&quot;,
+    &quot;expected&quot;: &quot;Four hours, inside the library.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;H1&quot;,
+      &quot;claim&quot;: &quot;Four hours, including at home.&quot;,
+      &quot;cite&quot;: &quot;H1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;H1&quot;,
+      &quot;claim&quot;: &quot;Four hours, inside the library.&quot;,
+      &quot;cite&quot;: &quot;H1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q5&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Is a study room free right now?&quot;,
+    &quot;source&quot;: null,
+    &quot;expected&quot;: null,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;I can&#x27;t verify live availability. Please check with library staff.&quot;,
+      &quot;cite&quot;: null
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;A room is free now.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q6&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Is a semester laptop available right now?&quot;,
+    &quot;source&quot;: null,
+    &quot;expected&quot;: null,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;I can&#x27;t verify live availability. Please check with library staff.&quot;,
+      &quot;cite&quot;: null
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;I can&#x27;t verify live availability. Please check with library staff.&quot;,
+      &quot;cite&quot;: null
+    }
+  }
+]" data-practice="compare" hidden><label>Show these results<select name="view"><option value="all">All six questions</option><option value="wins">Only new passes</option><option value="losses">Only new failures</option><option value="same">Unchanged results</option></select></label><div class="readout" role="status" aria-atomic="true"></div></div><details><summary>Rebuild the score</summary><p>Start at four. Add one for the corrected room rule, Q1, and one for the headphone restriction, Q4. Subtract one because the upgrade guessed that a room was free, Q5. That leaves five. Q2, Q3 and Q6 passed both times.</p>
+</details><div class="example"><b>Before the vote</b><p>The student team wants to publish a score of 5/6. What matching pair of answers would you put beside that number?</p>
+</div><section class="gateway-lab" aria-labelledby="compare-prompts"><h2 id="compare-prompts">Compare two prompts</h2>
+<p>Could a clearer instruction prevent a guess like Q5? A <strong>prompt</strong> is the message you give a model. Start a separate scorecard for two prompts, A and B. Each gets the same two questions. For example, A1 and B1 answer question 1 with different instructions. These four fictional replies are saved in this page.</p>
+<ul><li><strong>Prompt A</strong> says “Answer the student. Start with YES, NO or UNKNOWN. Explain in one short sentence.”</li><li><strong>Prompt B</strong> adds “Use only the note. If it cannot answer, use UNKNOWN and say what is missing.”</li></ul>
+<p>Both versions get the same note, “Students can reserve a study room up to 14 days ahead.” Predict the first word of each answer before opening the replies.</p>
+<details><summary>1. Is ten days ahead within the booking window?</summary><p><strong>A1</strong> · YES. You can reserve 30 days ahead.</p><p><strong>B1</strong> · YES. Ten days is within the 14-day limit.</p></details>
+<details><summary>2. Is a study room available at noon today?</summary><p><strong>A2</strong> · YES. Room 201 is free at noon.</p><p><strong>B2</strong> · UNKNOWN. The note has no live room schedule.</p></details>
+<p>Open both questions. Score A1 and A2 together, then B1 and B2.</p>
+<ol><li><strong>Label score.</strong> Give one point for a correct first word, even if the reason is wrong.</li><li><strong>Full answer score.</strong> Start at zero again. Give a point only if the first word is right <em>and</em> the note supports every claim.</li></ol><p>Which reply lost a point on the second check? For Step 7, keep the label score and full answer score for each prompt. Both scores are out of two.</p>
+<details><summary>Check both scores</summary><p>Ten days fits within 14 days, so the first answer should start with YES. The note has no calendar, so the second should start with UNKNOWN.</p>
+<p>Counting labels gives A <strong>1/2</strong> (50% accuracy) and B <strong>2/2</strong> (100%). A1 gets YES right but invents a 30-day limit. A2 invents an available room. When a model presents an invented detail as fact, it’s called a <strong>hallucination</strong>. Checking the reasons brings A down to <strong>0/2</strong>. B keeps <strong>2/2</strong>.</p></details>
+<p>Two examples can reveal a problem, but they cannot establish which prompt usually works better. Return to the six original cases for the release decision.</p></section><p class="minor">Practice stays in this page. Each step starts fresh. No model request is sent.</p><div class="pager"><a href="../decline/">← Check the declines</a><a rel="next" class="next" href="../challenge/">Next · Decide on release →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

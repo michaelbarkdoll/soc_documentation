@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Send your question to Qwen4 · Windows 11 · SIU Series 0</title>
+<link href="../../style.css" rel="stylesheet">
+<script src="../../guide.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header>
+<div class="shell">
+<nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Series 0 · Getting started</div><strong>Build a code explainer</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Set up your workspace</a></li><li><a class="step" href="../run/index.html"><i aria-hidden="true">3</i>Run the example and the explainer</a></li><li><a class="step" href="../access/index.html"><i aria-hidden="true">4</i>Check your connection</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">5</i>Ask Qwen4 to explain</span><div class="sub"><a href="#1-borrow-the-connection-function">1. Borrow the connection function</a><a href="#2-add-a-choice-and-a-request">2. Add a choice and a request</a><a href="#3-test-the-cancel-option">3. Test the cancel option</a><a href="#4-follow-the-question-to-qwen4">4. Follow the question to Qwen4</a><a href="#5-send-one-question">5. Send one question</a><a href="#6-find-the-answer-inside-the-reply">6. Find the answer inside the reply</a></div></li><li><a class="step" href="../check/index.html"><i aria-hidden="true">6</i>Check the explanation</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Try a new problem</a></li></ol><div class="support">Windows 11<a href="../../../START-HERE.html#choose">Change system</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 5 of 7<span>Windows 11 · 10–15 min</span></div><h1>Send your question to Qwen4</h1><p>In step 3, <code>explain.py</code> stopped at <code>print(question)</code>. You could see the message, but Qwen4 couldn’t. Now you’ll add a choice. Press Enter to keep the message private, or type <code>y</code> to send it through the SIU gateway and see Qwen4’s answer. Practice canceling first. Then send one request if you have access, or read the saved reply on this page.</p>
+<p><strong>Working folder</strong> · <code>$HOME\Downloads\SIU-Code-Explainer</code>. If you just opened <strong>Windows PowerShell</strong>, enter the folder with this command.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Code-Explainer&quot;</code></pre></div><h2 id="1-borrow-the-connection-function">1. Borrow the connection function</h2>
+<p>In VS Code, open the <strong>explain.py</strong> beside <code>route.py</code> and <code>siu.py</code>. Leave those other two files alone. Replace the single line <code>from pathlib import Path</code> with these four lines. The first one stays because your program still needs to read the file.</p>
+<div class="codebox"><div class="bar"><strong>Edit 1 · replace the first line</strong></div><pre><code><span class="key">from</span> pathlib <span class="key">import</span> Path
+<span class="key">from</span> time <span class="key">import</span> perf_counter
+<span class="key">from</span> openai <span class="key">import</span> APIError
+<span class="key">from</span> siu <span class="key">import</span> MODEL, connect</code></pre></div><p>Save with <strong>Ctrl+S</strong>. <code>perf_counter</code> will measure the request time and <code>APIError</code> will let you handle a failed request.</p>
+<details><summary>Optional refresher · Why doesn’t the model check run again?</summary><p>The last line, <code>from siu import MODEL, connect</code>, makes the model ID and connection function from <code>siu.py</code> available in <code>explain.py</code>. Run your file now, before the second edit. Will you see the <code>Available</code> message from step 4?</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe explain.py</code></pre></div><p>You should see the same question and code as in step 3. There’s no <code>Available</code> message and no key prompt.</p>
+<p>In <a href="../access/index.html#run-or-import">step 4</a>, you ran <code>siu.py</code> directly, so its <code>__name__</code> was <code>&quot;__main__&quot;</code>. This time you started <strong><code>explain.py</code></strong>. Here’s what Python sees when it reaches that import.</p>
+<ul>
+<li>Inside <code>explain.py</code>, <code>__name__</code> is <code>&quot;__main__&quot;</code> because this is the file you started.</li>
+<li>Inside <code>siu.py</code>, <code>__name__</code> is <code>&quot;siu&quot;</code> because Python loaded it as a module. The condition <code>if __name__ == &quot;__main__&quot;:</code> is false, so Python skips the model-list check.</li>
+</ul>
+<p><strong>Importing <code>connect</code> makes the function available. Calling <code>connect()</code> runs it.</strong> That distinction lets you preview the message and decide whether to send it before the program asks for your key.</p>
+<h3>See both names in the terminal</h3>
+<p>Run this short experiment in your project folder. The <code>-c</code> option runs the code in quotes as the main program. Here we use <code>import siu</code> so we can print the module’s own name alongside the running program’s name. Leave your edits in <code>explain.py</code> as they are.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe -c &quot;import siu; print(__name__); print(siu.__name__); print(siu.MODEL)&quot;</code></pre></div><div class="output"><b>Expected output</b><pre><code>__main__
+siu
+Qwen4-35B-A3B-128K</code></pre></div><p>The first two lines show the two names. The third shows that you can read <code>siu.MODEL</code> without asking the gateway for the model list.</p>
+</details><h2 id="2-add-a-choice-and-a-request">2. Add a choice and a request</h2>
+<p>In VS Code, click at the end of <code>print(question)</code> in <code>explain.py</code>. Press Enter twice. Paste the whole block below, starting at the left edge.</p>
+<p>Read the first two lines. The program waits for your answer, removes extra spaces and converts it to lowercase. Anything except <code>y</code> stops the program. Find <code>client = connect()</code> below that check. Why does its position matter?</p>
+<div class="codebox"><div class="bar"><strong>Edit 2 · append to explain.py</strong></div><pre><code><span class="key">if</span> <span class="builtin">input</span>(<span class="str">&quot;Send this message to Qwen4 through the SIU gateway? [y/N] &quot;</span>).strip().lower() != <span class="str">&quot;y&quot;</span>:
+    <span class="key">raise</span> SystemExit(<span class="str">&quot;Stopped. No request sent.&quot;</span>)
+
+client = connect()
+start = perf_counter()
+<span class="key">try</span>:
+    reply = client.chat.completions.create(
+        model=MODEL,
+        messages=[{<span class="str">&quot;role&quot;</span>: <span class="str">&quot;user&quot;</span>, <span class="str">&quot;content&quot;</span>: question}],
+        reasoning_effort=<span class="str">&quot;low&quot;</span>,
+        max_tokens=1024,
+    )
+<span class="key">except</span> APIError <span class="key">as</span> error:
+    <span class="key">raise</span> SystemExit(<span class="str">&quot;Chat request failed: &quot;</span> + <span class="builtin">type</span>(error).__name__) <span class="key">from</span> <span class="key">None</span>
+
+elapsed = perf_counter() - start
+choice = reply.choices[0]
+<span class="builtin">print</span>(<span class="str">&quot;Finished:&quot;</span>, choice.finish_reason)
+<span class="builtin">print</span>(<span class="str">&quot;Seconds:&quot;</span>, <span class="builtin">round</span>(elapsed, 2))
+<span class="key">if</span> reply.usage:
+    <span class="builtin">print</span>(<span class="str">&quot;Total tokens:&quot;</span>, reply.usage.total_tokens)
+<span class="key">if</span> <span class="key">not</span> choice.message.content:
+    <span class="key">raise</span> SystemExit(<span class="str">&quot;Qwen4 returned no explanation. Check the finish reason.&quot;</span>)
+<span class="builtin">print</span>(<span class="str">&quot;Qwen4 explanation:&quot;</span>)
+<span class="builtin">print</span>(choice.message.content)</code></pre></div><p>Save with <strong>Ctrl+S</strong>. Only <code>y</code> or <code>Y</code> approves the request. Pressing Enter alone cancels it.</p>
+<details><summary>Compare with the previous file</summary><div class="codebox"><div class="bar"><strong>Step 3 · original explain.py</strong></div><pre><code><span class="key">from</span> pathlib <span class="key">import</span> Path
+
+program = Path(<span class="str">&quot;route.py&quot;</span>).read_text(encoding=<span class="str">&quot;utf-8-sig&quot;</span>)
+question = (
+    <span class="str">&quot;Explain this Python program in plain English for a beginner. &quot;</span>
+    <span class="str">&quot;Which names appear in the output and why? &quot;</span>
+    <span class="str">&quot;Use no more than three sentences.\n\n&quot;</span>
+    + program
+)
+<span class="builtin">print</span>(question)</code></pre></div></details><details><summary>Check the complete updated file</summary><p>The same file is included as <code>examples/explain.py</code>. If you use it, copy the contents into the top-level <code>explain.py</code>. Keep <code>route.py</code> and <code>siu.py</code> beside it.</p>
+<div class="codebox"><div class="bar"><strong>Step 5 · complete explain.py</strong></div><pre><code><span class="key">from</span> pathlib <span class="key">import</span> Path
+<span class="key">from</span> time <span class="key">import</span> perf_counter
+<span class="key">from</span> openai <span class="key">import</span> APIError
+<span class="key">from</span> siu <span class="key">import</span> MODEL, connect
+
+program = Path(<span class="str">&quot;route.py&quot;</span>).read_text(encoding=<span class="str">&quot;utf-8-sig&quot;</span>)
+question = (
+    <span class="str">&quot;Explain this Python program in plain English for a beginner. &quot;</span>
+    <span class="str">&quot;Which names appear in the output and why? &quot;</span>
+    <span class="str">&quot;Use no more than three sentences.\n\n&quot;</span>
+    + program
+)
+<span class="builtin">print</span>(question)
+
+<span class="key">if</span> <span class="builtin">input</span>(<span class="str">&quot;Send this message to Qwen4 through the SIU gateway? [y/N] &quot;</span>).strip().lower() != <span class="str">&quot;y&quot;</span>:
+    <span class="key">raise</span> SystemExit(<span class="str">&quot;Stopped. No request sent.&quot;</span>)
+
+client = connect()
+start = perf_counter()
+<span class="key">try</span>:
+    reply = client.chat.completions.create(
+        model=MODEL,
+        messages=[{<span class="str">&quot;role&quot;</span>: <span class="str">&quot;user&quot;</span>, <span class="str">&quot;content&quot;</span>: question}],
+        reasoning_effort=<span class="str">&quot;low&quot;</span>,
+        max_tokens=1024,
+    )
+<span class="key">except</span> APIError <span class="key">as</span> error:
+    <span class="key">raise</span> SystemExit(<span class="str">&quot;Chat request failed: &quot;</span> + <span class="builtin">type</span>(error).__name__) <span class="key">from</span> <span class="key">None</span>
+
+elapsed = perf_counter() - start
+choice = reply.choices[0]
+<span class="builtin">print</span>(<span class="str">&quot;Finished:&quot;</span>, choice.finish_reason)
+<span class="builtin">print</span>(<span class="str">&quot;Seconds:&quot;</span>, <span class="builtin">round</span>(elapsed, 2))
+<span class="key">if</span> reply.usage:
+    <span class="builtin">print</span>(<span class="str">&quot;Total tokens:&quot;</span>, reply.usage.total_tokens)
+<span class="key">if</span> <span class="key">not</span> choice.message.content:
+    <span class="key">raise</span> SystemExit(<span class="str">&quot;Qwen4 returned no explanation. Check the finish reason.&quot;</span>)
+<span class="builtin">print</span>(<span class="str">&quot;Qwen4 explanation:&quot;</span>)
+<span class="builtin">print</span>(choice.message.content)</code></pre></div></details><h2 id="3-test-the-cancel-option">3. Test the cancel option</h2>
+<p><strong>Everyone should try this once.</strong> Return to the terminal and run the command below. Use the Python in <code>.venv</code> because that’s where you installed the client package. At <code>Send this message to Qwen4 through the SIU gateway? [y/N]</code> press Enter without typing anything.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe explain.py</code></pre></div><div class="output"><b>The last line should say</b><pre><code>Stopped. No request sent.</code></pre></div><p>If you get a key prompt before you approve, cancel with <strong>Ctrl+C</strong>. Check that <code>client = connect()</code> comes after the two lines that ask permission. If you see only the original preview, check that you saved the edited <code>explain.py</code> in the working folder.</p>
+<h2 id="4-follow-the-question-to-qwen4">4. Follow the question to Qwen4</h2>
+<p>After a yes, <code>client = connect()</code> prepares the connection. <code>start = perf_counter()</code> starts timing the request. Read the next block in your file. You already added it in edit 2.</p>
+<div class="codebox"><div class="bar"><strong>Inside the try block · read only</strong></div><pre><code>reply = client.chat.completions.create(
+    model=MODEL,
+    messages=[{<span class="str">&quot;role&quot;</span>: <span class="str">&quot;user&quot;</span>, <span class="str">&quot;content&quot;</span>: question}],
+    reasoning_effort=<span class="str">&quot;low&quot;</span>,
+    max_tokens=1024,
+)</code></pre></div><p><code>client.chat.completions.create(...)</code> sends the message to <code>https://api.cs.siu.edu/v1/chat/completions</code> and returns the response in <code>reply</code>. Check these settings before your first request.</p>
+<ul>
+<li><code>model=MODEL</code> sends the ID <code>Qwen4-35B-A3B-128K</code> specified in <code>siu.py</code>.</li>
+<li><code>messages</code> contains one message. The <code>user</code> role identifies you as the speaker. Its <code>content</code> is the question and source code you previewed.</li>
+<li><code>reasoning_effort=&quot;low&quot;</code> asks for the lowest of this model’s three reasoning settings. The others are <code>high</code> and <code>xhigh</code>. Start with <code>low</code> for this short task.</li>
+<li><code>max_tokens=1024</code> caps the generated response. A <strong>token</strong> is a piece of text, sometimes part of a word. The cap doesn’t require a long answer.</li>
+</ul>
+<p>If the request fails, the program prints the error type and stops without displaying the full error details.</p>
+<h2 id="5-send-one-question">5. Send one question</h2>
+<p><strong>Using the saved reply?</strong> Skip this command and read <strong>Qwen4’s answer on our run</strong> below.</p>
+<p><strong>Sending a live request?</strong> Run the same command again. Check the preview for the three original names, including <code>notes.md</code>, and the question above the code. If you see anything private or unexpected, press Enter to cancel. Otherwise type <code>y</code> and press Enter. If asked, enter your key at the hidden prompt. A new run needs the key again unless your terminal supplies <code>SIU_AI_KEY</code>.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe explain.py</code></pre></div><div class="output"><b>One real run · your numbers and wording may vary</b><pre><code>Finished: stop
+Seconds: 1.11
+Total tokens: 277
+Qwen4 explanation:</code></pre></div><div class="example"><b>Qwen4’s answer on our run</b><p>This program stores three file names in a list called <code>files</code>, then loops through them one at a time, checking each with <code>name.endswith(&quot;.py&quot;)</code> — which asks whether that name's last characters are exactly &quot;.py&quot;. Only <code>main.py</code> is printed, because its name genuinely finishes with &quot;.py&quot;. The others are skipped: <code>notes.md</code> ends in &quot;.md&quot;, and <code>test_main.py.txt</code> contains &quot;.py&quot; in the middle but actually ends in &quot;.txt&quot;, and <code>endswith</code> looks only at the very end of the name.</p>
+</div><h2 id="6-find-the-answer-inside-the-reply">6. Find the answer inside the reply</h2>
+<p>In <code>explain.py</code>, find <code>choice = reply.choices[0]</code>. The gateway returns a list of possible answers. Index <code>0</code> picks the first one. The last line prints <code>choice.message.content</code>, the words of that answer. Read the lines above the explanation to see how the request went.</p>
+<ul>
+<li><strong>Finished</strong> tells you why generation ended. <code>stop</code> means the model finished its turn. <code>length</code> means it hit a limit, so check for a cut-off answer.</li>
+<li><strong>Seconds</strong> measures the request and network time, excluding the time you spent entering your key.</li>
+<li><strong>Total tokens</strong>, when available, includes the prompt and generated tokens, which can include reasoning.</li>
+</ul>
+<p>Keep the answer visible. Does it explain both why <code>main.py</code> appeared and why <code>test_main.py.txt</code> didn’t? A successful request tells you that a reply arrived. In step 6 you’ll test a claim in that reply.</p>
+<details><summary>Something went wrong</summary><ul>
+<li><strong>No such file</strong> or <strong>path not found</strong> — check you’re in the project folder. Look for <code>siu.py</code>. If <code>.venv</code> is missing, return to Step 4 and repeat the commands under <strong>Install the client in this project</strong>, including the version check.</li>
+<li><strong>ModuleNotFoundError</strong> — run the version check in step 4. Confirm the command starts with the project’s Python.</li>
+<li><strong>AuthenticationError</strong> — check your assigned key. If <code>SIU_AI_KEY</code> is set, the hidden prompt is skipped. Check with your SIU contact if you’re unsure whose key is configured.</li>
+<li><strong>APIConnectionError</strong> or <strong>APITimeoutError</strong> — verify the campus connection or VPN. Check <a href="https://api.cs.siu.edu/soc/status">SIU model status</a>, then retry once.</li>
+<li><strong>RateLimitError</strong> — wait before trying again. Avoid running the same request repeatedly.</li>
+<li><strong>Key cannot see Qwen4</strong> — ask your gateway contact whether your key has access. The rest of the exercise uses the exact ID shown above.</li>
+</ul>
+</details><div class="pager"><a href="../access/index.html">← Check your connection</a><a class="next" rel="next" href="../check/index.html">Next · Check the explanation →</a></div></main>
+</div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a></footer>
+</body></html>

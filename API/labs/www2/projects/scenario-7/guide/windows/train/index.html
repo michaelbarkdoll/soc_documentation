@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Can the model learn two new terms? · Windows 11 · SIU Scenario 7</title>
+<link href="../../style.css?v=016a511b7b" rel="stylesheet"><script src="../../guide.js?v=c2c803df1e" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 7<span class="trail-topic"> · Model tuning</span></span></a></li><li aria-current="page"><span><span class="trail-path">Windows 11 · </span>Step 4</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 7 · Model customization with LoRA</div><div class="kicker">Windows 11</div><strong>Teach a classifier campus vocabulary</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Check the original</a></li><li><a class="step" href="../split/"><i aria-hidden="true">3</i>Separate conversations</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">4</i>Train the adapter</span><div class="sub"><a href="#train-one-small-correction">Train one small correction</a></div></li><li><a class="step" href="../rank/"><i aria-hidden="true">5</i>Compare two sizes</a></li><li><a class="step" href="../reload/"><i aria-hidden="true">6</i>Save and reload</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Test and document</a></li></ol><div class="support">Windows 11<a href="../../../#choose">Change system</a><a href="../../browser/train/">Try step 4 in the browser</a><a href="../../../../downloads/SIU-Ticket-Adapter.zip" download="SIU-Ticket-Adapter.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 4 of 7<span>Windows 11 · 15 min</span></div><h1>Can the model learn two new terms?</h1><p>You’ll teach the classifier two local terms while preserving its original scores. A separate set of learned corrections is called an <strong>adapter</strong>. When the adapter is on, each team gets its original score plus a correction.</p>
+<p><strong>Working folder</strong> · <code>$HOME\Downloads\SIU-Ticket-Adapter</code>. Open <code>adapt.py</code> in VS Code. Keep the supplied tickets and model code unchanged.</p>
+<details><summary>Reopen the project in Windows PowerShell</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Ticket-Adapter&quot;</code></pre></div></details><details><summary>Check your starting file</summary><p>Compare this with <em><code>adapt.py</code></em> in your project folder. If you need to catch up, save a copy of your work first. Then replace the contents of <code>adapt.py</code> with this example and save with <strong>Ctrl+S</strong>. You can also find this example in <code>examples/split.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/split.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Practice adapting a ticket classifier. Run from this project folder.&quot;&quot;&quot;</span>
+<span class="key">import</span> sys
+<span class="key">import</span> tiny_model <span class="key">as</span> model
+
+
+<span class="key">def</span> split(ticket):
+    number = ticket[<span class="str">&quot;thread&quot;</span>]
+    <span class="key">if</span> number &lt;= 6:
+        <span class="key">return</span> <span class="str">&quot;train&quot;</span>
+    <span class="key">if</span> number &lt;= 12:
+        <span class="key">return</span> <span class="str">&quot;validation&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;test&quot;</span>
+
+
+<span class="key">def</span> main():
+    options = sys.argv[1:]
+    <span class="key">if</span> options:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Run without options to train. Step 7 adds --test.&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Ticket |&quot;</span>, model.DEMO)
+    <span class="builtin">print</span>(<span class="str">&quot;Base scores |&quot;</span>, model.scores(model.encode(model.DEMO)))
+    <span class="builtin">print</span>(<span class="str">&quot;Base prediction |&quot;</span>, model.predict(model.DEMO))
+    parts = model.groups(split)
+    <span class="key">if</span> parts <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span>
+    valid = parts[<span class="str">&quot;validation&quot;</span>]
+    <span class="builtin">print</span>(<span class="str">&quot;Base validation |&quot;</span>, model.count(valid), <span class="str">&quot;of&quot;</span>, len(valid))
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    main()</code></pre></div></details><h2 id="train-one-small-correction">Train one small correction</h2>
+<p>For “My DawgTag stopped working,” Python finds just one word in its list. DawgTag comes last, so the message becomes <code>[0, 0, 0, 0, 0, 0, 0, 1]</code>. Each 1 means a word is present. These eight positions describe the message. You’ll still get just three scores, one per team.</p><p><strong>Low-rank adaptation (LoRA)</strong> uses two small tables. At <strong>rank 1</strong>, table A combines the eight positions into one number. Here only the last position is 1, so only the DawgTag entry contributes. Table B multiplies that number by a different value for each team. Those three results are the points to add.</p>
+<p>The original table holds 3 teams × 8 words = 24 numbers. These stay <strong>frozen</strong>, meaning training leaves them unchanged. At rank 1, the program learns eight numbers in A and three in B. That’s 11 numbers to save later. The supplied helper does the arithmetic.</p>
+<p>In <code>adapt.py</code>, find the line starting with <code>print(&quot;Base validation |&quot;</code> near the end of <code>main</code>. Insert the block below <strong>immediately after it</strong>, before the blank lines and <code>if __name__</code>. Keep four spaces before each line.</p>
+<div class="codebox"><div class="bar"><strong>adapt.py · add inside main</strong></div><pre><code>    first = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=1)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 1 validation |&quot;</span>, model.count(valid, first), <span class="str">&quot;of&quot;</span>, len(valid))
+    <span class="builtin">print</span>(<span class="str">&quot;Adapted prediction |&quot;</span>, model.predict(model.DEMO, first))</code></pre></div><p>The first line calls <code>train</code> with the nine training messages. For example, ticket 3 says “I forgot my DawgTag.” Its label, Accounts, tells the program which score to raise. The helper makes 60 passes over those nine messages. Each pass compares the scores with the correct teams and updates the adapter. Browser practice shows the score on those nine training messages, which reaches 9/9 after one update. This program uses <code>count</code> to score six different messages after 60 updates. They’re the validation set you’ll use to choose the adapter size. The last line shows the prediction for the DawgTag example. Save with <strong>Ctrl+S</strong> and run.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 adapt.py</code></pre></div><div class="output"><b>Last two lines · check the new label</b><pre><code>Rank 1 validation | 6 of 6
+Adapted prediction | Accounts</code></pre></div><p>Compare the lines in your terminal. The base prediction is still Printing. The adapted prediction should be Accounts. If you see only the base result, check that the new lines are inside the main function.</p>
+<p>Here’s how the example works. All three original scores are zero. The adapter adds about −0.03 for Printing, −2.96 for Network and 2.99 for Accounts. Accounts has the highest score. These are points, so negative values are allowed.</p>
+<details><summary>Optional math · what changes during training?</summary><p>Read the notation from the inside out. Start with <code>x</code>, the list of eight zeros and ones. Applying the frozen table <code>W</code> to that list gives the original scores, written <code>W x</code>. The adapter computes <code>A x</code> first. At rank 1 that gives one number. Then <code>B (A x)</code> gives three corrections. Adding them to the original scores gives <code>(W + B A) x</code>.</p>
+<p>At rank <code>r</code>, A has <code>r</code> rows and 8 columns. B has 3 rows and <code>r</code> columns. The product B A has rank at most <code>r</code>. A starts with small fixed numbers and B starts at zero, so initially the classifier gives exactly the base scores.</p>
+<p>You can follow the training loop in the supplied code without editing it.</p>
+<ol><li><strong>Softmax</strong> turns the three scores into probabilities that add up to 1.</li><li><strong>Cross-entropy loss</strong> measures the penalty for assigning too little probability to the correct team. A smaller average penalty is better.</li><li><strong>Gradient descent</strong> uses the errors across the nine tickets to adjust A and B in a direction that should lower that average. The learning rate, 0.5, controls the size of the adjustment.</li></ol><p>Python repeats these steps 60 times.</p>
+<div class="codebox"><div class="bar"><strong>tiny_model.py · supplied training loop</strong></div><pre><code><span class="key">def</span> train(rows, rank):
+    <span class="str">&quot;&quot;&quot;Gradient descent on mean softmax cross-entropy. Only A and B change.&quot;&quot;&quot;</span>
+    <span class="key">if</span> rank <span class="key">not</span> <span class="key">in</span> (1, 2) <span class="key">or</span> <span class="key">not</span> rows:
+        <span class="key">raise</span> ValueError(<span class="str">&quot;Use training examples and rank 1 or 2.&quot;</span>)
+    a = [list(row) <span class="key">for</span> row <span class="key">in</span> START[:rank]]
+    b = [[0.0] * rank <span class="key">for</span> _ <span class="key">in</span> LABELS]
+    examples = [(encode(row[<span class="str">&quot;text&quot;</span>]), LABELS.index(row[<span class="str">&quot;label&quot;</span>])) <span class="key">for</span> row <span class="key">in</span> rows]
+    <span class="key">for</span> _ <span class="key">in</span> range(60):
+        da = [[0.0] * len(WORDS) <span class="key">for</span> _ <span class="key">in</span> range(rank)]
+        db = [[0.0] * rank <span class="key">for</span> _ <span class="key">in</span> LABELS]
+        <span class="key">for</span> x, target <span class="key">in</span> examples:
+            hidden = multiply(a, x)
+            z = scores(x, (a, b))
+            weights = [math.exp(value - max(z)) <span class="key">for</span> value <span class="key">in</span> z]
+            total = sum(weights)
+            error = [w / total <span class="key">for</span> w <span class="key">in</span> weights]
+            error[target] -= 1
+            <span class="comment"># Accumulate both gradients before changing either factor.</span>
+            <span class="key">for</span> k <span class="key">in</span> range(rank):
+                <span class="key">for</span> i <span class="key">in</span> range(len(LABELS)):
+                    db[i][k] += error[i] * hidden[k]
+                signal = sum(b[i][k] * error[i] <span class="key">for</span> i <span class="key">in</span> range(len(LABELS)))
+                <span class="key">for</span> j, present <span class="key">in</span> enumerate(x):
+                    da[k][j] += signal * present
+        step = 0.5 / len(examples)
+        <span class="key">for</span> k <span class="key">in</span> range(rank):
+            <span class="key">for</span> j <span class="key">in</span> range(len(WORDS)):
+                a[k][j] -= step * da[k][j]
+            <span class="key">for</span> i <span class="key">in</span> range(len(LABELS)):
+                b[i][k] -= step * db[i][k]
+    <span class="key">return</span> a, b</code></pre></div></details><details><summary>Compare the rank 1 version</summary><p>Compare this with <em><code>adapt.py</code></em> in your project folder. If you need to catch up, save a copy of your work first. Then replace the contents of <code>adapt.py</code> with this example and save with <strong>Ctrl+S</strong>. You can also find this example in <code>examples/trained.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/trained.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Practice adapting a ticket classifier. Run from this project folder.&quot;&quot;&quot;</span>
+<span class="key">import</span> sys
+<span class="key">import</span> tiny_model <span class="key">as</span> model
+
+
+<span class="key">def</span> split(ticket):
+    number = ticket[<span class="str">&quot;thread&quot;</span>]
+    <span class="key">if</span> number &lt;= 6:
+        <span class="key">return</span> <span class="str">&quot;train&quot;</span>
+    <span class="key">if</span> number &lt;= 12:
+        <span class="key">return</span> <span class="str">&quot;validation&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;test&quot;</span>
+
+
+<span class="key">def</span> main():
+    options = sys.argv[1:]
+    <span class="key">if</span> options:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Run without options to train. Step 7 adds --test.&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Ticket |&quot;</span>, model.DEMO)
+    <span class="builtin">print</span>(<span class="str">&quot;Base scores |&quot;</span>, model.scores(model.encode(model.DEMO)))
+    <span class="builtin">print</span>(<span class="str">&quot;Base prediction |&quot;</span>, model.predict(model.DEMO))
+    parts = model.groups(split)
+    <span class="key">if</span> parts <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span>
+    valid = parts[<span class="str">&quot;validation&quot;</span>]
+    <span class="builtin">print</span>(<span class="str">&quot;Base validation |&quot;</span>, model.count(valid), <span class="str">&quot;of&quot;</span>, len(valid))
+    first = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=1)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 1 validation |&quot;</span>, model.count(valid, first), <span class="str">&quot;of&quot;</span>, len(valid))
+    <span class="builtin">print</span>(<span class="str">&quot;Adapted prediction |&quot;</span>, model.predict(model.DEMO, first))
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    main()</code></pre></div></details><div class="example"><b>Predict the next run</b><p>Rank 2 learns 22 numbers. Can a larger adapter improve on six correct answers out of six?</p>
+</div><div class="pager"><a href="../split/">← Separate conversations</a><a rel="next" class="next" href="../rank/">Next · Compare two sizes →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

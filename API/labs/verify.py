@@ -1,72 +1,90 @@
-"""Offline acceptance suite. Run from API/labs with Python 3.10+."""
-import html
-import importlib
+"""Compare the current labs with the www2 release and run offline starter checks."""
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
-import threading
-from urllib import request, parse, error
-
-from labweb import application
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
+DOWNLOADS = ROOT.parent / "downloads"
+PROJECTS = ROOT / "scenarios"
+SITE = ROOT / "www2"
+
+# Expected observations from the starters, including the problems students fix.
+CASES = [
+    ("Code-Explainer", ["route.py"], "main.py"),
+    ("Backlog", ["classify.py"], "My print job says Paused."),
+    ("Ticket-Router", ["check_project.py", "examples/with-policy.json"], "PASS · wires"),
+    ("Game-Recovery", ["sandbox.py"], "Original: Menu FAIL, controller PASS"),
+    ("Campus-Assistant", ["assistant.py"], "R1 | active |"),
+    ("Assistant-Tests", ["evaluate.py"], "Selected: P1 P2 Q1 Q2 Q3 Q4 Q5 Q6"),
+    ("Service-Desk", ["service.py"], "Within 4 seconds: 2 of 6"),
+    ("Ticket-Adapter", ["adapt.py"], "Overlap | threads 1, 2, 3"),
+]
 
 
-def child(n, *argv):
-    c = subprocess.run([sys.executable, '-X', 'utf8', str(ROOT/'run.py'), n, *argv],
-                       cwd=ROOT, capture_output=True, timeout=60, text=True, encoding='utf8')
-    if c.returncode:
-        raise RuntimeError(c.stderr[-1200:])
-    return c
+def require(ok, message):
+    if not ok:
+        raise SystemExit(message)
 
 
-def check(n):
-    report = json.loads(child(n).stdout)
-    assert report['mode']=='Offline' and report['result'] and not report['calls']
-    unit = child(n, '--test')
-    count = int(re.search(r'Ran (\d+) tests?', unit.stderr)[1])
-    folder = next(ROOT.glob(n+'-*'))
-    sys.path.insert(0, str(folder))
-    sys.modules.pop('lab', None)
-    lab = importlib.import_module('lab')
-    sys.path.pop(0)
-    samples = [lab.DEFAULT] + list(lab.PROMPTS)
-    with application(lab, None, n, lab.DEFAULT) as server:
-        loop = threading.Thread(target=server.serve_forever, kwargs={'poll_interval':0.05}, daemon=True)
-        loop.start()
-        url = f'http://127.0.0.1:{server.server_port}/'
-        client = request.build_opener(request.ProxyHandler({}))
-        try:
-            for j, text in enumerate(samples):
-                with client.open(url + '?sample='+str(j), timeout=10) as r:
-                    page = r.read().decode()
-                assert page.count('href="/?sample=') == len(samples)
-                assert html.unescape(re.search(r'<textarea[^>]*>(.*?)</textarea>', page, re.S)[1]) == text
-                token = re.search(r'name="token" value="([^"]+)"', page)[1]
-                body = parse.urlencode({'token':token, 'text':text}).encode()
-                with client.open(url+'run', data=body, timeout=25) as r:
-                    answer = r.read().decode()
-                if '<h2>Experiment results</h2>' not in answer:
-                    raise RuntimeError(f'{n} sample {j} failed: ' + answer.split('id="results">')[-1][:260])
-            try:
-                client.open(url+'run', data=b'text=unauthorized', timeout=5)
-                raise RuntimeError('Submission without token should fail.')
-            except error.HTTPError as exc:
-                assert exc.code==403
-        finally:
-            server.shutdown()
-            loop.join()
-    print(f'Lab {n} passed. {count} tests, {len(samples)} local web inputs, form token checked.',flush=True)
-    return count, len(samples)
+def verify_site():
+    entries = (ROOT / "www2.sha256").read_text(encoding="ascii").splitlines()
+    expected = {}
+    for line in entries:
+        digest, name = line.split("  ", 1)
+        require(name not in expected, f"Duplicate manifest entry: {name}")
+        expected[name] = digest
+    files = {p.relative_to(ROOT).as_posix(): p for p in SITE.rglob("*") if p.is_file()}
+    require(len(files) == 328 and files.keys() == expected.keys(),
+            f"Check the site inventory: {files.keys() ^ expected.keys()}")
+    for name, path in files.items():
+        require(sha256(path.read_bytes()).hexdigest() == expected[name], f"Changed: {name}")
+    print(f"{len(files)} site files match the release manifest.")
 
 
-if __name__ == '__main__':
-    if not __debug__:
-        raise SystemExit('Run without -O for validation.')
-    os.environ.pop('SIU_AI_KEY', None)
-    print(sys.platform, sys.version.split()[0], flush=True)
-    totals = [check(f'{i:02d}') for i in range(1,15)]
-    print(f'Passed all {len(totals)} labs. Unit tests:', sum(a for a,b in totals), 'Web inputs:', sum(b for a,b in totals))
+def verify_project(number, name):
+    folder = PROJECTS / ("SIU-" + name)
+    filename = folder.name + ".zip"
+    web = SITE if number == 0 else SITE / "projects"
+    archive = DOWNLOADS / filename
+    require(archive.read_bytes() == (web / "downloads" / filename).read_bytes(),
+            f"{filename} differs from the website ZIP.")
+    with ZipFile(archive) as z:
+        names = z.namelist()
+        require("START-HERE.html" in names and len(names) == len(set(names)),
+                f"Check the file list in {filename}.")
+        files = {p.relative_to(folder).as_posix(): p for p in folder.rglob("*")
+                 if p.is_file() and "__pycache__" not in p.parts}
+        require(set(names) == files.keys(),
+                f"Project and ZIP differ for {name}: {set(names) ^ files.keys()}")
+        for member, path in files.items():
+            require(z.read(member) == path.read_bytes(), f"Changed: {path}")
+            if member.endswith(".json"):
+                json.loads(path.read_bytes())
+            elif member.endswith(".py"):
+                compile(path.read_bytes(), str(path), "exec")
+    return folder
+
+
+def main():
+    verify_site()
+    names = {"SIU-" + name + ".zip" for name, _, _ in CASES}
+    require({p.name for p in DOWNLOADS.glob("*.zip")} == names, "Check the eight ZIP names.")
+    env = {k: v for k, v in os.environ.items() if k.upper() in
+           {"PATH", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "WINDIR", "LANG", "HOME",
+            "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "PATHEXT", "COMSPEC"}}
+    for number, (name, args, expected) in enumerate(CASES):
+        folder = verify_project(number, name)
+        result = subprocess.run([sys.executable, "-B", "-X", "utf8", *args],
+                                cwd=folder, env=env, timeout=40, check=True,
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                encoding="utf-8")
+        require(expected in result.stdout, f"Scenario {number} expected {expected!r}.")
+        print(f"Scenario {number} ({name}) passed ZIP, source and starter checks.")
+
+
+if __name__ == "__main__":
+    main()

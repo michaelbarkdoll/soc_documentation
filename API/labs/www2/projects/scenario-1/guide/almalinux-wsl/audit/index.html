@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Four rows, four requests. Is every ticket ID there? · AlmaLinux 9 in WSL 2 · SIU Scenario 1</title>
+<link href="../../style.css?v=59002bd4b2" rel="stylesheet"><script src="../../guide.js?v=083309819b" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 1<span class="trail-topic"> · Help desk</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 in WSL 2 · </span>Step 5</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 1 · Python</div><div class="kicker">AlmaLinux 9 in WSL 2</div><strong>Clear the help-desk backlog</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Preview one ticket</a></li><li><a class="step" href="../send/"><i aria-hidden="true">3</i>Classify one ticket</a></li><li><a class="step" href="../batch/"><i aria-hidden="true">4</i>Process the inbox</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">5</i>Find a missing ticket</span><div class="sub"><a href="#test-the-checker-itself">Test the checker itself</a><a href="#count-each-id">Count each ID</a><a href="#repair-the-assignment-and-verify-it">Repair the assignment and verify it</a></div></li><li><a class="step" href="../review/"><i aria-hidden="true">6</i>Handle a bad label</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Try a new shift</a></li></ol><div class="support">AlmaLinux 9 in WSL 2<a href="../../../#choose">Change system</a><a href="../../browser/audit/">Try step 5 in the browser</a><a href="../../../../downloads/SIU-Backlog.zip" download="SIU-Backlog.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 5 of 7<span>AlmaLinux 9 in WSL 2 · 10 min</span></div><h1>Four rows, four requests. Is every ticket ID there?</h1><p>Jules filed T103, “It’s still broken. Can someone help?” A worker needs that ticket number to look up Jules’s contact details. A teammate sends you a copy of the report with four rows and the expected team totals. Can the worker find T103 in it?</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Backlog</code>. Keep <code>classify.py</code> as it is. You’ll change <code>audit.py</code>. These checks use files only.</p>
+<details><summary>Reopen the project in AlmaLinux WSL terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Backlog&quot;</code></pre></div></details><h2 id="test-the-checker-itself">Test the checker itself</h2>
+<p>An <strong>audit</strong> is a check against an original record. Start with <code>samples/duplicate.csv</code>, a report with a deliberate mistake. The inbox has T101, T102, T103 and T104. Read down the first column below. Which ID is missing?</p>
+<div class="output"><b>Read only · samples/duplicate.csv</b><pre><code>ticket_id,topic,status,review_reason
+T101,Printing,ready,
+T102,Network,ready,
+T102,Unclear,review,missing_detail
+T104,Network,ready,</code></pre></div><p>Open <code>audit.py</code> in VS Code. Leave it unchanged for the first test. <code>same_ids</code> gets two lists of ticket IDs. <code>len</code> counts the entries in each list. Will the lengths match?</p>
+<div class="codebox"><div class="bar"><strong>audit.py · original test already in the file</strong></div><pre><code><span class="key">def</span> same_ids(original, exported):
+    <span class="key">return</span> len(original) == len(exported)</code></pre></div><p>In <strong>AlmaLinux WSL terminal</strong>, run the checker. <code>audit.py</code> is the program and <code>samples/duplicate.csv</code> is the file it should check. Compare the first and last lines. Can a check pass and still leave Nia with the wrong ticket?</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python audit.py samples/duplicate.csv</code></pre></div><div class="output"><b>Expected output · the original ID check is too weak</b><pre><code>ID check returned True.
+Check T102 expected Network
+Correct topics: 3 of 4
+Ready: {&#x27;Printing&#x27;: 1, &#x27;Network&#x27;: 2}
+Review: [&#x27;T102&#x27;]
+Hold for review. Check the topics before using the totals.</code></pre></div><p>Here <code>True</code> only means both lists have the same length. The last line comes from a different test. The checker compared both T102 rows with the expected topic, <code>Network</code>. One says <code>Unclear</code>, so only three topics matched. The warning doesn’t tell us which ID disappeared. <strong>Keep the sample unchanged.</strong> T102 appears twice and T103 never appears. If a worker looks up the ID on the <code>Unclear</code> row, they’ll open the classroom Wi-Fi ticket instead of Jules’s request.</p>
+<h2 id="count-each-id">Count each ID</h2>
+<p><code>Counter</code> tallies how often each ID appears. For example, <code>'T102': 2</code> means two rows have ID T102. The row order can change without changing these counts.</p>
+<div class="output"><b>What the two counters contain</b><pre><code>Original    {&#x27;T101&#x27;: 1, &#x27;T102&#x27;: 1, &#x27;T103&#x27;: 1, &#x27;T104&#x27;: 1}
+Export      {&#x27;T101&#x27;: 1, &#x27;T102&#x27;: 2, &#x27;T104&#x27;: 1}</code></pre></div><p><strong>In <code>audit.py</code></strong>, replace both lines of <code>same_ids</code> shown above. <code>Counter</code> is already imported at the top. Keep the next function, <code>explained</code>, as it is.</p>
+<div class="codebox"><div class="bar"><strong>audit.py · replace same_ids</strong></div><pre><code><span class="key">def</span> same_ids(original, exported):
+    <span class="key">return</span> Counter(original) == Counter(exported)</code></pre></div><p>Save and rerun the same check. <strong>Expect the program to stop.</strong> The warning below means your new code caught the mistake. If you still see <code>True</code>, check that you saved <code>audit.py</code> and ran it on <code>samples/duplicate.csv</code>. It lists one extra T102 because the report contains two copies and the inbox contains one.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python audit.py samples/duplicate.csv</code></pre></div><div class="output"><b>Expected · the checker caught the mistake</b><pre><code>Missing: {&#x27;T103&#x27;: 1}
+Extra or repeated: {&#x27;T102&#x27;: 1}
+Stop. Repair the rows before scoring.</code></pre></div><details><summary>Check the complete audit.py and its scoring logic</summary><p>Compare <strong><code>audit.py</code></strong> in the project folder with the example below. The example is also in <code>examples/audit.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>audit.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/audit.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Compare the report with the original practice inbox.&quot;&quot;&quot;</span>
+<span class="key">from</span> collections <span class="key">import</span> Counter
+<span class="key">import</span> argparse
+<span class="key">from</span> desk <span class="key">import</span> read, inbox
+
+
+<span class="key">def</span> same_ids(original, exported):
+    <span class="key">return</span> Counter(original) == Counter(exported)
+
+
+<span class="key">def</span> explained(row):
+    topic = row.get(<span class="str">&quot;topic&quot;</span>)
+    pair = row.get(<span class="str">&quot;status&quot;</span>), row.get(<span class="str">&quot;review_reason&quot;</span>)
+    <span class="key">if</span> topic <span class="key">in</span> (<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>):
+        <span class="key">return</span> pair == (<span class="str">&quot;ready&quot;</span>, <span class="str">&quot;&quot;</span>)
+    <span class="key">if</span> topic == <span class="str">&quot;Unclear&quot;</span>:
+        <span class="key">return</span> pair == (<span class="str">&quot;review&quot;</span>, <span class="str">&quot;missing_detail&quot;</span>)
+    <span class="key">return</span> topic == <span class="str">&quot;&quot;</span> <span class="key">and</span> pair[0] == <span class="str">&quot;review&quot;</span> <span class="key">and</span> pair[1] <span class="key">in</span> {
+        <span class="str">&quot;check_reply&quot;</span>, <span class="str">&quot;invalid_label&quot;</span>, <span class="str">&quot;request_failed_or_skipped&quot;</span>
+    }
+
+
+<span class="key">def</span> audit(rows, tickets):
+    ids = [item[<span class="str">&quot;ticket_id&quot;</span>] <span class="key">for</span> item <span class="key">in</span> tickets]
+    found = [row.get(<span class="str">&quot;ticket_id&quot;</span>) <span class="key">for</span> row <span class="key">in</span> rows]
+    <span class="key">if</span> <span class="key">not</span> same_ids(ids, found):
+        <span class="builtin">print</span>(<span class="str">&quot;Missing:&quot;</span>, <span class="builtin">dict</span>(Counter(ids) - Counter(found)))
+        <span class="builtin">print</span>(<span class="str">&quot;Extra or repeated:&quot;</span>, <span class="builtin">dict</span>(Counter(found) - Counter(ids)))
+        <span class="builtin">print</span>(<span class="str">&quot;Stop. Repair the rows before scoring.&quot;</span>)
+        <span class="key">return</span> <span class="key">False</span>
+    <span class="builtin">print</span>(<span class="str">&quot;ID check returned True.&quot;</span>)
+    <span class="key">for</span> row <span class="key">in</span> rows:
+        <span class="key">if</span> <span class="key">not</span> explained(row):
+            <span class="builtin">print</span>(<span class="str">&quot;Stop. Check topic, status and reason for&quot;</span>, row.get(<span class="str">&quot;ticket_id&quot;</span>))
+            <span class="key">return</span> <span class="key">False</span>
+    expected = {r[<span class="str">&quot;ticket_id&quot;</span>]: r[<span class="str">&quot;topic&quot;</span>] <span class="key">for</span> r <span class="key">in</span> read(<span class="str">&quot;answers.csv&quot;</span>)}
+    correct = 0
+    <span class="key">for</span> row <span class="key">in</span> rows:
+        key = row[<span class="str">&quot;ticket_id&quot;</span>]
+        <span class="key">if</span> row[<span class="str">&quot;topic&quot;</span>] == expected.get(key):
+            correct += 1
+        <span class="key">else</span>:
+            <span class="builtin">print</span>(<span class="str">&quot;Check&quot;</span>, key, <span class="str">&quot;expected&quot;</span>, expected.get(key, <span class="str">&quot;unknown ID&quot;</span>))
+    <span class="builtin">print</span>(<span class="str">&quot;Correct topics:&quot;</span>, correct, <span class="str">&quot;of&quot;</span>, len(ids))
+    <span class="builtin">print</span>(<span class="str">&quot;Ready:&quot;</span>, <span class="builtin">dict</span>(Counter(r[<span class="str">&quot;topic&quot;</span>] <span class="key">for</span> r <span class="key">in</span> rows <span class="key">if</span> r[<span class="str">&quot;status&quot;</span>] == <span class="str">&quot;ready&quot;</span>)))
+    <span class="builtin">print</span>(<span class="str">&quot;Review:&quot;</span>, [r[<span class="str">&quot;ticket_id&quot;</span>] <span class="key">for</span> r <span class="key">in</span> rows <span class="key">if</span> r[<span class="str">&quot;status&quot;</span>] == <span class="str">&quot;review&quot;</span>])
+    <span class="key">if</span> correct != len(ids):
+        <span class="builtin">print</span>(<span class="str">&quot;Hold for review. Check the topics before using the totals.&quot;</span>)
+    <span class="key">return</span> <span class="key">True</span>
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(<span class="str">&quot;report&quot;</span>)
+    parser.add_argument(<span class="str">&quot;--extra&quot;</span>, action=<span class="str">&quot;store_true&quot;</span>, help=<span class="str">&quot;Include the two new tickets.&quot;</span>)
+    options = parser.parse_args()
+    <span class="key">if</span> <span class="key">not</span> audit(read(options.report), inbox(options.extra)):
+        <span class="key">raise</span> SystemExit(1)</code></pre></div></details><h2 id="repair-the-assignment-and-verify-it">Repair the assignment and verify it</h2>
+<ol>
+<li>In <code>tickets.csv</code> find the message that lacks a service. Use <code>answers.csv</code> to confirm which ID belongs with <code>Unclear</code>.</li>
+<li>In VS Code, open <code>samples/duplicate.csv</code> and choose <strong>File → Save As</strong>. Save your copy as <code>fixed.csv</code> directly in the project folder beside <code>audit.py</code>. Keep the original sample unchanged.</li>
+<li>In <code>fixed.csv</code>, change the ID on the <code>Unclear</code> row only. Keep the T102 row for <code>Network</code>. Save, then check your copy.</li>
+</ol>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python audit.py fixed.csv</code></pre></div><div class="output"><b>Expected for the repaired copy</b><pre><code>ID check returned True.
+Correct topics: 4 of 4
+Ready: {&#x27;Printing&#x27;: 1, &#x27;Network&#x27;: 2}
+Review: [&#x27;T103&#x27;]</code></pre></div><details><summary>Compare your repaired copy</summary><div class="codebox"><div class="bar"><strong>samples/verified.csv · complete file</strong></div><pre><code>ticket_id,topic,status,review_reason
+T101,Printing,ready,
+T102,Network,ready,
+T103,Unclear,review,missing_detail
+T104,Network,ready,</code></pre></div></details><p><strong><strong>Switch from the practice sample to your own report.</strong> Leave <code>fixed.csv</code> as it is.</strong> Find the filename you recorded for <strong>run 2</strong> in step 4. For example, if you saved <code>reports/shift-008.csv</code>, change <code>003</code> to <code>008</code> in the command below before running it.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python audit.py reports/shift-003.csv</code></pre></div><p>The checker compares ID counts first. Then it checks whether each row’s status and reason make sense for its label. Finally it scores the topics against <code>answers.csv</code>. If a live report scores less than 4/4, review the IDs it names before trusting the totals. Keep the report as evidence.</p>
+<div class="example"><b>Two different claims</b><p>How do you know that T103 appears exactly once? What did you compare to check that its topic is correct? Can either check tell you whether a worker contacted Jules?</p>
+</div><div class="pager"><a href="../batch/">← Process the inbox</a><a rel="next" class="next" href="../review/">Next · Handle a bad label →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

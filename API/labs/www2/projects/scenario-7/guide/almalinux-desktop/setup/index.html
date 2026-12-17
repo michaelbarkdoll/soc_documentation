@@ -1,0 +1,150 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Why did a login ticket go to Printing? · AlmaLinux 9 desktop · SIU Scenario 7</title>
+<link href="../../style.css?v=016a511b7b" rel="stylesheet"><script src="../../guide.js?v=c2c803df1e" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 7<span class="trail-topic"> · Model tuning</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 desktop · </span>Step 2</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 7 · Model customization with LoRA</div><div class="kicker">AlmaLinux 9 desktop</div><strong>Teach a classifier campus vocabulary</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Check the original</span><div class="sub"><a href="#set-up-your-workspace">Set up your workspace</a><a href="#try-the-original-classifier">Try the original classifier</a><a href="#find-the-reason-for-printing">Find the reason for Printing</a></div></li><li><a class="step" href="../split/"><i aria-hidden="true">3</i>Separate conversations</a></li><li><a class="step" href="../train/"><i aria-hidden="true">4</i>Train the adapter</a></li><li><a class="step" href="../rank/"><i aria-hidden="true">5</i>Compare two sizes</a></li><li><a class="step" href="../reload/"><i aria-hidden="true">6</i>Save and reload</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Test and document</a></li></ol><div class="support">AlmaLinux 9 desktop<a href="../../../#choose">Change system</a><a href="../../browser/setup/">Try step 2 in the browser</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>AlmaLinux 9 desktop · 10 min plus setup</span></div><h1>Why did a login ticket go to Printing?</h1><p><strong>Your goal</strong> · Find out why the program sends DawgTag to Printing. Then teach it with examples and check whether its predictions improve on new messages. This project runs in Python without an API key.</p>
+<h2 id="set-up-your-workspace">Set up your workspace</h2>
+<p>Enter commands in <strong>AlmaLinux terminal</strong>, one line at a time. Wait for the prompt to return before entering the next command. Answer any questions in the same window. Boxes labeled with filenames show code. Output boxes show what to expect.</p>
+<h3>Check Python</h3>
+<p>Open <strong>Activities → Terminal</strong> on your AlmaLinux 9 desktop. Check for Python 3.12.x.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 --version</code></pre></div><details><summary>Install Python, set up AlmaLinux 9 desktop or get VS Code</summary><p>On the AlmaLinux desktop choose <strong>Activities</strong>, search for
+<strong>Terminal</strong> and open it.</p>
+
+<h3>Check Python in AlmaLinux</h3>
+<p>Run these commands in the <strong>AlmaLinux terminal</strong>.
+<code>cd ~</code> moves you to your Linux home folder. <code>cat</code> shows
+the contents of the file naming your AlmaLinux release. <code>whoami</code>
+shows your login and <code>pwd</code> prints your current folder.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd ~
+cat /etc/almalinux-release
+whoami
+pwd</code></pre></div>
+<p>Look for AlmaLinux 9, your own username and a path like <code>/home/learner</code>.
+If the login is <code>root</code>, return to your usual account before continuing.</p>
+<p>Linux bundles software into packages. <code>rpm -q</code> checks which
+of the named packages are installed. Python runs your program and <code>pip</code>
+installs Python packages.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>rpm -q python3.12 python3.12-pip</code></pre></div>
+<p>Skip installation if every package shows a version. If any are missing, use the
+following command on a machine you administer. On a managed computer, ask the
+administrator to install the missing packages.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>sudo dnf install python3.12 python3.12-pip</code></pre></div>
+<p><code>dnf install</code> downloads and installs the named packages.
+<code>sudo</code> requests administrator privileges for this command.
+Enter your Linux password if prompted. It stays hidden as you type. Review
+the package list and press <strong>y</strong> then <strong>Enter</strong> to proceed.
+Check both tools below. <code>-m pip</code> runs the installer belonging to this Python version.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 --version
+python3.12 -m pip --version</code></pre></div>
+<p>Expect <code>Python 3.12</code> with a patch number on the first line and
+<code>python 3.12</code> on the pip line. Keep using <code>python3.12</code>
+for this guide. Leave the system’s default Python in place.</p>
+
+<h3>Open your Linux editor</h3>
+<p>In <strong>Activities</strong>, look for <strong>Visual Studio Code</strong>.
+If it opens, you’re ready. If you already use a plain text editor, that works too.</p>
+<p>To install VS Code on your own machine, first check the processor type.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>uname -m</code></pre></div>
+<p>On the <a href="https://code.visualstudio.com/download">VS Code download page</a>
+choose the Linux <strong>.rpm</strong> package for x64 if you saw <code>x86_64</code>
+or Arm64 if you saw <code>aarch64</code>. In <strong>Files → Downloads</strong>
+select the download, press <strong>F2</strong> and rename it <code>vscode-lab.rpm</code>.
+If that name is taken, use a fresh name here and in the command below.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>sudo dnf install ~/Downloads/vscode-lab.rpm</code></pre></div>
+<p>Review the installation prompt. Once installed, open Visual Studio Code
+from <strong>Activities</strong> as your ordinary user.</p></details><h3>Get the project</h3>
+<p>Use a new folder. If an earlier project has the same name, preserve it separately before extracting this copy.</p>
+<p><a class="action" download="SIU-Ticket-Adapter.zip" href="../../../../downloads/SIU-Ticket-Adapter.zip">Download SIU-Ticket-Adapter.zip</a></p><ol>
+<li>Open <strong>Files → Downloads</strong>. Right-click <code>SIU-Ticket-Adapter.zip</code> and select <strong>Extract Here</strong>.</li>
+<li>Move the extracted folder to <strong>Home</strong>. Its name should be <code>SIU-Ticket-Adapter</code>.</li>
+</ol>
+<h3>Check the folder</h3>
+<p>In <strong>AlmaLinux terminal</strong>, go to the folder and list its contents. Keep <code>$HOME</code> as written. It stands for your home folder.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Ticket-Adapter&quot;
+pwd
+ls</code></pre></div><p>Look for <strong><code>adapt.py</code></strong>, <code>check_project.py</code> and <code>START-HERE.html</code> together. If you see another <code>SIU-Ticket-Adapter</code> folder inside this folder, open the inner folder and move its contents into <code>$HOME/SIU-Ticket-Adapter</code>. Check the listing again. Keep this terminal open.</p>
+<p>In <strong>Visual Studio Code → File → Open Folder</strong>, open <strong>SIU-Ticket-Adapter</strong> in your home folder. Select <strong>adapt.py</strong> in the Explorer panel. Your editor and terminal should show the same project.</p>
+<h3>Files you’ll use</h3>
+<ul>
+<li><strong><code>adapt.py</code></strong> contains the classifier settings and functions you’ll change.</li>
+<li><strong><code>tickets.json</code></strong> holds 21 fictional messages with the team that should receive each one.</li>
+<li><strong><code>tiny_model.py</code></strong> provides the scoring and training math. You can leave it unchanged.</li>
+<li><strong><code>model_card.txt</code></strong> is a blank form for recording your results and limits in Step 7.</li>
+<li><strong><code>examples</code></strong> has working versions for comparison. Use <strong><code>check_project.py</code></strong> at the end.</li>
+</ul>
+
+<p>Keep <strong>AlmaLinux terminal</strong> open at <code>$HOME/SIU-Ticket-Adapter</code>.</p>
+<h2 id="try-the-original-classifier">Try the original classifier</h2>
+<p><strong>Run the starter before changing anything.</strong> In <strong>AlmaLinux terminal</strong>, enter this command. A <strong>classifier</strong> chooses one label for each message. In this exercise DawgTag questions belong to Accounts and DawgNet questions belong to Network. All tickets are fictional.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 adapt.py</code></pre></div><div class="output"><b>Expected first run · both problems are intentional</b><pre><code>Ticket | My DawgTag stopped working.
+Base scores | [0, 0, 0]
+Base prediction | Printing
+Overlap | threads 1, 2, 3</code></pre></div><h2 id="find-the-reason-for-printing">Find the reason for Printing</h2>
+<p>Read the scores from left to right as <strong>Printing, Network, Accounts</strong>. A higher score wins. The original classifier, called the <strong>base model</strong>, checks for eight words. Each word counts once even if you repeat it.</p>
+<div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Words found</th>
+<th scope="col">Points per word</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>printer</code>, <code>paper</code></td>
+<td>2 for Printing</td>
+</tr>
+<tr>
+<td><code>wifi</code>, <code>internet</code></td>
+<td>2 for Network</td>
+</tr>
+<tr>
+<td><code>login</code>, <code>password</code></td>
+<td>2 for Accounts</td>
+</tr>
+<tr>
+<td><code>dawgnet</code>, <code>dawgtag</code></td>
+<td>0 for every team</td>
+</tr>
+</tbody>
+</table></div>
+<p>The program ignores capitalization. It recognizes the word DawgTag, but nobody gave it any points. With three zero scores, Python picks the first team in the list. <strong>Printing is a tie result.</strong> There is no printing clue in the message.</p>
+<p>The last line, <strong>Overlap | threads 1, 2, 3</strong>, is expected. A thread is a conversation. This message means some questions and their follow-ups went into different groups. The starter stops here. In Step 3 you’ll keep each conversation together before training.</p>
+<details><summary>Read the starter program</summary><p>Compare this with <em><code>adapt.py</code></em> in your project folder. If you need to catch up, save a copy of your work first. Then replace the contents of <code>adapt.py</code> with this example and save with <strong>Ctrl+S</strong>. You can also find this example in <code>examples/start.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/start.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Practice adapting a ticket classifier. Run from this project folder.&quot;&quot;&quot;</span>
+<span class="key">import</span> sys
+<span class="key">import</span> tiny_model <span class="key">as</span> model
+
+
+<span class="key">def</span> split(ticket):
+    number = ticket[<span class="str">&quot;id&quot;</span>]
+    <span class="key">if</span> number &lt;= 6:
+        <span class="key">return</span> <span class="str">&quot;train&quot;</span>
+    <span class="key">if</span> number &lt;= 12:
+        <span class="key">return</span> <span class="str">&quot;validation&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;test&quot;</span>
+
+
+<span class="key">def</span> main():
+    options = sys.argv[1:]
+    <span class="key">if</span> options:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Run without options to train. Step 7 adds --test.&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Ticket |&quot;</span>, model.DEMO)
+    <span class="builtin">print</span>(<span class="str">&quot;Base scores |&quot;</span>, model.scores(model.encode(model.DEMO)))
+    <span class="builtin">print</span>(<span class="str">&quot;Base prediction |&quot;</span>, model.predict(model.DEMO))
+    parts = model.groups(split)
+    <span class="key">if</span> parts <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span>
+    valid = parts[<span class="str">&quot;validation&quot;</span>]
+    <span class="builtin">print</span>(<span class="str">&quot;Base validation |&quot;</span>, model.count(valid), <span class="str">&quot;of&quot;</span>, len(valid))
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    main()</code></pre></div></details><details><summary>Something went wrong</summary><p>If Python cannot find <code>adapt.py</code>, check the folder listed above. Keep <code>adapt.py</code>, <code>tiny_model.py</code> and <code>tickets.json</code> together. The project needs only Python’s standard library.</p>
+</details><div class="example"><b>Predict another score</b><p>What scores would “My wifi dropped” get? How about “DawgNet dropped”?</p><details><summary>Check your prediction</summary><p>Wifi gives Network two points, so the scores are [0, 2, 0]. DawgNet earns [0, 0, 0]. The second message goes to Printing because the program breaks a tie by choosing the first team.</p></details>
+</div><div class="pager"><a href="../read/">← Meet the project</a><a rel="next" class="next" href="../split/">Next · Separate conversations →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

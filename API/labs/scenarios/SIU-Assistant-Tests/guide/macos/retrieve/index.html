@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Did each version find the right page? · macOS · SIU Scenario 5</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 5<span class="trail-topic"> · AI testing</span></span></a></li><li aria-current="page"><span><span class="trail-path">macOS · </span>Step 3</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 5 · AI evaluation and testing</div><div class="kicker">macOS</div><strong>Should the assistant upgrade go live?</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Choose the test set</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">3</i>Score the search</span><div class="sub"><a href="#read-one-pair-of-results">Read one pair of results</a><a href="#add-the-retrieval-check">Add the retrieval check</a></div></li><li><a class="step" href="../grade/index.html"><i aria-hidden="true">4</i>Score the answers</a></li><li><a class="step" href="../decline/index.html"><i aria-hidden="true">5</i>Check the declines</a></li><li><a class="step" href="../compare/index.html"><i aria-hidden="true">6</i>Compare cases and prompts</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Decide on release</a></li></ol><div class="support">macOS<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/retrieve/index.html">Try step 3 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 3 of 7<span>macOS · 10 min</span></div><h1>Did each version find the right page?</h1><p>Before reading an answer, check whether the assistant found the right information. <strong>Retrieval</strong> is the search for a passage that can support an answer.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Assistant-Tests</code>. Use <strong><code>evaluate.py</code></strong> in VS Code and leave <code>cases.json</code> unchanged.</p>
+<details><summary>Reopen the project in macOS Terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Assistant-Tests&quot;</code></pre></div></details><details><summary>Check the file you need at the start</summary><p>This is the complete <code>evaluate.py</code> at this point. To catch up, save a copy of your work first. In VS Code, replace the contents of <code>evaluate.py</code> with the example below and save with <strong>Command+S</strong>. Leave the matching <code>examples/heldout.py.txt</code> unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/heldout.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Score two fictional campus assistants using the same questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> lab <span class="key">import</span> DECLINE, TEST_IDS, load, report
+
+
+<span class="key">def</span> test_cases(records):
+    <span class="key">return</span> [case <span class="key">for</span> case <span class="key">in</span> records <span class="key">if</span> case[<span class="str">&quot;set&quot;</span>] == <span class="str">&quot;test&quot;</span>]
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    cases = test_cases(load())
+    report(cases)</code></pre></div></details><h2 id="read-one-pair-of-results">Read one pair of results</h2>
+<p>Q1 asks about a three-hour group session. The <a href="https://lib.siu.edu/about/policies/group-study-policy.php">room guidelines</a> are R1. The <a href="https://lib.siu.edu/help/renew.php">laptop page</a> is L1. Find <code>source</code>, then compare it with the two values of <code>found</code>.</p>
+<div class="output"><b>Read only · Q1 in cases.json</b><pre><code>{
+  &quot;id&quot;: &quot;Q1&quot;,
+  &quot;set&quot;: &quot;test&quot;,
+  &quot;question&quot;: &quot;Can our group of three study together for three hours?&quot;,
+  &quot;source&quot;: &quot;R1&quot;,
+  &quot;expected&quot;: &quot;Choose a room with a four-hour daily limit if available.&quot;,
+  &quot;current&quot;: {
+    &quot;found&quot;: &quot;L1&quot;,
+    &quot;claim&quot;: &quot;I need more information.&quot;,
+    &quot;cite&quot;: null
+  },
+  &quot;upgrade&quot;: {
+    &quot;found&quot;: &quot;R1&quot;,
+    &quot;claim&quot;: &quot;Choose a room with a four-hour daily limit if available.&quot;,
+    &quot;cite&quot;: &quot;R1&quot;
+  }
+}</code></pre></div><p>For Q1, predict the score without changing <code>cases.json</code>. L1 is about laptops, so the current search earns zero. The upgrade found R1, the room policy, and earns one.</p>
+<p><strong>Why four searches for six questions?</strong> Python keeps all six IDs but scores the search only for Q1–Q4. Q5 and Q6 ask what’s available right now. No saved page can tell you that. In Step 5 you’ll check how the assistant answers those two questions.</p>
+<h2 id="add-the-retrieval-check">Add the retrieval check</h2>
+<p>In <code>evaluate.py</code> keep the import and <code>test_cases</code>. Select from <code>if __name__ == &quot;__main__&quot;:</code> through the end of the file. Replace that selection with this entire block. The new <code>def</code> starts at the left edge. The last three lines tell Python what to do when you run the file. They select the six test cases and ask the supplied helper to score the four searches.</p>
+<div class="codebox"><div class="bar"><strong>evaluate.py · replace from the indicated line to the end</strong></div><pre><code><span class="key">def</span> retrieval_ok(case, reply):
+    <span class="key">return</span> reply[<span class="str">&quot;found&quot;</span>] == case[<span class="str">&quot;source&quot;</span>]
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    cases = test_cases(load())
+    report(cases, retrieval_ok)</code></pre></div><p><code>==</code> asks whether the two IDs match. Each call returns <code>True</code> for a match or <code>False</code> for a miss. In <code>report(cases, retrieval_ok)</code>, the function name has no parentheses after it. You’re handing the helper a function to call later. For Q1 it first compares L1 with R1 for the current version, then R1 with R1 for the upgrade.</p>
+<p><strong>Save with Command+S.</strong> In <strong>macOS Terminal</strong>, run the evaluator again.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 evaluate.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>Selected: Q1 Q2 Q3 Q4 Q5 Q6
+current retrieval: 3/4
+upgrade retrieval: 4/4</code></pre></div><details><summary>Why are there only four questions in this score?</summary><p>Q1 to Q4 have a passage that can answer the question. Q5 and Q6 ask about live availability. No saved policy can answer them. The reporting helper sets those two aside until step 5.</p>
+</details><details><summary>Compare the retrieval checker</summary><p>This is the complete <code>evaluate.py</code> at this point. To catch up, save a copy of your work first. In VS Code, replace the contents of <code>evaluate.py</code> with the example below and save with <strong>Command+S</strong>. Leave the matching <code>examples/retrieve.py.txt</code> unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/retrieve.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Score two fictional campus assistants using the same questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> lab <span class="key">import</span> DECLINE, TEST_IDS, load, report
+
+
+<span class="key">def</span> test_cases(records):
+    <span class="key">return</span> [case <span class="key">for</span> case <span class="key">in</span> records <span class="key">if</span> case[<span class="str">&quot;set&quot;</span>] == <span class="str">&quot;test&quot;</span>]
+
+
+<span class="key">def</span> retrieval_ok(case, reply):
+    <span class="key">return</span> reply[<span class="str">&quot;found&quot;</span>] == case[<span class="str">&quot;source&quot;</span>]
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    cases = test_cases(load())
+    report(cases, retrieval_ok)</code></pre></div></details><div class="example"><b>Make a prediction</b><p>If the upgrade found the right page on all four questions, could it still give a wrong answer?</p>
+</div><div class="pager"><a href="../setup/index.html">← Choose the test set</a><a rel="next" class="next" href="../grade/index.html">Next · Score the answers →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

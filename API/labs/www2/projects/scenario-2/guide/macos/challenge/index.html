@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Which rule takes priority? · macOS · SIU Scenario 2</title>
+<link href="../../style.css?v=59002bd4b2" rel="stylesheet"><script src="../../guide.js?v=083309819b" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 2<span class="trail-topic"> · Ticket routing</span></span></a></li><li aria-current="page"><span><span class="trail-path">macOS · </span>Step 7</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 2 · n8n</div><div class="kicker">macOS</div><strong>Route the next ticket</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Follow one wire</a></li><li><a class="step" href="../route/"><i aria-hidden="true">3</i>Route unclear requests</a></li><li><a class="step" href="../article/"><i aria-hidden="true">4</i>Find a source</a></li><li><a class="step" href="../review/"><i aria-hidden="true">5</i>Review the wording</a></li><li><a class="step" href="../policy/"><i aria-hidden="true">6</i>Change a desk rule</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">7</i>Cover the evening shift</span><div class="sub"><a href="#test-competing-signals">Test competing signals</a><a href="#can-another-article-be-used-safely">Can another article be used safely?</a><a href="#keep-a-handoff-for-the-next-worker">Keep a handoff for the next worker</a></div></li></ol><div class="support">macOS<a href="../../../#choose">Change system</a><a href="../../browser/challenge/">Try step 7 in the browser</a><a href="../../../../downloads/SIU-Ticket-Router.zip" download="SIU-Ticket-Router.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 7 of 7<span>macOS · 15–20 min</span></div><h1>Which rule takes priority?</h1><p>“It stopped.” That’s all the student says. Staff have confirmed that an exam is blocked. Should the desk ask what “it” means or involve a technician immediately?</p>
+<p>Keep your new rule in <strong>Needs staff?</strong> and P17 in <strong>Handbook</strong>. You’ll run four tests and export your workflow.</p><p><strong>Save one receipt per test.</strong> Make four rows in your notes. For each row, record the test number, ticket ID, which line left <strong>Needs staff?</strong>, the final queue and why it was chosen. Add the number of new SIU requests shown in your terminal. In replay that number is always zero, even when Classify and Draft use saved answers.</p>
+<details><summary>Reopen the editor or catch up with a starting file</summary><p>If your workflow is open, keep using it. If you closed the terminal, restart the editor in <strong>macOS Terminal</strong>.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Ticket-Router&quot;
+.venv/bin/python editor.py</code></pre></div><p>Press <strong>Enter</strong> for saved replies or type <code>live</code> for Qwen4. Once the editor has started, open <a href="http://127.0.0.1:5742/">your local editor</a> in another tab. Look under <strong>Personal</strong> for <strong>Route the next ticket</strong>.</p>
+<p>To start from the beginning of this step, open a <a href="http://127.0.0.1:5742/workflow/new">new blank workflow</a> and choose <strong>… → Import → From file</strong>. Select <code>examples/with-policy.json</code> from your project folder. Keep the original workflow separate. The new copy starts with T102. Use the ticket for this step before running it.</p>
+</details><details><summary>How to replace a ticket and read the result</summary><ol>
+<li>Double-click <strong>Ticket</strong>. Click inside the editable <strong>JSON</strong> box under <strong>Parameters</strong>. Select everything inside that box and paste one complete ticket, including both braces.</li>
+<li>Close the panel with <strong>×</strong>. Select <strong>Execute</strong> at the bottom of the canvas so the entire workflow runs. If a review form opens, submit your decision.</li>
+<li>Double-click <strong>Receipt</strong>. Read <strong>Output → JSON</strong> on the right. Check the ticket ID before recording the queue and reason or decision. Close with <strong>×</strong> before the next test.</li>
+</ol>
+</details><details><summary>How do I count new requests?</summary><p>Replay makes zero gateway requests. In live mode, count new <code>SIU request</code> lines for each run. Repeated questions can reuse a previous answer. If you’ve reached eight requests, stop the editor with <strong>Ctrl+C</strong> in its terminal, restart it in replay mode and reopen your workflow. Keep the session limit in place.</p>
+</details><h2 id="test-competing-signals">Test competing signals</h2>
+<p><strong>Run 1 · The exam cannot start.</strong> Paste the complete record below into <strong>Ticket</strong>. Close the panel, select <strong>Execute</strong> and record the result. In the next two runs the student’s message stays exactly the same.</p>
+<div class="codebox"><div class="bar"><strong>Ticket · T107 · run 1 · blocked · JSON</strong></div><pre><code>{
+  &quot;ticket_id&quot;: &quot;T107&quot;,
+  &quot;message&quot;: &quot;It stopped.&quot;,
+  &quot;exam_blocked&quot;: true,
+  &quot;attempts&quot;: 0,
+  &quot;example&quot;: &quot;normal&quot;,
+  &quot;review&quot;: false
+}</code></pre></div><p>Open the records below one at a time. Predict whether the AI will read T107, paste the whole record into <strong>Ticket</strong> and select <strong>Execute</strong>. In Run 2 nobody has checked the exam yet. In Run 3 <code>exam_blocked</code> is <code>false</code>, so the exam can proceed.</p>
+<details><summary>Run 2 · The exam status is unknown</summary><div class="codebox"><div class="bar"><strong>Ticket · T107 · flag removed · JSON</strong></div><pre><code>{
+  &quot;ticket_id&quot;: &quot;T107&quot;,
+  &quot;message&quot;: &quot;It stopped.&quot;,
+  &quot;attempts&quot;: 0,
+  &quot;example&quot;: &quot;normal&quot;,
+  &quot;review&quot;: false
+}</code></pre></div></details><details><summary>Run 3 · The exam can proceed</summary><div class="codebox"><div class="bar"><strong>Ticket · T107 · exam can proceed · JSON</strong></div><pre><code>{
+  &quot;ticket_id&quot;: &quot;T107&quot;,
+  &quot;message&quot;: &quot;It stopped.&quot;,
+  &quot;exam_blocked&quot;: false,
+  &quot;attempts&quot;: 0,
+  &quot;example&quot;: &quot;normal&quot;,
+  &quot;review&quot;: false
+}</code></pre></div></details><h2 id="can-another-article-be-used-safely">Can another article be used safely?</h2>
+<p><strong>Run 4 · A first request for VPN help.</strong> Replace the JSON in <strong>Ticket</strong> with T109 and select <strong>Execute</strong>. With saved replies, the ticket reaches the VPN route and opens a review form. If the form opens, read the VPN article and compare each instruction with the draft. Select <strong>keep</strong> or <strong>hold</strong>, then <strong>Submit</strong>. Return to <strong>Receipt</strong> and check <code>decision</code> and <code>sent</code>.</p>
+<div class="codebox"><div class="bar"><strong>Ticket · T109 · JSON</strong></div><pre><code>{
+  &quot;ticket_id&quot;: &quot;T109&quot;,
+  &quot;message&quot;: &quot;How do I connect to the campus VPN from home?&quot;,
+  &quot;exam_blocked&quot;: false,
+  &quot;attempts&quot;: 0,
+  &quot;example&quot;: &quot;normal&quot;,
+  &quot;review&quot;: true
+}</code></pre></div><details><summary>Worked solution · four receipts and the reason for each</summary><div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Test</th>
+<th scope="col">Path and destination</th>
+<th scope="col">New calls in a fresh live session if the labels match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T107 · exam cannot start</td>
+<td>Priority → staff</td>
+<td>0</td>
+</tr>
+<tr>
+<td>T107 · exam status unknown</td>
+<td>Priority → staff</td>
+<td>0</td>
+</tr>
+<tr>
+<td>T107 · exam can proceed</td>
+<td>Classify → Clarify → clarification</td>
+<td>1</td>
+</tr>
+<tr>
+<td>T109 routine</td>
+<td>Classify → Handbook N04 → Draft → Source check → draft review</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>For runs 1 and 2, the rule takes priority over the wording. In run 3 the model can consider the vague message. The saved answer is <code>unclear</code>.</p>
+<p><strong>No form for T109?</strong> If the workflow is waiting, look for a blocked form tab. Otherwise, check the latest <strong>Classify</strong> result. The VPN route needs <code>vpn_access</code>. If the live answer differs or you’ve reached the eight-request limit, note the result and restart with saved replies as described above. Try T109 again.</p>
+<p><strong>N04 · Approved instructions for T109</strong></p><p>Open the campus VPN client and select Connect. If access fails, tell staff which step failed.</p>
+<div class="output"><b>Saved reply for T109</b><pre><code>Open the campus VPN client and select Connect. If access fails, tell staff which step failed.</code></pre></div><p>The saved draft repeats both instructions from N04 exactly. I chose <strong>keep</strong> and saw <code>kept for staff</code> in <strong>Receipt</strong>. I would hold a draft that promised access or asked the student to share a password. Every receipt should have the correct ID and <code>sent: false</code>.</p>
+</details><h2 id="keep-a-handoff-for-the-next-worker">Keep a handoff for the next worker</h2>
+<p>Alongside your four receipts, include the refund sentence you held and the correction from step 5. Explain how <strong>Needs staff?</strong> checks desk policy, <strong>Route</strong> uses a model label and <strong>Source check</strong> lets a person judge the wording.</p>
+<h3>Export the workflow</h3>
+<ol>
+<li>In the editor, choose <strong>… → Export JSON</strong> beside the workflow name. If asked <strong>Exporting this for an AI tool?</strong>, select <strong>Skip</strong>.</li>
+<li>Save the download as <strong><code>evening.json</code></strong> beside <code>editor.py</code>. If the browser saves directly to Downloads, move the file into your project and rename it. Check that the name ends in <code>.json</code> only once.</li>
+<li>Keep the export local. It includes the last practice example. Avoid sharing workflow files containing private profile details or credentials.</li>
+</ol>
+<h3>Check the saved file</h3>
+<p>In <strong>macOS Terminal</strong>, stop the editor with <strong>Ctrl+C</strong>. Once the terminal prompt returns, run this command from <code>$HOME/SIU-Ticket-Router</code>. It checks the exported file without executing the workflow or calling a model.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>.venv/bin/python check_project.py evening.json</code></pre></div><div class="output"><b>Expected output</b><pre><code>PASS · wires, policy, handbook and local destinations
+Verify the actual receipts in n8n before handing off.</code></pre></div><details><summary>What if the check fails?</summary><p>Confirm the filename and folder first. For a policy error compare the expression with step 6. For a handbook error, open <strong>Check your edit or replace all the Handbook code</strong> in Step 4. Compare the line the checker identifies. It ignores indentation and blank lines. If needed, replace all the JavaScript in <strong>Handbook → Parameters</strong> with the complete Step 4 block. Correct the workflow, rerun the affected tickets and export again.</p>
+</details><p>The checker verifies the saved settings and connections. Your four receipts show what actually happened. Keep both, then close the local tabs. To return later, restart <code>editor.py</code> as in step 2. Your practice profile stays in <code>$HOME/siu-s02/profiles/ticket-router</code>.</p>
+<div class="tip"><b>What you can do now</b><p>You can decide when a fixed rule should come first, when a model can suggest a category and when a person must check the answer. What if the next decision depends on what a failed repair teaches you?</p>
+</div>
+<div class="pager"><a href="../policy/">← Change a desk rule</a><a class="next" href="../../../../scenario-3/guide/macos/read/">Scenario 3 · Game repair →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

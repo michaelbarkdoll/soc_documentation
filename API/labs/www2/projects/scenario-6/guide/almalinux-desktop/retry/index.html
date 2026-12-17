@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>When should the assistant try again? · AlmaLinux 9 desktop · SIU Scenario 6</title>
+<link href="../../style.css?v=ba76bd38a4" rel="stylesheet"><script src="../../guide.js?v=b0b5bd1ea8" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 6<span class="trail-topic"> · Operations</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 desktop · </span>Step 4</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 6 · AI infrastructure and operations</div><div class="kicker">AlmaLinux 9 desktop</div><strong>Keep the campus assistant running</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Trace one request</a></li><li><a class="step" href="../queue/"><i aria-hidden="true">3</i>Share the work</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">4</i>Time replies and limit retries</span><div class="sub"><a href="#read-the-first-result">Read the first result</a><a href="#set-a-limit">Set a limit</a><a href="#measure-gateway">Measure two gateway requests</a></div></li><li><a class="step" href="../once/"><i aria-hidden="true">5</i>Prevent duplicates</a></li><li><a class="step" href="../release/"><i aria-hidden="true">6</i>Test a release</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Handle the rush</a></li></ol><div class="support">AlmaLinux 9 desktop<a href="../../../#choose">Change system</a><a href="../../browser/retry/">Try step 4 in the browser</a><a href="../../../../downloads/SIU-Service-Desk.zip" download="SIU-Service-Desk.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 4 of 7<span>AlmaLinux 9 desktop · 20 min</span></div><h1>When should the assistant try again?</h1><p>R07 arrives when the assistant is busy. This time we’ll test a single request, separately from the queue. A <strong>retry</strong> is another attempt to finish the same request. Every attempt must keep the ID <code>R07</code>.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Service-Desk</code>. Keep <strong><code>service.py</code></strong> open in VS Code. That’s the only file you’ll change.</p>
+<details><summary>Reopen the project in AlmaLinux terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Service-Desk&quot;</code></pre></div></details><details><summary>Check your starting file</summary><p>Compare the entire file with <strong><code>service.py</code></strong> in your project folder. To catch up, save a copy of your work, replace the contents of <code>service.py</code> with this example and press <strong>Ctrl+S</strong>. The same program is in <code>examples/queue.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/queue.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Operate a simulated campus assistant. Edit these functions as you go.&quot;&quot;&quot;</span>
+<span class="key">from</span> simulation <span class="key">import</span> run
+
+
+<span class="key">def</span> choose_worker(free):
+    earliest = min(free)
+    <span class="key">return</span> free.index(earliest)
+
+
+<span class="key">def</span> should_retry(status, attempt):
+    <span class="key">return</span> <span class="key">False</span>
+
+
+<span class="key">def</span> publish(request_id, posted):
+    posted.append(request_id)
+
+
+<span class="key">def</span> within_target(rows, expected):
+    <span class="key">return</span> <span class="key">True</span>
+
+
+<span class="key">def</span> ready(on_time, status, posted):
+    <span class="key">return</span> on_time
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(choose_worker, should_retry, publish, within_target, ready)</code></pre></div></details><h2 id="read-the-first-result">Read the first result</h2>
+<p>Run the short busy example before editing. The <code>--case</code> option chooses a fixed sequence of simulated results. No messages leave your computer.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 service.py retry --case busy</code></pre></div><div class="output"><b>Before · last line</b><pre><code>busy | R07 | [429] | posts: 0</code></pre></div><p>The list <code>[429]</code> contains the result of one attempt. The service was busy, so the student saw no reply. The starter stops here.</p><p>Read <code>posts</code> as the number of answers the student can see. The <strong>caller</strong> is the program asking the service to post an answer. It waits for confirmation. The table shows how it should handle each result.</p>
+<div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Result</th>
+<th scope="col">Meaning in this test</th>
+<th scope="col">Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>200</code></td>
+<td>Success confirmed</td>
+<td>Stop.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td>Too many requests</td>
+<td>Allow a later attempt.</td>
+</tr>
+<tr>
+<td><code>400</code></td>
+<td>Invalid request</td>
+<td>Stop and fix the request.</td>
+</tr>
+<tr>
+<td><code>&quot;timeout&quot;</code></td>
+<td>The caller never got confirmation</td>
+<td>Allow a later attempt under the same ID.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="set-a-limit">Set a limit</h2>
+<p>Allow <strong>three attempts total</strong>, counting the original try. That leaves at most two retries. The simulator reads the next result from a list, so you won’t have to wait between attempts.</p>
+<p>In <strong><code>service.py</code></strong>, select the whole <code>should_retry</code> function, starting at <code>def should_retry(</code> and ending just before the next blank line. Replace it with this block. Keep <code>def</code> at the left edge and save with <strong>Ctrl+S</strong>.</p>
+<div class="codebox"><div class="bar"><strong>service.py · replace should_retry</strong></div><pre><code><span class="key">def</span> should_retry(status, attempt):
+    <span class="key">return</span> status <span class="key">in</span> (429, <span class="str">&quot;timeout&quot;</span>) <span class="key">and</span> attempt &lt; 3</code></pre></div><p><code>status in (...)</code> checks whether the result is one of the two retryable values. <code>attempt</code> starts at 1. After attempt 3, <code>attempt &lt; 3</code> is false. An <code>and</code> requires both conditions.</p>
+<p>Run all four cases. Each starts fresh. The bracketed list records results in time order.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 service.py retry</code></pre></div><div class="output"><b>After · four independent tests</b><pre><code>busy | R07 | [429, 200] | posts: 1
+overload | R07 | [429, 429, 429] | posts: 0
+invalid | R07 | [400] | posts: 0
+timeout | R07 | [&#x27;timeout&#x27;, 200] | posts: 2</code></pre></div><p>Read the first line as “busy on attempt 1, confirmed on attempt 2, one reply posted.” After three busy results, stop and ask a person to check R07. A 400 stops on the first try because repeating an invalid request won’t fix it.</p>
+<p><strong>Why two posts for one question?</strong> Read <code>['timeout', 200]</code> in order. The service posted the first reply, but the confirmation went missing. The caller waited and recorded <code>timeout</code>. It tried again. The service posted a second copy and confirmed it with <code>200</code>. The student saw both copies.</p>
+<p>Browser practice calls this case <strong>First confirmation lost</strong>. With three attempts available, it stops after two. Keep the duplicate for now. In Step 5 you’ll make two attempts produce just one visible reply.</p>
+<details><summary>Compare service.py after step 4</summary><p>Compare the entire file with <strong><code>service.py</code></strong> in your project folder. To catch up, save a copy of your work, replace the contents of <code>service.py</code> with this example and press <strong>Ctrl+S</strong>. The same program is in <code>examples/retry.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/retry.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Operate a simulated campus assistant. Edit these functions as you go.&quot;&quot;&quot;</span>
+<span class="key">from</span> simulation <span class="key">import</span> run
+
+
+<span class="key">def</span> choose_worker(free):
+    earliest = min(free)
+    <span class="key">return</span> free.index(earliest)
+
+
+<span class="key">def</span> should_retry(status, attempt):
+    <span class="key">return</span> status <span class="key">in</span> (429, <span class="str">&quot;timeout&quot;</span>) <span class="key">and</span> attempt &lt; 3
+
+
+<span class="key">def</span> publish(request_id, posted):
+    posted.append(request_id)
+
+
+<span class="key">def</span> within_target(rows, expected):
+    <span class="key">return</span> <span class="key">True</span>
+
+
+<span class="key">def</span> ready(on_time, status, posted):
+    <span class="key">return</span> on_time
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(choose_worker, should_retry, publish, within_target, ready)</code></pre></div></details><section class="gateway-lab" aria-labelledby="measure-gateway"><h2 id="measure-gateway">Measure two gateway requests</h2>
+<p>Pause the R07 simulation for a separate experiment. Suppose a complete reply arrives after 4.4 seconds. It missed the four-second goal. Should you send the question again? Check the difference between a late success and a timeout.</p>
+<p>Save <code>service.py</code>. Open <code>gateway_lab.py</code> in the same folder and find <code>PROMPTS</code>. Each <code>+</code> adds an instruction to the same question about visiting a fictional help desk. Request 1 asks for one word. Request 2 asks for two sentences with the desk hours. Predict which will take longer, then leave this file unchanged.</p>
+<h3>Run the comparison</h3>
+<p>In <strong>AlmaLinux terminal</strong>, stay in the project folder. Choose <strong>one</strong> command. If you have an SIU key, try the live run. Otherwise, skip to <a href="#saved-run">saved examples</a>. You’ll test the same prompts either way.</p>
+<p><strong>Live with Qwen4.</strong> Connect on campus or through the <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">SIU VPN</a>. You’ll need your own key with Qwen4 access. See the <a href="https://soc.siu.edu/resources/ai-api-gateway.php">SIU gateway guide</a> for access and setup.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 gateway_lab.py --live</code></pre></div>
+<ol><li>Read the 2 practice prompts in the terminal. Press Enter to cancel, or type <code>send</code> and press Enter to continue.</li>
+<li>At <code>SIU API key (hidden)</code>, paste your key and press Enter. Nothing appears as you paste. Keep the key out of files, screenshots and browser exercises.</li>
+<li>Wait for the numbered replies. Python sends one request at a time and stops on the first error. If a request fails, use the saved examples below.</li></ol>
+<p id="saved-run"><strong>Saved examples.</strong> Run this command without <code>--live</code> to work entirely on your computer. The replies are fictional. Continue with the same checks below.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 gateway_lab.py</code></pre></div>
+<details><summary>How does Python talk to the gateway?</summary>
+<p>Open <code>gateway.py</code> and find <code>request_body</code>. It builds a Python dictionary. The <code>model</code> field chooses <code>Qwen4-35B-A3B-128K</code>. The <code>messages</code> list contains one message, with your prompt in <code>content</code>. Each request starts fresh.</p>
+<p>In <code>ask</code>, Python turns that dictionary into JSON and sends it to <code>https://api.cs.siu.edu/v1/chat/completions</code>. Your key goes in a separate authorization header. In <code>read_reply</code>, <code>data["choices"][0]</code> picks the first result. Its <code>message</code> holds the answer. You can leave both files unchanged.</p></details>
+<details><summary>Missing a file or unable to connect?</summary><p>If <code>gateway_lab.py</code> or <code>gateway.py</code> is missing, check your folder against Step 2. If you started with an older ZIP, extract the current ZIP into a separate folder and copy those two files into your project. Keep your edits.</p>
+<p>For 401 or 403, check your key, connection and model access. For 429 or a timeout, stop sending requests and use the saved command. Check <a href="https://api.cs.siu.edu/soc/status">model status</a> before trying later.</p></details>
+<div class="output"><b>First measurement in the saved run</b><pre><code>Elapsed: 1.600 s | Input tokens: 44 | Output tokens: 2</code></pre></div>
+<p>Read the two results in order. <strong>Latency</strong> is the time from sending a request until the full reply comes back. It includes network time. A <strong>token</strong> is a piece of text the model processes. Input tokens cover the request and output tokens cover the response. If a count is unavailable, leave it unknown. The count can include work the model did before writing its answer, so it may be larger than the number of words you see.</p>
+<p>Make one row of notes per request. Record the elapsed time, input tokens and output tokens. Add the two counts when both are available. Keep these notes for Step 7. Which replies met our four-second goal? Which used more output tokens? One pair can’t tell you why the times differ. Network delays and other users’ requests can affect the timing too.</p>
+<details><summary>Check the saved example</summary>
+<p>Request 1 took 1.6 seconds and used 44 input plus 2 output tokens, or 46 total. Request 2 took 4.4 seconds and used 51 plus 28, or 79 total. Only the first met the goal. Both succeeded. These numbers are fictional and your live results can differ.</p>
+</details>
+<p><strong>Check your retry rule.</strong> The last three decisions come from your <code>should_retry</code> function. A slow success (<code>200</code>) means stop. A timeout on attempt 1 allows a retry in the simulator. A timeout on attempt 3 means stop. If the decisions differ, fix the function above and repeat the saved run.</p>
+<p>The four-second goal is a classroom target. The live program allows up to 60 seconds for each network operation and never retries automatically. If it times out, use the saved example to finish. Next, return to R07 and find out why a retry can produce two replies.</p></section><div class="example"><b>Before you continue</b><p>Why is there only one attempt for a 400? What could have happened before the timeout that left two copies of the answer?</p>
+</div><div class="pager"><a href="../queue/">← Share the work</a><a rel="next" class="next" href="../once/">Next · Prevent duplicates →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

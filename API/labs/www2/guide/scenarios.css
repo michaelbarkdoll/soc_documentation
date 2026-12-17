@@ -1,0 +1,110 @@
+/* SIU AI Gateway Labs, course navigation */
+body:has(.labs-bar) {--course-width:min(91%,73rem)}
+body:has(.labs-bar) :is(.banner,.shell,footer) {width:var(--course-width);margin-inline:auto}
+.banner {min-height:4.35rem}
+.banner small {letter-spacing:.025em;font-weight:550}
+.banner small a {color:white;text-decoration:none}
+.banner a:hover {text-decoration:underline}
+.banner a:focus-visible {outline-color:#fff}
+.labs-landing .legacy {display:none}
+.labs-landing .legacy:target {display:block}
+.labs-landing .shell nav strong {margin-top:.32rem}
+.labs-landing .shell nav .step {padding-left:.8rem;font-weight:550}
+.labs-landing .shell nav .support a {font-weight:550}
+.labs-landing .shell main h1 {max-width:22em}
+.labs-landing .shell main .first-choice {margin:1.2rem 0 1.65rem;display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.4rem}
+.first-choice a {font-size:1rem;font-weight:650}
+.first-choice .action {margin:0;border-radius:.26rem;padding:.77rem 1.13rem}
+.labs-landing .shell #projects {border:none;padding:0;margin:2.1rem 0 .62rem}
+.labs-landing .shell .picks {border-top:2px solid #492137;gap:0;margin-top:.94rem}
+.labs-landing .picks a {display:grid;grid-template-columns:1fr auto;column-gap:1.2rem;border:none;border-bottom:1px solid #d2dce1;border-radius:0;padding:1.17rem .42rem}
+.labs-landing .picks a:hover {background:#fcf7f9}
+.labs-landing .picks a .subject {grid-column:1;grid-row:1;margin:0;color:#006156;font-size:.78rem;letter-spacing:.07em;font-weight:700}
+.labs-landing .picks a .time {grid-column:2;grid-row:1;align-self:start;font-size:.87rem;margin:0;color:#526374}
+.labs-landing .picks b {grid-column:1/-1;font-size:1.26rem;line-height:1.3;margin:.28rem 0 .15rem;text-decoration:none;letter-spacing:-.016em}
+.labs-landing .picks a:hover b {text-decoration:underline}
+.labs-landing .picks a>span:last-child {grid-column:1/-1;margin:.12rem 2.6rem 0 0;color:#324555}
+@media(max-width:48rem){
+ .banner {min-height:3.9rem;padding:.81rem 0;gap:.82rem}
+ .banner b {padding-right:.82rem;font-size:1.82rem}
+ .labs-landing .shell nav {padding-bottom:.96rem}
+ .labs-landing .picks a {padding:.94rem .14rem;display:flex;flex-direction:column;gap:.1rem}
+ .labs-landing .picks a .time {order:4;margin-top:.26rem}
+ .labs-landing .picks b {font-size:1.13rem}
+ .labs-landing .shell main .first-choice {gap:.9rem 1.05rem}
+}
+@media(max-width:51rem){.labs-landing .picks a>span:last-child{margin-right:0}}
+@media print{.first-choice{display:none!important}}
+.shell nav .kicker {font-size:.77rem;letter-spacing:.07em}
+.shell nav strong {font-size:1.25rem;line-height:1.34;margin:.38rem 0 .8rem}
+.shell nav ol {margin:1.1rem 0}
+.shell nav li {margin:0}
+.shell nav .step {border-left:2px solid var(--line);border-radius:0;padding:.66rem .55rem .66rem .82rem;gap:.66rem;line-height:1.36}
+.shell nav .step i {font:600 .86rem/1.44 "Segoe UI",system-ui,sans-serif;min-width:1.05rem;background:none;border:none;border-radius:0;color:#586b7b;text-align:left;font-variant-numeric:tabular-nums}
+.shell nav .step[aria-current] {border-color:var(--wine);background:#f9f0f3}
+.shell nav .step[aria-current] i {color:var(--wine);font-weight:700}
+.shell nav .sub {border-left:2px solid var(--line);padding:.28rem .3rem .5rem 2.54rem;margin:0;gap:.12rem}
+.shell nav .sub a {padding:.26rem 0}
+.shell nav .support {padding-inline:0}
+.shell nav button[aria-controls] {background:#fff;border-radius:.25rem}
+.shell nav button[aria-controls]:hover {background:#faf4f6}
+.shell nav .step:focus-visible {outline-offset:-2px}
+.shell main .topline {gap:.3rem 1rem}
+.shell main h1 {line-height:1.13;margin-top:.68rem}
+.shell main .pager {margin-top:2rem}
+.shell main .pager a.next {max-width:100%;text-wrap:balance}
+.shell main .handoff {font-size:1.03rem;line-height:1.55;margin:1.75rem 0 0}
+.shell main .handoff+.pager {margin-top:1.2rem}
+.shell main .track {padding:.7rem .98rem;border-left-width:3px}
+.shell .tryout select {text-overflow:ellipsis}
+@media(max-width:48rem){
+  .shell nav {padding:.25rem 0 1.1rem}
+  .shell nav button[aria-controls] {min-height:2.75rem;align-items:center}
+  .shell main h1 {font-size:clamp(1.85rem,6.3vw,2.4rem)}
+  .shell main .pager {gap:.94rem}
+}
+@media(max-width:28rem){
+  .shell main .pager a.next {width:100%;text-align:center;padding-inline:.76rem}
+  .shell main .interaction label {max-width:100%;margin-right:.2rem}
+  .shell main .interaction label input {flex:none}
+}
+@media(forced-colors:active){.shell nav .step[aria-current] {border-color:Highlight}}
+
+/* The breadcrumb is a static list. It stays available without a script. */
+.lab-trail {display:block;color:#222932;background:#fff;border-bottom:1px solid #dfe3e7}
+.lab-trail ol {margin:0 auto;padding:.6rem 0;min-height:3.4rem;width:min(91%,73rem);list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:.24rem 0;font:600 .97rem/1.45 "Segoe UI",system-ui,sans-serif}
+.lab-trail li {display:flex;align-items:center;min-width:0;margin:0;padding:0;max-width:100%;overflow-wrap:anywhere}
+.lab-trail li+li::before {content:"";display:inline-block;height:1.13em;margin-inline:1rem;border-left:2px solid #a8afb4;transform:skewX(-18deg);flex:none}
+.lab-trail a {display:inline-flex;align-items:center;gap:.48rem;min-height:2rem;color:#710b36;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:1px}
+.lab-trail svg {flex:none;width:.96rem;height:.96rem;fill:currentColor}
+.lab-trail a span {color:inherit}
+.lab-trail a:hover {color:#48051e;text-decoration-thickness:2px}
+.lab-trail a:focus-visible {outline:3px solid #0068bd;outline-offset:1px}
+.lab-trail li[aria-current=page] {color:inherit;font-weight:660}
+main .lab-trail {background:none;border:0}
+main .lab-trail ol {width:100%}
+main .lab-trail.on-dark {color:white}
+main .lab-trail.on-dark a {color:#d5f98a}
+main .lab-trail.on-dark a:focus-visible {outline-color:white}
+.shell #choose+.picks {gap:.64rem}
+.shell #choose+.picks a {padding:.82rem 1.12rem;border-radius:.32rem}
+.shell #choose+.picks a span {line-height:1.43}
+.shell .save-guide {font-size:.98rem;color:#334958;margin:1rem 0}
+.shell .save-guide a {font-weight:620}
+@media(max-width:48rem){
+ .lab-trail ol {font-size:.9rem;min-height:2.9rem;padding:.42rem 0;gap:0}
+ .lab-trail li+li::before {margin-inline:.68rem}
+ .lab-trail li {min-height:1.85rem}
+ .shell #choose+.picks a {padding:.78rem .86rem}
+}
+@media(max-width:39rem){
+ .lab-trail li:not(:last-child) .trail-topic,.lab-trail .trail-path {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+ .lab-trail li+li::before {height:1em;margin-inline:.55rem}
+ .lab-trail a {gap:.36rem}
+ .lab-trail svg {width:.89rem;height:.89rem}
+}
+@media(max-width:25rem){
+ .lab-trail .trail-topic {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+ .lab-trail ol {font-size:.86rem}
+}
+@media print{.lab-trail {display:none}}

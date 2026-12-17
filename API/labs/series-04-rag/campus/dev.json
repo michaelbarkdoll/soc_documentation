@@ -1,8 +1,0 @@
-[
-  {"id":"A","question":"How long can I borrow a camera kit?","relevant":["LOAN@1"],"expected":"48 hours"},
-  {"id":"B","question":"Where can I book a video workstation?","relevant":["ROOM@1"],"expected":"Alder desk"},
-  {"id":"C","question":"Where does the evening shuttle leave?","relevant":["BUS@1"],"expected":"Fern Gate"},
-  {"id":"D","question":"When does the media lab open?","relevant":["NOTICE@1"],"expected":"8 am"},
-  {"id":"E","question":"Where should staff send broken tripods?","relevant":["REPAIR@1"],"expected":"workshop 4B"},
-  {"id":"F","question":"How much does weekend parking cost?","relevant":[],"expected":""}
-]

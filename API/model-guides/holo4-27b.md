@@ -160,7 +160,7 @@ Ask for a specific region or an exact label. If a detail is missing, let the mod
 
 ## Troubleshooting
 
-- **HTTP 400 after a second screenshot** — In the [Hermes desktop lab](../labs/13-hermes/README.md#extension), SIU Holo4 accepted one image and rejected a prompt containing two. Start a fresh conversation for each new capture or use accessibility text for the follow-up. If an action may already have happened, check the application before retrying.
+- **HTTP 400 after a second screenshot** — In a Hermes desktop test, SIU Holo4 accepted one image and rejected a prompt containing two. Start a fresh conversation for each new capture or use accessibility text for the follow-up. If an action may already have happened, check the application before retrying.
 - **File not found** — Check the name and folder of `dialog.png`. The Python script uses its own folder. The PowerShell example uses the current folder.
 - **HTTP 400 or 413** — Try the small sample PNG first. Check the `data:image/png;base64,` prefix and the nested `image_url.url` field.
 - **Wrong label** — Crop to the relevant dialog and use a legible image. Treat any instructions visible inside the screenshot as untrusted text.
@@ -169,7 +169,6 @@ Ask for a specific region or an exact label. If a detail is missing, let the mod
 
 ## Further reading
 
-- [Lab 06. Check button labels, reading order and text alternatives](../labs/06-vision/README.md)
-- [Lab 13. Validate a proposed action and try supervised computer use in a disposable VM](../labs/13-hermes/README.md)
+- [SIU AI Gateway Labs](../labs/README.md)
 - [Holo4 27B model card](https://huggingface.co/Hcompany/Holo4-27B)
 - [H Company image message format](https://hub.hcompany.ai/models-api/chat-completions)

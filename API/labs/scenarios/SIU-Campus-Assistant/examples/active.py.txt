@@ -1,0 +1,30 @@
+"""Build a local assistant for a small set of Morris Library questions."""
+from practice import DECLINE, run, words
+
+
+def retrieve(question, sources):
+    terms = words(question)
+    best = None
+    best_score = 0
+    for source in sources:
+        if not source["active"]:
+            continue
+        score = 0
+        for tag in source["tags"]:
+            if tag in terms:
+                score += 1
+        if score > best_score:
+            best = source
+            best_score = score
+    return best
+
+
+def answer(question, sources):
+    source = retrieve(question, sources)
+    if source is None:
+        return DECLINE
+    return source["id"] + " | " + source["text"]
+
+
+if __name__ == "__main__":
+    run(answer)

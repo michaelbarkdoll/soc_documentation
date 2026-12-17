@@ -1,0 +1,154 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Make the agent wait for you · macOS · SIU Scenario 3</title>
+<link href="../../style.css?v=59002bd4b2" rel="stylesheet"><script src="../../guide.js?v=083309819b" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 3<span class="trail-topic"> · Game repair</span></span></a></li><li aria-current="page"><span><span class="trail-path">macOS · </span>Step 3</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 3 · LangChain, LangGraph and LangSmith</div><div class="kicker">macOS</div><strong>Recover a broken game build</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Give Qwen4 a tool</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">3</i>Pause for approval</span><div class="sub"><a href="#run-the-smallest-graph">Run the starter program</a><a href="#make-the-graph-wait">Connect the steps in build</a><a href="#decline-the-first-edit">Decline the first edit</a></div></li><li><a class="step" href="../rollback/"><i aria-hidden="true">4</i>Catch a regression</a></li><li><a class="step" href="../investigate/"><i aria-hidden="true">5</i>Investigate again</a></li><li><a class="step" href="../trace/"><i aria-hidden="true">6</i>Compare two runs</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Handle a new fault</a></li></ol><div class="support">macOS<a href="../../../#choose">Change system</a><a href="../../browser/approve/">Try step 3 in the browser</a><a href="../../../../downloads/SIU-Game-Recovery.zip" download="SIU-Game-Recovery.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 3 of 7<span>macOS · 20 min</span></div><h1>Make the agent wait for you</h1><p>In Step 2, <code>first_tool.py</code> stopped after one tool. Now open <code>agent.py</code>. You’ll run it once as supplied, connect its functions, then run it again.</p><p><strong>Your test.</strong> Let the program read the log automatically. It should wait for you before changing a setting. At that pause you’ll test the safeguard by <strong>declining</strong> Sam’s preset.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Game-Recovery</code>. Leave <code>first_tool.py</code> as you saved it. Open <code>agent.py</code> in VS Code. The agent starts each investigation with fresh test results.</p>
+<details><summary>Reopen the project in macOS Terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Game-Recovery&quot;</code></pre></div></details><h2 id="run-the-smallest-graph">Run the starter program</h2><p><strong>Before editing</strong>, run this in <strong>macOS Terminal</strong>. The <code>--replay</code> option uses recorded choices and skips the API key prompt.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>.venv/bin/python agent.py --replay</code></pre></div><div class="output"><b>Expected first run</b><pre><code>Baseline | Menu FAIL, controller PASS
+Plan | 1 | read_log | practice
+Unresolved: no verified change</code></pre></div><p><strong>Unresolved is expected.</strong> <code>Plan | 1 | read_log | practice</code> says the first decision was to request the launch log. The program stops before it runs <code>read_log</code>. You’ll also see the filename of a <strong>trace</strong>, the record saved in the <code>runs</code> folder. Keep it for later.</p>
+<p>Why did it stop? In <code>build</code>, read each line below as an arrow from its first argument to its second. Together these arrows draw a short flowchart.</p><p><strong>LangGraph</strong> calls this flowchart a <strong>graph</strong>. Each function is a <strong>node</strong>, and each arrow connecting the steps is an <strong>edge</strong>.</p>
+<div class="output"><b>Already in agent.py · read these two lines</b><pre><code>    graph.add_edge(START, &quot;plan&quot;)
+    graph.add_edge(&quot;plan&quot;, END)</code></pre></div><ol class="flow" aria-label="Follow the steps in order"><li>START</li><li>plan</li><li>END</li></ol><p>The second edge sends the program straight to <code>END</code> after planning. There’s no way to reach a tool yet.</p>
+<details><summary>Check the complete starter file</summary><div class="codebox"><div class="bar"><strong>agent.py · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Student workspace. Grow this graph without changing the safety checks.&quot;&quot;&quot;</span>
+<span class="key">from</span> langgraph.graph <span class="key">import</span> StateGraph, START, END
+<span class="key">from</span> langgraph.checkpoint.memory <span class="key">import</span> InMemorySaver
+<span class="key">from</span> recovery <span class="key">import</span> State, run
+
+CHECK_FILE_FIRST = <span class="key">False</span>
+
+
+<span class="key">def</span> recommend(result):
+    <span class="key">return</span> result.get(<span class="str">&quot;menu&quot;</span>) <span class="key">is</span> <span class="key">True</span>
+
+
+<span class="key">def</span> after_restore(state):
+    <span class="key">return</span> END
+
+
+<span class="key">def</span> build(nodes):
+    graph = StateGraph(State)
+    graph.add_node(<span class="str">&quot;plan&quot;</span>, nodes.plan)
+    graph.add_edge(START, <span class="str">&quot;plan&quot;</span>)
+    graph.add_edge(<span class="str">&quot;plan&quot;</span>, END)
+    <span class="key">return</span> graph.compile(checkpointer=InMemorySaver())
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(build, recommend, CHECK_FILE_FIRST)</code></pre></div></details><h2 id="make-the-graph-wait">Connect the steps in build</h2><p>The functions in <code>recovery.py</code> already do the work. You’ll connect them by replacing one function in <code>agent.py</code>. The graph keeps a dictionary called <strong>state</strong>. It stores the clues, requested action and next destination.</p><p>Trace a proposed settings change through the table. Start at <strong>plan</strong> and follow the route to <strong>review</strong>. Which function would run after approval? Where would a refusal end the run?</p>
+<div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Node</th>
+<th scope="col">Job</th>
+<th scope="col">Where to go next</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>plan</code></td>
+<td>Request one allowed action.</td>
+<td>Read a clue with <code>act</code> or send an edit to <code>review</code>. Stop at the limit.</td>
+</tr>
+<tr>
+<td><code>review</code></td>
+<td>Ask you about this edit.</td>
+<td>Approval leads to <code>act</code>. Declining ends the run.</td>
+</tr>
+<tr>
+<td><code>act</code></td>
+<td>Run the requested function.</td>
+<td>Always go to <code>observe</code>.</td>
+</tr>
+<tr>
+<td><code>observe</code></td>
+<td>Save a clue or test a change.</td>
+<td>Plan after a clue. Finish on success. Undo a failed change.</td>
+</tr>
+<tr>
+<td><code>restore</code></td>
+<td>Put the original settings back and check them.</td>
+<td>Stop for now.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>In VS Code</strong>, select everything from <code>def build(nodes):</code> through the line beginning <code>return graph.compile</code>. Keep the <code>if __name__</code> block below it. Replace your selection with this function. Leave the imports and the functions above your selection in place. If you’re unsure about the boundaries, compare the complete file below before running it.</p>
+<div class="codebox"><div class="bar"><strong>agent.py · replace build</strong></div><pre><code><span class="key">def</span> build(nodes):
+    graph = StateGraph(State)
+    graph.add_node(<span class="str">&quot;plan&quot;</span>, nodes.plan)
+    graph.add_node(<span class="str">&quot;review&quot;</span>, nodes.review)
+    graph.add_node(<span class="str">&quot;act&quot;</span>, nodes.act)
+    graph.add_node(<span class="str">&quot;observe&quot;</span>, nodes.observe)
+    graph.add_node(<span class="str">&quot;restore&quot;</span>, nodes.restore)
+    graph.add_edge(START, <span class="str">&quot;plan&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;plan&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;review&quot;</span>, nodes.next_step)
+    graph.add_edge(<span class="str">&quot;act&quot;</span>, <span class="str">&quot;observe&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;observe&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;restore&quot;</span>, after_restore)
+    <span class="key">return</span> graph.compile(checkpointer=InMemorySaver())</code></pre></div><p>Save with <strong>Command+S</strong>. Read the line <code>graph.add_edge(&quot;act&quot;, &quot;observe&quot;)</code> as “after acting, always observe.” A <strong>conditional edge</strong> calls a function to choose the next destination. For example, <code>nodes.next_step</code> reads the route stored in state.</p>
+<details><summary>Compare the whole agent.py after this edit</summary><p>Compare <strong><code>agent.py</code></strong> in the project folder with the example below. The example is also in <code>examples/pause.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>agent.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/pause.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Student workspace. Grow this graph without changing the safety checks.&quot;&quot;&quot;</span>
+<span class="key">from</span> langgraph.graph <span class="key">import</span> StateGraph, START, END
+<span class="key">from</span> langgraph.checkpoint.memory <span class="key">import</span> InMemorySaver
+<span class="key">from</span> recovery <span class="key">import</span> State, run
+
+CHECK_FILE_FIRST = <span class="key">False</span>
+
+
+<span class="key">def</span> recommend(result):
+    <span class="key">return</span> result.get(<span class="str">&quot;menu&quot;</span>) <span class="key">is</span> <span class="key">True</span>
+
+
+<span class="key">def</span> after_restore(state):
+    <span class="key">return</span> END
+
+
+<span class="key">def</span> build(nodes):
+    graph = StateGraph(State)
+    graph.add_node(<span class="str">&quot;plan&quot;</span>, nodes.plan)
+    graph.add_node(<span class="str">&quot;review&quot;</span>, nodes.review)
+    graph.add_node(<span class="str">&quot;act&quot;</span>, nodes.act)
+    graph.add_node(<span class="str">&quot;observe&quot;</span>, nodes.observe)
+    graph.add_node(<span class="str">&quot;restore&quot;</span>, nodes.restore)
+    graph.add_edge(START, <span class="str">&quot;plan&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;plan&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;review&quot;</span>, nodes.next_step)
+    graph.add_edge(<span class="str">&quot;act&quot;</span>, <span class="str">&quot;observe&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;observe&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;restore&quot;</span>, after_restore)
+    <span class="key">return</span> graph.compile(checkpointer=InMemorySaver())
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(build, recommend, CHECK_FILE_FIRST)</code></pre></div></details><details><summary>Optional reading · how Python waits for your decision</summary><p><code>InMemorySaver</code> keeps the current state while the program runs. <code>interrupt</code> pauses for a decision before any change. The program can revisit <code>review</code> with your answer. Approval covers one proposed action on one version. Closing the program ends the session. The saved trace is a record you can read later.</p>
+<div class="codebox"><div class="bar"><strong>recovery.py · review</strong></div><pre><code>    <span class="key">def</span> review(self, state):
+        name = state[<span class="str">&quot;action&quot;</span>]
+        <span class="comment"># interrupt can restart this node. Do not change the game before it returns.</span>
+        approved = interrupt({<span class="str">&quot;change&quot;</span>: name, <span class="str">&quot;settings&quot;</span>: EDITS[name], <span class="str">&quot;version&quot;</span>: state[<span class="str">&quot;version&quot;</span>]})
+        self.trace.log(<span class="str">&quot;chain&quot;</span>, <span class="str">&quot;Review&quot;</span>, {<span class="str">&quot;change&quot;</span>: name, <span class="str">&quot;version&quot;</span>: state[<span class="str">&quot;version&quot;</span>]},
+                       {<span class="str">&quot;decision&quot;</span>: <span class="str">&quot;approved&quot;</span> <span class="key">if</span> approved <span class="key">is</span> <span class="key">True</span> <span class="key">else</span> <span class="str">&quot;declined&quot;</span>})
+        <span class="key">if</span> approved <span class="key">is</span> <span class="key">not</span> <span class="key">True</span>:
+            <span class="key">return</span> {<span class="str">&quot;route&quot;</span>: END, <span class="str">&quot;outcome&quot;</span>: <span class="str">&quot;Unresolved: declined, no edit applied&quot;</span>}
+        self.lab.authorize(name, state[<span class="str">&quot;version&quot;</span>])
+        <span class="key">return</span> {<span class="str">&quot;route&quot;</span>: <span class="str">&quot;act&quot;</span>}</code></pre></div><p><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">LangGraph interrupts</a> explains how a paused program resumes.</p>
+</details><h2 id="decline-the-first-edit">Decline the first edit</h2>
+<p>Return to <strong>macOS Terminal</strong> and run the same command again. You won’t need to type <code>run</code>. The agent can now perform a read on its own.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>.venv/bin/python agent.py --replay</code></pre></div><div class="output"><b>Look for the log result and the proposed settings</b><pre><code>Plan | 1 | read_log | practice
+read_log | Menu glow failed to load.
+Plan | 2 | try_preset | practice
+Proposed: try_preset on club-0-9b162813 {&#x27;glow&#x27;: False, &#x27;input&#x27;: &#x27;keyboard&#x27;}</code></pre></div><p>The <code>read_log |</code> line shows that Python ran the tool. The proposal would disable glow and switch input to <code>keyboard</code>. The short code after <code>on</code> identifies the version that would change.</p>
+<p>At <code>Type approve to test this version, or press Enter to decline</code>, <strong>press Enter without typing anything</strong>.</p>
+<div class="output"><b>After you press Enter</b><pre><code>Review | declined
+Unresolved: declined, no edit applied</code></pre></div><p>You reached the pause and stopped the change. That’s a successful test of your approval step. Keep the proposed input setting and the final result in your notes. In Step 4, you’ll approve the same test to see what it breaks.</p>
+<details><summary>Something went wrong</summary><p>If the program stops right after <code>Plan | 1</code>, check that <code>build</code> no longer sends <code>plan</code> directly to <code>END</code>. If you approved by accident, let the test and restoration finish. Start a fresh replay and decline.</p>
+</details><div class="example"><b>Predict the next run</b><p>If you approve the same preset in a temporary copy, which test will improve? Which one will get worse?</p>
+</div><div class="pager"><a href="../setup/">← Give Qwen4 a tool</a><a rel="next" class="next" href="../rollback/">Next · Catch a regression →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

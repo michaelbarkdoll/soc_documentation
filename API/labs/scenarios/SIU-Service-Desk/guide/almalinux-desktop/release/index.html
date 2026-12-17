@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Did the new version slow things down? · AlmaLinux 9 desktop · SIU Scenario 6</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 6<span class="trail-topic"> · Operations</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 desktop · </span>Step 6</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 6 · AI infrastructure and operations</div><div class="kicker">AlmaLinux 9 desktop</div><strong>Keep the campus assistant running</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Trace one request</a></li><li><a class="step" href="../queue/index.html"><i aria-hidden="true">3</i>Share the work</a></li><li><a class="step" href="../retry/index.html"><i aria-hidden="true">4</i>Time replies and limit retries</a></li><li><a class="step" href="../once/index.html"><i aria-hidden="true">5</i>Prevent duplicates</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">6</i>Test a release</span><div class="sub"><a href="#catch-a-misleading-pass">Catch a misleading pass</a><a href="#check-speed-and-coverage-together">Check speed and coverage together</a><a href="#roll-back-and-verify">Roll back and verify</a></div></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Handle the rush</a></li></ol><div class="support">AlmaLinux 9 desktop<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/release/index.html">Try step 6 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 6 of 7<span>AlmaLinux 9 desktop · 15 min</span></div><h1>Did the new version slow things down?</h1><p>Students report a slowdown after a <strong>deployment</strong>, the switch from the previous version v1 to a new version v2. Repeat the same test against both. The simulation keeps the arrival times, number of requests and routing rule fixed.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Service-Desk</code>. Keep <strong><code>service.py</code></strong> open in VS Code. That’s the only file you’ll change.</p>
+<details><summary>Reopen the project in AlmaLinux terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Service-Desk&quot;</code></pre></div></details><details><summary>Check your starting file</summary><p>Compare the entire file with <strong><code>service.py</code></strong> in your project folder. To catch up, save a copy of your work, replace the contents of <code>service.py</code> with this example and press <strong>Ctrl+S</strong>. The same program is in <code>examples/once.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/once.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Operate a simulated campus assistant. Edit these functions as you go.&quot;&quot;&quot;</span>
+<span class="key">from</span> simulation <span class="key">import</span> run
+
+
+<span class="key">def</span> choose_worker(free):
+    earliest = min(free)
+    <span class="key">return</span> free.index(earliest)
+
+
+<span class="key">def</span> should_retry(status, attempt):
+    <span class="key">return</span> status <span class="key">in</span> (429, <span class="str">&quot;timeout&quot;</span>) <span class="key">and</span> attempt &lt; 3
+
+
+<span class="key">def</span> publish(request_id, posted):
+    <span class="key">if</span> request_id <span class="key">not</span> <span class="key">in</span> posted:
+        posted.append(request_id)
+
+
+<span class="key">def</span> within_target(rows, expected):
+    <span class="key">return</span> <span class="key">True</span>
+
+
+<span class="key">def</span> ready(on_time, status, posted):
+    <span class="key">return</span> on_time
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(choose_worker, should_retry, publish, within_target, ready)</code></pre></div></details><h2 id="catch-a-misleading-pass">Catch a misleading pass</h2>
+<p>Run v2 with six arrivals and three workers before editing. Count the rows with latency above four seconds. Now compare the last two lines. Does the program’s verdict agree with your count?</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 service.py release --version v2</code></pre></div><div class="output"><b>Before · the starter approves everything</b><pre><code>Within 4 seconds: 3 of 6
+Queue check: PASS</code></pre></div><p>Look at W1. It finishes R01 at second 3. R04 arrived at second 0, so it waited three seconds and then needed three more seconds of work. It finishes at second 6, two seconds late.</p>
+<p>Why does the terminal say <strong>PASS</strong> when only 3 of 6 are on time? The simulator counts on-time answers, then asks <code>within_target</code> for a verdict. The starter returns <code>True</code> for every input. Browser practice already checks the deadline and shows <strong>FAIL</strong> for v2. You’ll fix the Python check next.</p>
+<h2 id="check-speed-and-coverage-together">Check speed and coverage together</h2>
+<p><code>rows</code> is a list of dictionaries, one per completed job. Each has an <code>id</code> and a <code>latency</code>. <code>expected</code> holds the request IDs that arrived. Require every ID once, and fail if any latency exceeds four seconds.</p>
+<p>In <strong><code>service.py</code></strong>, select the whole <code>within_target</code> function, starting at <code>def within_target(</code> and ending just before the next blank line. Replace it with this block. Keep <code>def</code> at the left edge and save with <strong>Ctrl+S</strong>.</p>
+<div class="codebox"><div class="bar"><strong>service.py · replace within_target</strong></div><pre><code><span class="key">def</span> within_target(rows, expected):
+    seen = []
+    <span class="key">for</span> row <span class="key">in</span> rows:
+        <span class="key">if</span> row[<span class="str">&quot;latency&quot;</span>] &gt; 4:
+            <span class="key">return</span> <span class="key">False</span>
+        seen.append(row[<span class="str">&quot;id&quot;</span>])
+    <span class="key">return</span> <span class="builtin">sorted</span>(seen) == <span class="builtin">sorted</span>(expected)</code></pre></div><p><code>seen</code> collects the completed IDs. <code>return False</code> stops the check at the first late reply. Imagine that R01 and R02 were expected. Sorting makes <code>[&quot;R02&quot;, &quot;R01&quot;]</code> match the expected list. A list with R01 twice still fails even if both replies were fast.</p>
+<p>Repeat the same v2 command. You changed how the program grades the queue. The actual times should stay the same. If a late reply still passes, check the indentation. The final return belongs after the loop.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 service.py release --version v2</code></pre></div><div class="output"><b>After · the check catches the slowdown</b><pre><code>Within 4 seconds: 3 of 6
+Queue check: FAIL</code></pre></div><h2 id="roll-back-and-verify">Roll back and verify</h2>
+<p>A <strong>rollback</strong> returns to a previous version. Select v1 for this next simulation. Compare W1’s first and second finish times with those from v2.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 service.py release --version v1</code></pre></div><div class="output"><b>After rollback · last two lines</b><pre><code>Within 4 seconds: 6 of 6
+Queue check: PASS</code></pre></div><details><summary>Why the difference?</summary><p>v2 takes three seconds per answer. W1 finishes at seconds 3 and 6. v1 takes two seconds, so W1 finishes at seconds 2 and 4. Other workers follow the same pattern. The only change was the version.</p>
+</details><details><summary>Compare service.py after step 6</summary><p>Compare the entire file with <strong><code>service.py</code></strong> in your project folder. To catch up, save a copy of your work, replace the contents of <code>service.py</code> with this example and press <strong>Ctrl+S</strong>. The same program is in <code>examples/target.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/target.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Operate a simulated campus assistant. Edit these functions as you go.&quot;&quot;&quot;</span>
+<span class="key">from</span> simulation <span class="key">import</span> run
+
+
+<span class="key">def</span> choose_worker(free):
+    earliest = min(free)
+    <span class="key">return</span> free.index(earliest)
+
+
+<span class="key">def</span> should_retry(status, attempt):
+    <span class="key">return</span> status <span class="key">in</span> (429, <span class="str">&quot;timeout&quot;</span>) <span class="key">and</span> attempt &lt; 3
+
+
+<span class="key">def</span> publish(request_id, posted):
+    <span class="key">if</span> request_id <span class="key">not</span> <span class="key">in</span> posted:
+        posted.append(request_id)
+
+
+<span class="key">def</span> within_target(rows, expected):
+    seen = []
+    <span class="key">for</span> row <span class="key">in</span> rows:
+        <span class="key">if</span> row[<span class="str">&quot;latency&quot;</span>] &gt; 4:
+            <span class="key">return</span> <span class="key">False</span>
+        seen.append(row[<span class="str">&quot;id&quot;</span>])
+    <span class="key">return</span> <span class="builtin">sorted</span>(seen) == <span class="builtin">sorted</span>(expected)
+
+
+<span class="key">def</span> ready(on_time, status, posted):
+    <span class="key">return</span> on_time
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(choose_worker, should_retry, publish, within_target, ready)</code></pre></div></details><div class="example"><b>Before you continue</b><p>Write down the version, worker count and number of late answers before and after rollback. Would the same setup handle a bigger rush?</p>
+</div><div class="pager"><a href="../once/index.html">← Prevent duplicates</a><a rel="next" class="next" href="../challenge/index.html">Next · Handle the rush →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

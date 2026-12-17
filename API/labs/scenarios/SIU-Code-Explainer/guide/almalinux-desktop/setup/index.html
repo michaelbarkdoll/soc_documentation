@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Open the project on your computer · AlmaLinux 9 desktop · SIU Series 0</title>
+<link href="../../style.css" rel="stylesheet">
+<script src="../../guide.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header>
+<div class="shell">
+<nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Series 0 · Getting started</div><strong>Build a code explainer</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Set up your workspace</span><div class="sub"><a href="#what-you-ll-open">What you’ll open</a><a href="#check-python">Check Python</a><a href="#locate-the-project-folder">Locate the project folder</a><a href="#check-the-folder">Check the folder</a><a href="#open-the-example-in-vs-code">Open the example in VS Code</a></div></li><li><a class="step" href="../run/index.html"><i aria-hidden="true">3</i>Run the example and the explainer</a></li><li><a class="step" href="../access/index.html"><i aria-hidden="true">4</i>Check your connection</a></li><li><a class="step" href="../ask/index.html"><i aria-hidden="true">5</i>Ask Qwen4 to explain</a></li><li><a class="step" href="../check/index.html"><i aria-hidden="true">6</i>Check the explanation</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Try a new problem</a></li></ol><div class="support">AlmaLinux 9 desktop<a href="../../../START-HERE.html#choose">Change system</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>AlmaLinux 9 desktop · 5–10 min plus installation</span></div><h1>Open the project on your computer</h1><p>Use <strong>Visual Studio Code (VS Code)</strong> to edit the files and <strong>AlmaLinux terminal</strong> to run them. Keep both windows open.</p>
+<ul><li><strong>Terminal</strong> · Type a command in the terminal window and press Enter. Wait for the prompt to return before starting the next command.</li><li><strong>VS Code</strong> · Open the named file to read or edit Python. Change it only when a step asks you to.</li><li><strong>Output</strong> · Compare the example with what appears in your terminal. You don’t need to type it.</li></ul><p>Start by checking whether Python is installed.</p>
+<h2 id="what-you-ll-open">What you’ll open</h2>
+<ul>
+<li><strong><code>route.py</code> is the example you want to understand.</strong> In Step 3, you’ll see which filenames it prints.</li>
+<li><strong><code>explain.py</code> is the program you’ll build.</strong> It starts by previewing a question about <code>route.py</code>. In step 5 you’ll connect it to Qwen4.</li>
+</ul>
+<h2 id="check-python">Check Python</h2>
+<p>Open <strong>Activities → Terminal</strong> on your AlmaLinux desktop.</p>
+<p>Run this command once. If the terminal can’t find Python, or you need an editor, open the installation instructions just below the version check.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 --version</code></pre></div><p>Look for Python 3.12 followed by a patch number, such as 3.12.10.</p>
+<details><summary>Install Python or set up AlmaLinux 9 desktop and VS Code</summary><p>On the AlmaLinux desktop choose <strong>Activities</strong>, search for
+<strong>Terminal</strong> and open it.</p>
+
+<h3>Check Python in AlmaLinux</h3>
+<p>Run these commands in the <strong>AlmaLinux terminal</strong>.
+<code>cd ~</code> moves you to your Linux home folder. <code>cat</code> shows
+the contents of the file naming your AlmaLinux release. <code>whoami</code>
+shows your login and <code>pwd</code> prints your current folder.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd ~
+cat /etc/almalinux-release
+whoami
+pwd</code></pre></div>
+<p>Look for AlmaLinux 9, your own username and a path like <code>/home/learner</code>.
+If the login is <code>root</code>, return to your usual account before continuing.</p>
+<p>Linux bundles software into packages. <code>rpm -q</code> checks which
+of the named packages are installed. Python runs your program and <code>pip</code>
+installs Python packages.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>rpm -q python3.12 python3.12-pip</code></pre></div>
+<p>Skip installation if every package shows a version. If any are missing, use the
+following command on a machine you administer. On a managed computer, ask the
+administrator to install the missing packages.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>sudo dnf install python3.12 python3.12-pip</code></pre></div>
+<p><code>dnf install</code> downloads and installs the named packages.
+<code>sudo</code> requests administrator privileges for this command.
+Enter your Linux password if prompted. It stays hidden as you type. Review
+the package list and press <strong>y</strong> then <strong>Enter</strong> to proceed.
+Check both tools below. <code>-m pip</code> runs the installer belonging to this Python version.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 --version
+python3.12 -m pip --version</code></pre></div>
+<p>Expect <code>Python 3.12</code> with a patch number on the first line and
+<code>python 3.12</code> on the pip line. Keep using <code>python3.12</code>
+for this guide. Leave the system’s default Python in place.</p>
+
+<h3>Open your Linux editor</h3>
+<p>In <strong>Activities</strong>, look for <strong>Visual Studio Code</strong>.
+If it opens, you’re ready. If you already use a plain text editor, that works too.</p>
+<p>To install VS Code on your own machine, first check the processor type.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>uname -m</code></pre></div>
+<p>On the <a href="https://code.visualstudio.com/download">VS Code download page</a>
+choose the Linux <strong>.rpm</strong> package for x64 if you saw <code>x86_64</code>
+or Arm64 if you saw <code>aarch64</code>. In <strong>Files → Downloads</strong>
+select the download, press <strong>F2</strong> and rename it <code>vscode-lab.rpm</code>.
+If that name is taken, use a fresh name here and in the command below.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>sudo dnf install ~/Downloads/vscode-lab.rpm</code></pre></div>
+<p>Review the installation prompt. Once installed, open Visual Studio Code
+from <strong>Activities</strong> as your ordinary user.</p></details><h2 id="locate-the-project-folder">Locate the project folder</h2>
+<p>The folder containing <code>START-HERE.html</code> is your project. If it’s already named <code>SIU-Code-Explainer</code> and in your home folder, go straight to <strong>Check the folder</strong>.</p>
+<details><summary>I need help putting the folder in the right place</summary><ol>
+<li>In <strong>Files → Downloads</strong>, right-click the ZIP and select <strong>Extract Here</strong>.</li>
+<li>Move the extracted <code>SIU-Code-Explainer</code> folder into <strong>Home</strong>. Open it in Files.</li>
+</ol>
+</details><h2 id="check-the-folder">Check the folder</h2>
+<p>In <strong>AlmaLinux terminal</strong>, enter the extracted folder, confirm its path and list the files. Keep <code>$HOME</code> as written. It expands to your home folder.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Code-Explainer&quot;
+pwd
+ls</code></pre></div><p>Look for <code>route.py</code>, <code>explain.py</code> and <code>siu.py</code> together in <code>$HOME/SIU-Code-Explainer</code>. <strong>Only see another <code>SIU-Code-Explainer</code> folder?</strong> Your files are one level deeper. Open that folder in VS Code. In the terminal, run the folder command again with the inner folder’s full path, then list the files. Use that same path whenever you return to the project.</p>
+<h2 id="open-the-example-in-vs-code">Open the example in VS Code</h2>
+<p>Choose <strong>File → Open Folder</strong> in VS Code. Select <strong>SIU-Code-Explainer</strong> in your home folder. In the Explorer panel, click <strong>route.py</strong>. Leave it unchanged for now. Keep your terminal open too. Changing folders in the editor won’t move that terminal.</p>
+<figure><img src="../../explorer.webp" alt="VS Code Explorer showing route.py at the same level as explain.py and siu.py." width="315"><figcaption>Open route.py directly under the project name. The examples folder holds later checkpoints.</figcaption></figure><details><summary>What are the other files for?</summary><ul>
+<li><code>siu.py</code> handles the connection to the SIU gateway in step 4.</li>
+<li><code>lineup.py</code> is a different program you’ll ask Qwen4 to explain in step 7.</li>
+<li><code>examples</code> contains working versions you can compare with your code.</li>
+<li><code>requirements.txt</code> records the Python package version for the project.</li>
+<li><code>START-HERE.html</code> and the <code>guide</code> folder give you a copy of these instructions.</li>
+</ul>
+</details><div class="tip"><b>Ready for step 3</b><p>The editor should show <code>main.py</code>, <code>notes.md</code> and <code>test_main.py.txt</code> inside the first line of <code>route.py</code>. These are sample names in the code. You won’t find three more files with those names in the ZIP.</p>
+</div><div class="pager"><a href="../read/index.html">← Meet the project</a><a class="next" rel="next" href="../run/index.html">Next · Run the example and the explainer →</a></div></main>
+</div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a></footer>
+</body></html>

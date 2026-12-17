@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+body{font:1rem/1.5 system-ui,sans-serif;background:#081426;color:#f1f7fc;margin:0}
+main{width:min(94%,75rem);margin:auto}
+header,footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;color:#9fd6d6;font-weight:600;padding:1.3rem 0;border-bottom:1px solid #365266}
+footer{border-bottom:none;border-top:1px solid #365266;margin:1.6rem 0;font-weight:400}
+h1{margin:.9rem 0 0;font-size:clamp(2rem,4vw,3.6rem);line-height:1.1;letter-spacing:-.04em}
+h2{margin:.25rem 0 1rem;font-size:1.2rem}
+p{margin:.6rem 0 1rem;color:#d7e8f1}
+fieldset{margin:.45rem 0 1.5rem;padding:.55rem 0 0;border:0;display:flex;flex-wrap:wrap;gap:.5rem}
+legend,dt{font-weight:600;color:#b1d5df}
+label,button{background:#142b43;border:1px solid #6791a9;padding:.68rem .95rem;border-radius:.48rem;color:#f1f7fc;font:inherit;font-weight:650;cursor:pointer}
+input{accent-color:#012d43;margin-right:.5rem}
+button:hover,label:hover{border-color:white;text-decoration:underline}
+label:has(:checked),#start{background:#d7fa81;color:#142d30;border-color:#d7fa81}
+button:focus-visible,label:focus-within{outline:3px solid #ffa85d;outline-offset:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,29%);gap:1.7rem}
+aside{padding:1.25rem;border-radius:.8rem;background:#11243b}
+dd{margin:.1rem 0 1.05rem;font-family:Consolas,monospace}
+aside button{margin-bottom:1.55rem}
+#screen{position:relative;aspect-ratio:800 / 455;border-radius:.9rem;overflow:hidden;border:1px solid #497086;background:#010206}
+svg{width:100%;height:100%;display:block}
+.blank svg,.blank .sceneText{visibility:hidden}
+.sceneText{display:flex;align-items:center;position:absolute;top:11%;width:100%;flex-direction:column;color:#fff;text-shadow:0 2px 6px #001121;gap:.35rem}
+.sceneText strong{font:700 clamp(1.6rem,4.3vw,4.4rem)/1.08 Georgia,serif;color:#feffdb}
+.sceneText span{letter-spacing:.14em;text-transform:uppercase;color:#d7fa81;font-size:clamp(.73rem,1.3vw,1rem);font-weight:600}
+.sceneText small{font-size:clamp(.78rem,1.6vw,1.2rem);background:#10293f;padding:.1rem .6rem;border-radius:.35rem}
+.buttons{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.2rem 0}
+#notice{padding:.8rem 1rem;background:#10283e;border-left:4px solid #d5f98a}
+@media(max-width:58rem){.layout{grid-template-columns:1fr;gap:.4rem}}
+@media(max-width:34rem){header,footer{font-size:.9rem;gap:.2rem}label,button{font-size:.94rem;padding:.65rem}fieldset{display:grid}h1{margin-top:1rem}.sceneText{top:5%;gap:.1rem}}

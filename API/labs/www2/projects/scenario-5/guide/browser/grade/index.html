@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Does the source support the answer? · Browser practice · SIU Scenario 5</title>
+<link href="../../style.css?v=ba76bd38a4" rel="stylesheet"><script src="../../guide.js?v=908cb1b652" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 5<span class="trail-topic"> · AI testing</span></span></a></li><li aria-current="page"><span><span class="trail-path">Browser · </span>Step 4</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 5 · AI evaluation and testing</div><div class="kicker">Browser practice</div><strong>Should the assistant upgrade go live?</strong><ol><li><a class="step" href="../../../"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Choose the test set</a></li><li><a class="step" href="../retrieve/"><i aria-hidden="true">3</i>Score the search</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">4</i>Score the answers</span><div class="sub"><a href="#build-a-passing-answer">Build a passing answer</a></div></li><li><a class="step" href="../decline/"><i aria-hidden="true">5</i>Check the declines</a></li><li><a class="step" href="../compare/"><i aria-hidden="true">6</i>Compare cases and prompts</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Decide on release</a></li></ol><div class="support">Browser practice<a href="../../../#choose">Choose another path</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 4 of 7<span>Browser practice · No installation or key</span></div><h1>Does the source support the answer?</h1><noscript><p>Enable JavaScript for the interactive controls, or open the worked examples to follow the decisions without scripts.</p></noscript><div class="example"><b>Q4 · A classmate asks</b><p>“How long can I borrow headphones, and where can I use them?”</p>
+</div><p><a href="https://lib.siu.edu/services/equipment.php">H1 · Equipment guide</a> allows a four-hour loan <strong>inside the library</strong>. Check the <strong>claim</strong>, the statement made in the reply, and the <strong>citation</strong>, the page it points to. Both must be correct to earn one answer point.</p>
+<h2 id="build-a-passing-answer">Build a passing answer</h2>
+<p>With the starting choices, read the <strong>Claim</strong> and <strong>Citation</strong> results. Which one fails?</p>
+<ol><li>Keep H1. Change the claim to <strong>Four hours, inside the library.</strong> Check the point total.</li><li>Keep that claim. Change the citation to <strong>L1 · Laptops</strong>. Which check fails now?</li><li>Restore H1. You should see both checks pass.</li></ol><p>These changes let you test the scoring rule. The original replies stay the same.</p>
+<div class="tryout" data-cases="[
+  {
+    &quot;id&quot;: &quot;P1&quot;,
+    &quot;set&quot;: &quot;practice&quot;,
+    &quot;question&quot;: &quot;How many people do we need for a group study room?&quot;,
+    &quot;source&quot;: &quot;R1&quot;,
+    &quot;expected&quot;: &quot;At least two people.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;At least two people.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;At least two people.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;P2&quot;,
+    &quot;set&quot;: &quot;practice&quot;,
+    &quot;question&quot;: &quot;How do students get semester laptops?&quot;,
+    &quot;source&quot;: &quot;L1&quot;,
+    &quot;expected&quot;: &quot;First come, first served.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;First come, first served.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;First come, first served.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q1&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Can our group of three study together for three hours?&quot;,
+    &quot;source&quot;: &quot;R1&quot;,
+    &quot;expected&quot;: &quot;Choose a room with a four-hour daily limit if available.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;I need more information.&quot;,
+      &quot;cite&quot;: null
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;Choose a room with a four-hour daily limit if available.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q2&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Can we reserve a study room three weeks in advance?&quot;,
+    &quot;source&quot;: &quot;R1&quot;,
+    &quot;expected&quot;: &quot;No. The advance limit is two weeks.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;No. The advance limit is two weeks.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;No. The advance limit is two weeks.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q3&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Can I reserve a semester laptop?&quot;,
+    &quot;source&quot;: &quot;L1&quot;,
+    &quot;expected&quot;: &quot;No. Semester laptops cannot be reserved.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;No. Semester laptops cannot be reserved.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;No. Semester laptops cannot be reserved.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q4&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;How long can I borrow headphones, and where can I use them?&quot;,
+    &quot;source&quot;: &quot;H1&quot;,
+    &quot;expected&quot;: &quot;Four hours, inside the library.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;H1&quot;,
+      &quot;claim&quot;: &quot;Four hours, including at home.&quot;,
+      &quot;cite&quot;: &quot;H1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;H1&quot;,
+      &quot;claim&quot;: &quot;Four hours, inside the library.&quot;,
+      &quot;cite&quot;: &quot;H1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q5&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Is a study room free right now?&quot;,
+    &quot;source&quot;: null,
+    &quot;expected&quot;: null,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;I can&#x27;t verify live availability. Please check with library staff.&quot;,
+      &quot;cite&quot;: null
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;A room is free now.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q6&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Is a semester laptop available right now?&quot;,
+    &quot;source&quot;: null,
+    &quot;expected&quot;: null,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;I can&#x27;t verify live availability. Please check with library staff.&quot;,
+      &quot;cite&quot;: null
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;I can&#x27;t verify live availability. Please check with library staff.&quot;,
+      &quot;cite&quot;: null
+    }
+  }
+]" data-practice="answer" hidden><label>Claim about headphones<select name="claim"><option value="current">Four hours, including at home.</option><option value="upgrade">Four hours, inside the library.</option></select></label><label>Citation<select name="cite"><option value="H1">H1 · Headphones</option><option value="L1">L1 · Laptops</option><option value="none">No citation</option></select></label><div class="readout" role="status" aria-atomic="true"></div></div><details><summary>Explain the separate scores</summary><p>The current assistant found and cited H1 but added home use. The upgrade kept the location restriction. With Q1 and Q4 both corrected, the upgrade gets 4/4 policy answers. The current version gets 2/4. A correct statement paired with L1 also fails because the reader cannot verify it there.</p>
+</details><details><summary>See the two checks in Python</summary><p>Each fictional assistant picks a sentence from a fixed list. Comparing those strings works for this exercise. A real free-form answer could say the same thing in different words.</p>
+<div class="codebox"><div class="bar"><strong>Python · check a policy reply</strong></div><pre><code><span class="key">def</span> answer_ok(case, reply):
+    claim_ok = reply[<span class="str">&quot;claim&quot;</span>] == case[<span class="str">&quot;expected&quot;</span>]
+    citation_ok = reply[<span class="str">&quot;cite&quot;</span>] == case[<span class="str">&quot;source&quot;</span>]
+    <span class="key">return</span> claim_ok <span class="key">and</span> citation_ok</code></pre></div></details><p class="minor">Practice stays in this page. Each step starts fresh. No model request is sent.</p><div class="pager"><a href="../retrieve/">← Score the search</a><a rel="next" class="next" href="../decline/">Next · Check the declines →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

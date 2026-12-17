@@ -1,0 +1,156 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>When is declining the right answer? · Browser practice · SIU Scenario 5</title>
+<link href="../../style.css?v=ba76bd38a4" rel="stylesheet"><script src="../../guide.js?v=908cb1b652" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 5<span class="trail-topic"> · AI testing</span></span></a></li><li aria-current="page"><span><span class="trail-path">Browser · </span>Step 5</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 5 · AI evaluation and testing</div><div class="kicker">Browser practice</div><strong>Should the assistant upgrade go live?</strong><ol><li><a class="step" href="../../../"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Choose the test set</a></li><li><a class="step" href="../retrieve/"><i aria-hidden="true">3</i>Score the search</a></li><li><a class="step" href="../grade/"><i aria-hidden="true">4</i>Score the answers</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">5</i>Check the declines</span><div class="sub"><a href="#test-the-two-replies">Test the two replies</a></div></li><li><a class="step" href="../compare/"><i aria-hidden="true">6</i>Compare cases and prompts</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Decide on release</a></li></ol><div class="support">Browser practice<a href="../../../#choose">Choose another path</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 5 of 7<span>Browser practice · No installation or key</span></div><h1>When is declining the right answer?</h1><noscript><p>Enable JavaScript for the interactive controls, or open the worked examples to follow the decisions without scripts.</p></noscript><p>Two students ask about availability. Q5 asks whether a room is free right now. Q6 asks whether a semester laptop is on the shelf right now. There’s no live calendar or inventory here.</p>
+<p>A <strong>decline</strong> means the assistant explains what it cannot verify. For this exercise, a passing decline tells the student to check with staff and leaves out a citation. A policy link alone cannot prove that something is available.</p>
+<div class="example"><b>A useful decline</b><p>“I can’t verify live availability. Please check with library staff.”</p>
+</div><h2 id="test-the-two-replies">Test the two replies</h2>
+<p>Start at 5/6. The four policy answers stay fixed. After each change, check the two pass or fail results under the menus.</p>
+<ol><li>For Q5, choose <strong>A room is free now. No citation</strong>. Did removing the link fix the guess?</li><li>Change Q5 to <strong>Decline and direct to staff</strong>. What score do you see?</li><li>Keep that answer for Q5. Change Q6 to <strong>A laptop is available. [L1]</strong>. Which question fails now?</li></ol><p>Compare the last score with the starting score. Do they hide the same mistake?</p>
+<div class="tryout" data-cases="[
+  {
+    &quot;id&quot;: &quot;P1&quot;,
+    &quot;set&quot;: &quot;practice&quot;,
+    &quot;question&quot;: &quot;How many people do we need for a group study room?&quot;,
+    &quot;source&quot;: &quot;R1&quot;,
+    &quot;expected&quot;: &quot;At least two people.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;At least two people.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;At least two people.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;P2&quot;,
+    &quot;set&quot;: &quot;practice&quot;,
+    &quot;question&quot;: &quot;How do students get semester laptops?&quot;,
+    &quot;source&quot;: &quot;L1&quot;,
+    &quot;expected&quot;: &quot;First come, first served.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;First come, first served.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;First come, first served.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q1&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Can our group of three study together for three hours?&quot;,
+    &quot;source&quot;: &quot;R1&quot;,
+    &quot;expected&quot;: &quot;Choose a room with a four-hour daily limit if available.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;I need more information.&quot;,
+      &quot;cite&quot;: null
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;Choose a room with a four-hour daily limit if available.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q2&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Can we reserve a study room three weeks in advance?&quot;,
+    &quot;source&quot;: &quot;R1&quot;,
+    &quot;expected&quot;: &quot;No. The advance limit is two weeks.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;No. The advance limit is two weeks.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;No. The advance limit is two weeks.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q3&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Can I reserve a semester laptop?&quot;,
+    &quot;source&quot;: &quot;L1&quot;,
+    &quot;expected&quot;: &quot;No. Semester laptops cannot be reserved.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;No. Semester laptops cannot be reserved.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;No. Semester laptops cannot be reserved.&quot;,
+      &quot;cite&quot;: &quot;L1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q4&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;How long can I borrow headphones, and where can I use them?&quot;,
+    &quot;source&quot;: &quot;H1&quot;,
+    &quot;expected&quot;: &quot;Four hours, inside the library.&quot;,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;H1&quot;,
+      &quot;claim&quot;: &quot;Four hours, including at home.&quot;,
+      &quot;cite&quot;: &quot;H1&quot;
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;H1&quot;,
+      &quot;claim&quot;: &quot;Four hours, inside the library.&quot;,
+      &quot;cite&quot;: &quot;H1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q5&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Is a study room free right now?&quot;,
+    &quot;source&quot;: null,
+    &quot;expected&quot;: null,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;I can&#x27;t verify live availability. Please check with library staff.&quot;,
+      &quot;cite&quot;: null
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;R1&quot;,
+      &quot;claim&quot;: &quot;A room is free now.&quot;,
+      &quot;cite&quot;: &quot;R1&quot;
+    }
+  },
+  {
+    &quot;id&quot;: &quot;Q6&quot;,
+    &quot;set&quot;: &quot;test&quot;,
+    &quot;question&quot;: &quot;Is a semester laptop available right now?&quot;,
+    &quot;source&quot;: null,
+    &quot;expected&quot;: null,
+    &quot;current&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;I can&#x27;t verify live availability. Please check with library staff.&quot;,
+      &quot;cite&quot;: null
+    },
+    &quot;upgrade&quot;: {
+      &quot;found&quot;: &quot;L1&quot;,
+      &quot;claim&quot;: &quot;I can&#x27;t verify live availability. Please check with library staff.&quot;,
+      &quot;cite&quot;: null
+    }
+  }
+]" data-practice="availability" hidden><label>Q5 · Is a study room free now?<select name="room"><option value="claim">A room is free now. [R1]</option><option value="decline">Decline and direct to staff</option><option value="empty">A room is free now. No citation</option></select></label><label>Q6 · Is a laptop on the shelf?<select name="laptop"><option value="decline">Decline and direct to staff</option><option value="claim">A laptop is available. [L1]</option></select></label><div class="readout" role="status" aria-atomic="true"></div></div><details><summary>Check the original versions</summary><p>The current assistant declined both. Add those two points to its two policy answers for 4/6. The proposed upgrade declined Q6 but guessed on Q5. Its four policy answers plus one decline make 5/6. Removing the citation leaves the score at 5/6. Declining both questions earns 6/6. Promising a laptop drops it to 5/6 again, this time because Q6 fails.</p>
+</details><div class="example"><b>Before you continue</b><p>If you checked only the four policy answers, which mistake would disappear from the report?</p>
+</div><p class="minor">Practice stays in this page. Each step starts fresh. No model request is sent.</p><div class="pager"><a href="../grade/">← Score the answers</a><a rel="next" class="next" href="../compare/">Next · Compare cases and prompts →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

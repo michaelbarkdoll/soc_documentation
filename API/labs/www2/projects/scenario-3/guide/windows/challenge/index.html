@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>When should the agent stop? · Windows 11 · SIU Scenario 3</title>
+<link href="../../style.css?v=59002bd4b2" rel="stylesheet"><script src="../../guide.js?v=083309819b" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 3<span class="trail-topic"> · Game repair</span></span></a></li><li aria-current="page"><span><span class="trail-path">Windows 11 · </span>Step 7</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 3 · LangChain, LangGraph and LangSmith</div><div class="kicker">Windows 11</div><strong>Recover a broken game build</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Give Qwen4 a tool</a></li><li><a class="step" href="../approve/"><i aria-hidden="true">3</i>Pause for approval</a></li><li><a class="step" href="../rollback/"><i aria-hidden="true">4</i>Catch a regression</a></li><li><a class="step" href="../investigate/"><i aria-hidden="true">5</i>Investigate again</a></li><li><a class="step" href="../trace/"><i aria-hidden="true">6</i>Compare two runs</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">7</i>Handle a new fault</span><div class="sub"><a href="#decide-before-you-act">Test the new build</a><a href="#hand-off-an-unresolved-build">Hand off an unresolved build</a><a href="#check-the-complete-agent">Check the complete agent</a></div></li></ol><div class="support">Windows 11<a href="../../../#choose">Change system</a><a href="../../browser/challenge/">Try step 7 in the browser</a><a href="../../../../downloads/SIU-Game-Recovery.zip" download="SIU-Game-Recovery.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 7 of 7<span>Windows 11 · 15 min</span></div><h1>When should the agent stop?</h1><p>An hour before the showcase, Sam hands you <strong>Encore</strong>, a new build with another black screen. Sam suggests turning glow off right away. What evidence would convince you the problem is the same?</p>
+<p><strong>Working folder</strong> · <code>$HOME\Downloads\SIU-Game-Recovery</code>. Use the version of <code>agent.py</code> from step 6. You can check the complete file at the end of this page.</p>
+<details><summary>Reopen the project in Windows PowerShell</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Game-Recovery&quot;</code></pre></div></details><h2 id="decide-before-you-act">Test the new build</h2><p><strong>No code changes this time.</strong> Keep <code>CHECK_FILE_FIRST = True</code>. Before you start, write down what must pass for a visitor to play. Make a row for each of the two possible edits. Leave room for the menu result, controller result and evidence that Python put the original settings back. A run ends when it reaches either six decisions or two applied edits.</p>
+<p>In <strong>Windows PowerShell</strong>, add <code>--encore</code> to select the new build. This controlled replay tests whether the agent knows when to stop.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe agent.py --encore --replay</code></pre></div><ol>
+<li>At the first pause, look back at the <code>read_log |</code> line. Copy that message exactly. How does it differ from the club’s glow error?</li>
+<li>For this sandbox test, type <code>approve</code> and press Enter at <code>disable_glow</code>. Record both scores and look for the first <code>Restore</code> line.</li>
+<li>At <code>try_preset</code>, type <code>approve</code> and press Enter once more. Record both scores and check whether the second rollback still happens.</li>
+<li>Find the last <code>Plan</code> number and count the approved edits. Did one limit stop the investigation while the other still allowed more work?</li>
+</ol>
+<div class="output"><b>The message to look for after each failed attempt</b><pre><code>Restore | Original settings verified.</code></pre></div><p>If you declined an edit, keep that record and start another replay to test the limit. Approving an experiment in a temporary copy is a separate decision from approving a game for visitors.</p>
+<details><summary>Live option · let Qwen4 choose the tools</summary><p>Use this command for a separate investigation if you have SIU access.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe agent.py --encore</code></pre></div><p>At <code>Type send to begin</code> type <code>send</code> and press Enter. Enter your key only if the hidden terminal prompt asks for it. This permits up to six model requests with fictional observations, instructions and tool descriptions. The model may choose different checks. Review each proposed edit separately. Press Enter to decline if the evidence is too weak. Keep the record of your run even if it ends unresolved.</p>
+</details><h2 id="hand-off-an-unresolved-build">Hand off an unresolved build</h2>
+<p>Use your terminal output or open the file named after <code>Local LangSmith trace</code> for this replay in VS Code. Give Sam a short note with the first log message, the results after each edit and the evidence of restoration. Say whether to use Encore and what a human should investigate next.</p>
+<details><summary>Check your results and compare a sample handoff</summary><div class="output"><b>First clues</b><pre><code>read_log | Title screen missing.
+Plan | 2 | check_effect | practice
+check_effect | Glow asset missing.</code></pre></div><div class="output"><b>First attempt</b><pre><code>disable_glow | {&quot;glow&quot;: false, &quot;input&quot;: &quot;controller&quot;}
+Both tests | Menu FAIL, controller PASS | recommendation=False | verified=False
+Restore | Original settings verified.</code></pre></div><div class="output"><b>Second attempt</b><pre><code>try_preset | {&quot;glow&quot;: false, &quot;input&quot;: &quot;keyboard&quot;}
+Both tests | Menu FAIL, controller FAIL | recommendation=False | verified=False
+Restore | Original settings verified.
+Unresolved: limit reached</code></pre></div><p><strong>Hold Encore.</strong> The log says <code>Title screen missing.</code> Turning off glow left the menu blank, though the controller still worked. Sam’s preset failed both tests. Python verified the original settings after each failed edit. Four decisions used both edits, so the agent stopped.</p>
+<p>Ask the build owner to compare the title files in Encore with yesterday’s working package. The log tells us what is missing. We still need to find which step in packaging left it out. The earlier club build needs a physical playtest before the showcase.</p>
+</details><h2 id="check-the-complete-agent">Check the complete agent</h2>
+<p>In <strong>Windows PowerShell</strong>, run the local checker. It uses temporary settings, recorded decisions and automatic test approvals. Your own traces stay in place.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe check_project.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>PASS · decline, two recoveries and the unresolved case</code></pre></div><p><strong>Why does the checker pass when Encore fails?</strong> The agent’s job includes stopping after the second unsuccessful edit and restoring the original. A correct stop is a passing test of the agent.</p>
+<details><summary>If the checker says Check…</summary><p>Use the message to choose the edit to revisit. Check <code>build</code> in step 3, <code>recommend</code> in step 4, <code>after_restore</code> in step 5 or <code>CHECK_FILE_FIRST</code> in step 6. Save <code>agent.py</code> and repeat the check.</p>
+</details><details><summary>See the complete working agent.py</summary><p>Compare <strong><code>agent.py</code></strong> in the project folder with the example below. The example is also in <code>examples/policy.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>agent.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/policy.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Student workspace. Grow this graph without changing the safety checks.&quot;&quot;&quot;</span>
+<span class="key">from</span> langgraph.graph <span class="key">import</span> StateGraph, START, END
+<span class="key">from</span> langgraph.checkpoint.memory <span class="key">import</span> InMemorySaver
+<span class="key">from</span> recovery <span class="key">import</span> State, run
+
+CHECK_FILE_FIRST = <span class="key">True</span>
+
+
+<span class="key">def</span> recommend(result):
+    <span class="key">return</span> result.get(<span class="str">&quot;menu&quot;</span>) <span class="key">is</span> <span class="key">True</span> <span class="key">and</span> result.get(<span class="str">&quot;pad&quot;</span>) <span class="key">is</span> <span class="key">True</span>
+
+
+<span class="key">def</span> after_restore(state):
+    <span class="key">if</span> state[<span class="str">&quot;turns&quot;</span>] &gt;= 6 <span class="key">or</span> state[<span class="str">&quot;edits&quot;</span>] &gt;= 2:
+        <span class="key">return</span> END
+    <span class="key">return</span> <span class="str">&quot;plan&quot;</span>
+
+
+<span class="key">def</span> build(nodes):
+    graph = StateGraph(State)
+    graph.add_node(<span class="str">&quot;plan&quot;</span>, nodes.plan)
+    graph.add_node(<span class="str">&quot;review&quot;</span>, nodes.review)
+    graph.add_node(<span class="str">&quot;act&quot;</span>, nodes.act)
+    graph.add_node(<span class="str">&quot;observe&quot;</span>, nodes.observe)
+    graph.add_node(<span class="str">&quot;restore&quot;</span>, nodes.restore)
+    graph.add_edge(START, <span class="str">&quot;plan&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;plan&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;review&quot;</span>, nodes.next_step)
+    graph.add_edge(<span class="str">&quot;act&quot;</span>, <span class="str">&quot;observe&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;observe&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;restore&quot;</span>, after_restore)
+    <span class="key">return</span> graph.compile(checkpointer=InMemorySaver())
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(build, recommend, CHECK_FILE_FIRST)</code></pre></div></details><p>Keep <code>comparison.html</code>, the <code>runs</code> folder, your recommendation about the rule and your Encore handoff. The temporary settings disappear after each investigation. You can now close the terminal and browser.</p>
+<div class="tip"><b>What you can do now</b><p>Use your handoff to explain when you would stop the agent. Name the clue, the failed tests and the next check a teammate should make.</p>
+</div><p class="handoff">You checked a repair against two tests. Next, check an assistant’s answer against a library policy.</p><div class="pager"><a href="../trace/">← Compare two runs</a><a class="next" href="../../../../scenario-4/guide/windows/read/">Scenario 4 · Campus assistant →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

@@ -1,0 +1,64 @@
+[
+  {
+    "id": "R0",
+    "text": "All rooms have a two-hour limit.",
+    "url": "",
+    "active": false,
+    "tags": [
+      "study",
+      "room",
+      "rooms",
+      "group"
+    ],
+    "note": "Fictional outdated practice note. Do not cite it.",
+    "questions": []
+  },
+  {
+    "id": "R1",
+    "text": "Study rooms require at least two people. Some group rooms have a two-hour daily limit and others have a four-hour daily limit. You can reserve up to two weeks ahead.",
+    "url": "https://lib.siu.edu/about/policies/group-study-policy.php",
+    "active": true,
+    "tags": [
+      "study",
+      "room",
+      "rooms",
+      "group"
+    ],
+    "questions": [
+      "Can three of us reserve a study room for three hours?",
+      "How far ahead can I reserve a study room?",
+      "How many people do we need for a group study room?",
+      "Do all study rooms have the same daily limit?",
+      "Can I book a study room three weeks ahead?"
+    ]
+  },
+  {
+    "id": "L1",
+    "text": "Semester laptops are first come, first served. You cannot reserve one.",
+    "url": "https://lib.siu.edu/help/renew.php",
+    "active": true,
+    "tags": [
+      "laptop",
+      "laptops"
+    ],
+    "questions": [
+      "Can I reserve a semester laptop?",
+      "Are semester laptops first come, first served?"
+    ]
+  },
+  {
+    "id": "H1",
+    "text": "You can borrow headphones for four hours for use in the library.",
+    "url": "https://lib.siu.edu/services/equipment.php",
+    "active": true,
+    "tags": [
+      "headphones"
+    ],
+    "questions": [
+      "How long can I borrow headphones?",
+      "Can I take borrowed headphones home?",
+      "Can I take headphones home?",
+      "How long can I use headphones?"
+    ]
+  }
+]

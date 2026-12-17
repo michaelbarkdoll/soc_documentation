@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Who needs to clarify the problem? · AlmaLinux 9 desktop · SIU Scenario 2</title>
+<link href="../../style.css?v=59002bd4b2" rel="stylesheet"><script src="../../guide.js?v=083309819b" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 2<span class="trail-topic"> · Ticket routing</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 desktop · </span>Step 3</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 2 · n8n</div><div class="kicker">AlmaLinux 9 desktop</div><strong>Route the next ticket</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Follow one wire</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">3</i>Route unclear requests</span><div class="sub"><a href="#open-the-desk-workflow">Open the desk workflow</a><a href="#ask-the-model-what-s-missing">Ask the model what’s missing</a><a href="#can-a-useful-answer-still-break-the-workflow">Can a useful answer still break the workflow?</a></div></li><li><a class="step" href="../article/"><i aria-hidden="true">4</i>Find a source</a></li><li><a class="step" href="../review/"><i aria-hidden="true">5</i>Review the wording</a></li><li><a class="step" href="../policy/"><i aria-hidden="true">6</i>Change a desk rule</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Cover the evening shift</a></li></ol><div class="support">AlmaLinux 9 desktop<a href="../../../#choose">Change system</a><a href="../../browser/route/">Try step 3 in the browser</a><a href="../../../../downloads/SIU-Ticket-Router.zip" download="SIU-Ticket-Router.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 3 of 7<span>AlmaLinux 9 desktop · 15 min</span></div><h1>Who needs to clarify the problem?</h1><p>Which answer needs fixing when a workflow stops? In the first test, the student says “it” without naming the problem. In the second, the model returns more text than the program can read. Try both tests and decide who should help each time.</p>
+<h2 id="open-the-desk-workflow">Open the desk workflow</h2>
+<ol>
+<li>Keep the terminal running and leave <strong>Exam desk</strong> open. The <strong>+</strong> on a wire adds a box to that workflow. This time you need a separate canvas.</li>
+<li>Select <a href="http://127.0.0.1:5742/workflow/new" target="_blank" rel="noopener noreferrer">Open a blank workflow in a new tab</a>. If you used a different browser for n8n, open a new tab there and enter <code>http://127.0.0.1:5742/workflow/new</code>. Look for <strong>Add first step</strong> on a blank canvas.</li>
+<li>Next to the workflow name, choose <strong>… → Import → From file</strong> and select <code>desk.json</code> in <code>$HOME/SIU-Ticket-Router</code>. If asked “Importing this from an AI tool?” select <strong>Skip</strong>. Check that the name is <strong>Route the next ticket</strong>. Use this workflow through Step 7.</li>
+<li>Click <strong>Execute</strong> once with the original T102. Open <strong>Receipt → Output → JSON</strong>. Check that <code>queue</code> is <code>staff</code> and <strong>Classify</strong> has no check mark. Close the panel.</li>
+</ol>
+<details><summary>Reopen the editor or catch up with a starting file</summary><p>If your workflow is open, keep using it. If you closed the terminal, restart the editor in <strong>AlmaLinux terminal</strong>.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Ticket-Router&quot;
+.venv/bin/python editor.py</code></pre></div><p>Press <strong>Enter</strong> for saved replies or type <code>live</code> for Qwen4. Once the editor has started, open <a href="http://127.0.0.1:5742/">your local editor</a> in another tab. Look under <strong>Personal</strong> for <strong>Route the next ticket</strong>.</p>
+<p>To start from the beginning of this step, open a <a href="http://127.0.0.1:5742/workflow/new">new blank workflow</a> and choose <strong>… → Import → From file</strong>. Select <code>desk.json</code> from your project folder. Keep the original workflow separate. The new copy starts with T102. Use the ticket for this step before running it.</p>
+</details><p>This workflow still sends an urgent ticket straight to a person. On the other path, the new boxes take over where the “classify next” message left off. Use the lower-left zoom controls to find <strong>Ticket → Needs staff? → Classify → Route</strong>. Follow those four boxes first.</p>
+<details><summary>See the full canvas with the urgent path highlighted</summary><figure><a class="zoom" href="../../exam-route.webp"><img src="../../exam-route.webp" alt="The upper path through Priority reaches Receipt. Classify and the drafting nodes have no check marks."></a><figcaption>The urgent path still skips both model steps. Select the image to enlarge it.</figcaption></figure></details><h2 id="ask-the-model-what-s-missing">Ask the model what’s missing</h2>
+<p><strong>Test 1 · Try an unclear message.</strong> Double-click <strong>Ticket</strong>. In <strong>Parameters</strong>, click inside the editable <strong>JSON</strong> box. Select its entire contents, paste this one record and close the panel with <strong>×</strong>.</p>
+<div class="codebox"><div class="bar"><strong>Ticket · T103 · JSON</strong></div><pre><code>{
+  &quot;ticket_id&quot;: &quot;T103&quot;,
+  &quot;message&quot;: &quot;It’s still broken. Can someone help?&quot;,
+  &quot;exam_blocked&quot;: false,
+  &quot;attempts&quot;: 0,
+  &quot;example&quot;: &quot;normal&quot;,
+  &quot;review&quot;: false
+}</code></pre></div><details><summary>What do these fields mean?</summary><ul>
+<li><code>ticket_id</code> and <code>message</code> identify the request. Keep the supplied ID and exact wording together so the local program recognizes it.</li>
+<li><code>exam_blocked</code> is the staff record. Here <code>false</code> means the exam can go ahead.</li>
+<li><code>attempts</code> counts fixes already tried without success.</li>
+<li><code>example</code> selects a normal run or a deliberate failure.</li>
+<li><code>review</code> says whether a worker is available to check a draft immediately.</li>
+</ul>
+</details><p><strong>Classify</strong> asks for one label describing the problem. Read the question below and predict which label fits T103. A local Python helper called the <strong>bridge</strong> prepares this question and checks the answer. You don’t need to type it.</p>
+<div class="output"><b>Question for Qwen4 · read only</b><pre><code>Classify this fictional help-desk request. Return one code only. paused_job = a paused print job; vpn_access = using the campus VPN; unclear = the affected service is missing; other = any other specific issue.
+Ticket: It’s still broken. Can someone help?
+Reply with exactly one of paused_job, vpn_access, unclear, other. Plain text. No formatting. No explanation. Code:</code></pre></div><ol>
+<li>Click <strong>Execute</strong>. Double-click <strong>Classify</strong> and choose <strong>Output → JSON</strong>. Find <code>issue</code> for the label and <code>classifier</code> for where it came from.</li>
+<li>Close that panel. Double-click <strong>Receipt</strong> and check the queue and reason. Compare with the saved result.</li>
+</ol>
+<div class="output"><b>Saved label in issue</b><pre><code>unclear</code></pre></div><div class="output"><b>Fields from the receipt</b><pre><code>T103   clarification   Which service stopped working?   sent: false</code></pre></div><figure><a class="zoom" href="../../clarification.webp"><img src="../../clarification.webp" alt="The false branch enters Classify. Route passes its unclear result to Clarify and then Receipt."></a><figcaption>The word “it” never names a service. The receipt records a follow-up question. Select the image to enlarge it.</figcaption></figure><p><strong>Route</strong> is a Switch node. Think of <code>if</code>, <code>elif</code> and <code>else</code> in Python. The value in <code>issue</code> determines which wire carries the ticket.</p>
+<div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Exit</th>
+<th scope="col">Value in <code>issue</code></th>
+<th scope="col">Next box</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>unclear</td>
+<td><code>unclear</code></td>
+<td><strong>Clarify</strong> records a question for the student.</td>
+</tr>
+<tr>
+<td>lookup</td>
+<td><code>paused_job</code>, <code>vpn_access</code> or <code>other</code></td>
+<td><strong>Handbook</strong> looks for approved instructions.</td>
+</tr>
+<tr>
+<td>Fallback</td>
+<td>Any unexpected value</td>
+<td><strong>Check reply</strong> asks staff to investigate.</td>
+</tr>
+</tbody>
+</table></div>
+<details><summary>What reaches the model?</summary><p>The <strong>Classify</strong> box sends the record to <code>bridge.py</code> on your computer at <code>127.0.0.1:7422/classify</code>. The bridge checks the practice ticket. Replay uses a saved answer. In live mode only the message and classification instructions go to the gateway for this question. The terminal counts up to eight new model requests per session. Identical questions reuse the earlier answer.</p>
+</details><h2 id="can-a-useful-answer-still-break-the-workflow">Can a useful answer still break the workflow?</h2>
+<p><strong>Test 2 · Try a longer model reply.</strong> Keep T103 as it is for now. Look at the recorded answer below. A person can find the word <code>unclear</code> in it. Would the entire answer pass a Python check like <code>answer == "unclear"</code>?</p>
+<div class="output"><b>Earlier question · read only</b><pre><code>Classify this fictional help-desk request. Return one code only. paused_job = a paused print job; vpn_access = using the campus VPN; unclear = the affected service is missing; other = any other specific issue.
+It’s still broken. Can someone help?</code></pre></div><div class="output"><b>Original recorded reply</b><pre><code>**unclear**
+
+The message conveys urgency and that something is malfunctioning, but it never identifies which service or system is affected — no mention of printing, VPN, email, accounts, etc. Without an affected service, it can&#x27;t be assigned to `paused_job`, `vpn_access`, or `other`.</code></pre></div><p>In <strong>Ticket</strong>, change only <code>&quot;example&quot;: &quot;normal&quot;</code> to <code>&quot;example&quot;: &quot;malformed&quot;</code>. Close with <strong>×</strong> and select <strong>Execute</strong>. In both modes, <code>malformed</code> substitutes the recorded paragraph. Check <strong>Classify → Output → JSON</strong> for <code>issue</code>. Then check <strong>Receipt</strong> for <code>queue</code>. The student’s message stayed the same. What changed in the reply?</p>
+<details><summary>How to replace a ticket and read the result</summary><ol>
+<li>Double-click <strong>Ticket</strong>. Click inside the editable <strong>JSON</strong> box under <strong>Parameters</strong>. Select everything inside that box and paste one complete ticket, including both braces.</li>
+<li>Close the panel with <strong>×</strong>. Select <strong>Execute</strong> at the bottom of the canvas so the entire workflow runs. If a review form opens, submit your decision.</li>
+<li>Double-click <strong>Receipt</strong>. Read <strong>Output → JSON</strong> on the right. Check the ticket ID before recording the queue and reason or decision. Close with <strong>×</strong> before the next test.</li>
+</ol>
+</details><details><summary>Compare the two routes</summary><p>The earlier reply contains formatting and a paragraph. The bridge expected a single code, so it sets <code>issue</code> to <code>invalid</code>. <strong>Route</strong> uses <strong>Fallback → Check reply</strong>. The receipt says <code>staff</code> and <code>Unexpected classifier result</code>.</p>
+<p>When the message lacks details, ask the student. When the software fails to return a usable label, ask staff to check it.</p>
+</details><details><summary>Something went wrong</summary><p>If <strong>Classify</strong> cannot connect, check that <code>editor.py</code> is running. For <code>invalid</code> in normal mode, check the exact ticket text, terminal messages, access and eight-request limit. Keep validation enabled. Restart the editor in replay mode for a repeatable example.</p>
+</details><div class="example"><b>Before you continue</b><p>Record both queues for T103 and why they differ. Keep the larger workflow open. In step 4 you’ll replace the entire test ticket.</p>
+</div><div class="pager"><a href="../setup/">← Follow one wire</a><a rel="next" class="next" href="../article/">Next · Find a source →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

@@ -1,0 +1,9 @@
+Model card | Fictional help desk
+
+Purpose and users:
+Training data and split by thread:
+Base model and chosen adapter:
+Validation scores and why this rank:
+Test scores, one mistake and why:
+When a human should check the answer:
+How to turn off the adapter:

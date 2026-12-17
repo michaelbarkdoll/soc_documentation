@@ -1,0 +1,626 @@
+{
+  "name": "Route the next ticket",
+  "active": false,
+  "nodes": [
+    {
+      "id": "16ec4f44-314e-5379-964b-b936f0d2a9fa",
+      "name": "Run ticket",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "0a85798c-87f2-515f-bf20-d6a0082f6db6",
+      "name": "Ticket",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"ticket_id\": \"T102\",\n  \"message\": \"Every PC in Cedar lost Wi-Fi. Our exam starts in ten minutes.\",\n  \"exam_blocked\": true,\n  \"attempts\": 0,\n  \"example\": \"normal\",\n  \"review\": false\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "abe14d19-7dc1-5023-914d-393d10c79c93",
+      "name": "Needs staff?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "e719a438-8a09-5146-b4a0-a9d0fd5210ec",
+              "leftValue": "={{ $json.exam_blocked !== false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2c0a7dd9-76ae-5834-a785-a002dde91ffb",
+      "name": "Priority",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        -170
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({ ...$json, queue: \"staff\", reason: \"Check desk policy\" }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "300d3680-1e46-5f24-8ddb-0e0fb8356655",
+      "name": "Classify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        170
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:7422/classify",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 90000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "c3e426cf-461b-5258-9576-5f5aaa3bbf09",
+      "name": "Route",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        960,
+        170
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "1a5fdbee-80f3-527c-af5a-22c074ba02db",
+                    "leftValue": "={{ $json.issue === \"unclear\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "unclear"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "8904f97e-8a48-5788-afcb-5c9023a4e634",
+                    "leftValue": "={{ [\"paused_job\", \"vpn_access\", \"other\"].includes($json.issue) }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "lookup"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "7f85b84d-99f5-5ffb-b0ee-b0348da28b2d",
+      "name": "Clarify",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({ ...$json, queue: \"clarification\", reason: \"Which service stopped working?\" }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "cb502a55-9c56-5099-b87e-0800ac53d65e",
+      "name": "Check reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1440,
+        510
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({ ...$json, queue: \"staff\", reason: \"Unexpected classifier result\" }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "74a69f53-977b-53be-8c61-576ec859fb89",
+      "name": "Handbook",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        170
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const row = $input.first().json;\nconst handbook = {\n  vpn_access: [\"N04\", \"Open the campus VPN client and select Connect. If access fails, tell staff which step failed.\"],\n};\nconst [article, passage] = handbook[row.issue] || [\"\", \"\"];\nreturn [{json: {...row, article, passage}}];"
+      }
+    },
+    {
+      "id": "bf2d1d5d-91ed-5fa5-b008-af228a7f1e8b",
+      "name": "Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        170
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "fb7bbb2d-f540-5e5a-828f-4d042a9ce507",
+              "leftValue": "={{ $json.article !== \"\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "80ffe468-8254-51ef-ab62-a82ac1772c43",
+      "name": "No match",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1680,
+        340
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({ ...$json, queue: \"staff\", reason: \"No matching article\" }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "fa629ec9-d142-50f8-b572-d61857470e35",
+      "name": "Draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        170
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:7422/draft",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 90000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "b0b0db7a-4b11-5bdd-9041-11f0aa275daa",
+      "name": "Read now?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        170
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1f712776-8a29-5f5c-8b3f-c1993ca5bd3f",
+              "leftValue": "={{ $json.review === true && !!$json.draft }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "696064fd-77ea-50ca-9335-c8a96cf2c006",
+      "name": "Source check",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2160,
+        0
+      ],
+      "parameters": {
+        "resume": "form",
+        "incomingAuthentication": "none",
+        "formTitle": "Compare the draft with its source",
+        "formDescription": "={{ 'Ticket ' + $json.ticket_id + ' — ' + $json.message + ' | Handbook ' + $json.article + ' — ' + $json.passage + ' | Draft — ' + $json.draft }}",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "hold"
+                  },
+                  {
+                    "option": "keep"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "9aea20d1-0101-582e-a5f5-a8035458896a"
+    },
+    {
+      "id": "ea752405-8291-546f-85b8-96cf5e2d0e4f",
+      "name": "Record review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const row = $('Draft').first().json;\nconst vote = $input.first().json.decision;\nconst decision = vote === \"keep\" ? \"kept for staff\" : \"held\";\nreturn [{json: {...row, queue: \"draft review\", decision}}];"
+      }
+    },
+    {
+      "id": "df9a14b5-de84-5d4b-a01c-d39bd54dc5fb",
+      "name": "Pending",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        340
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const row = $input.first().json;\nconst queue = row.draft ? \"draft review\" : \"staff\";\nconst reason = row.draft ? \"Awaiting reader\" : \"Check draft or source\";\nreturn [{json: {...row, queue, reason}}];"
+      }
+    },
+    {
+      "id": "9714cb65-c603-56ca-8f36-6ddc04ecc45d",
+      "name": "Receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        170
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const row = $input.first().json;\nreturn [{json: {...row, sent: false}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Priority": {
+      "main": [
+        [
+          {
+            "node": "Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clarify": {
+      "main": [
+        [
+          {
+            "node": "Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check reply": {
+      "main": [
+        [
+          {
+            "node": "Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No match": {
+      "main": [
+        [
+          {
+            "node": "Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run ticket": {
+      "main": [
+        [
+          {
+            "node": "Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket": {
+      "main": [
+        [
+          {
+            "node": "Needs staff?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs staff?": {
+      "main": [
+        [
+          {
+            "node": "Priority",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "Clarify",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handbook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handbook": {
+      "main": [
+        [
+          {
+            "node": "Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found?": {
+      "main": [
+        [
+          {
+            "node": "Draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft": {
+      "main": [
+        [
+          {
+            "node": "Read now?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read now?": {
+      "main": [
+        [
+          {
+            "node": "Source check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Source check": {
+      "main": [
+        [
+          {
+            "node": "Record review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record review": {
+      "main": [
+        [
+          {
+            "node": "Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pending": {
+      "main": [
+        [
+          {
+            "node": "Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

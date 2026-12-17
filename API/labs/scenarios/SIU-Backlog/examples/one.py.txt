@@ -1,0 +1,36 @@
+from desk import inbox, collect, save
+
+RULE = "If several services appear, use the first one mentioned."
+
+
+def question(ticket):
+    message = ticket["message"].split(" Callback:")[0]
+    return (
+        "Classify this fictional help-desk request. "
+        "Use Printing for printer issues, Network for Wi-Fi or VPN, "
+        "or Unclear if the service is unknown. "
+        + RULE + " Return only the topic name.\n"
+        + message
+    )
+
+
+def make_row(ticket, answer):
+    row = {"ticket_id": ticket["ticket_id"], "topic": "",
+           "status": "review", "review_reason": "check_reply"}
+    if answer in ("Printing", "Network"):
+        row.update(topic=answer, status="ready", review_reason="")
+    elif answer == "Unclear":
+        row.update(topic=answer, review_reason="missing_detail")
+    return row
+
+
+if __name__ == "__main__":
+    tickets = inbox()[:1]
+    prompts = [question(ticket) for ticket in tickets]
+    answers = collect(prompts)
+    rows = []
+    for ticket, answer in zip(tickets, answers, strict=True):
+        row = make_row(ticket, answer)
+        print(row["ticket_id"], repr(answer), "->", row["status"], row["review_reason"])
+        rows.append(row)
+    save(rows)

@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Did changing one rule help? · Windows 11 · SIU Scenario 3</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 3<span class="trail-topic"> · Game repair</span></span></a></li><li aria-current="page"><span><span class="trail-path">Windows 11 · </span>Step 6</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 3 · LangChain, LangGraph and LangSmith</div><div class="kicker">Windows 11</div><strong>Recover a broken game build</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Give Qwen4 a tool</a></li><li><a class="step" href="../approve/index.html"><i aria-hidden="true">3</i>Pause for approval</a></li><li><a class="step" href="../rollback/index.html"><i aria-hidden="true">4</i>Catch a regression</a></li><li><a class="step" href="../investigate/index.html"><i aria-hidden="true">5</i>Investigate again</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">6</i>Compare two runs</span><div class="sub"><a href="#read-one-decision-in-context">Read the record of a run</a><a href="#hold-everything-but-the-rule-steady">Run the same game with two rules</a><a href="#compare-the-evidence">Compare the two investigations</a></div></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Handle a new fault</a></li></ol><div class="support">Windows 11<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/trace/index.html">Try step 6 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 6 of 7<span>Windows 11 · 15–20 min</span></div><h1>Did changing one rule help?</h1><p>Sam wants to know whether you could have skipped the failed preset. Test a new rule. If the log says the glow effect failed, look for the effect in the game package before trying an edit. Can you get the same result with fewer changes?</p>
+<p><strong>Working folder</strong> · <code>$HOME\Downloads\SIU-Game-Recovery</code>. Continue in <code>agent.py</code> in VS Code. Leave the files in <code>game</code> as supplied.</p>
+<details><summary>Reopen the project in Windows PowerShell</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Game-Recovery&quot;</code></pre></div></details><details><summary>Check the starting version of agent.py</summary><p>Compare <strong><code>agent.py</code></strong> in the project folder with the example below. The example is also in <code>examples/retry.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>agent.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/retry.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Student workspace. Grow this graph without changing the safety checks.&quot;&quot;&quot;</span>
+<span class="key">from</span> langgraph.graph <span class="key">import</span> StateGraph, START, END
+<span class="key">from</span> langgraph.checkpoint.memory <span class="key">import</span> InMemorySaver
+<span class="key">from</span> recovery <span class="key">import</span> State, run
+
+CHECK_FILE_FIRST = <span class="key">False</span>
+
+
+<span class="key">def</span> recommend(result):
+    <span class="key">return</span> result.get(<span class="str">&quot;menu&quot;</span>) <span class="key">is</span> <span class="key">True</span> <span class="key">and</span> result.get(<span class="str">&quot;pad&quot;</span>) <span class="key">is</span> <span class="key">True</span>
+
+
+<span class="key">def</span> after_restore(state):
+    <span class="key">if</span> state[<span class="str">&quot;turns&quot;</span>] &gt;= 6 <span class="key">or</span> state[<span class="str">&quot;edits&quot;</span>] &gt;= 2:
+        <span class="key">return</span> END
+    <span class="key">return</span> <span class="str">&quot;plan&quot;</span>
+
+
+<span class="key">def</span> build(nodes):
+    graph = StateGraph(State)
+    graph.add_node(<span class="str">&quot;plan&quot;</span>, nodes.plan)
+    graph.add_node(<span class="str">&quot;review&quot;</span>, nodes.review)
+    graph.add_node(<span class="str">&quot;act&quot;</span>, nodes.act)
+    graph.add_node(<span class="str">&quot;observe&quot;</span>, nodes.observe)
+    graph.add_node(<span class="str">&quot;restore&quot;</span>, nodes.restore)
+    graph.add_edge(START, <span class="str">&quot;plan&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;plan&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;review&quot;</span>, nodes.next_step)
+    graph.add_edge(<span class="str">&quot;act&quot;</span>, <span class="str">&quot;observe&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;observe&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;restore&quot;</span>, after_restore)
+    <span class="key">return</span> graph.compile(checkpointer=InMemorySaver())
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(build, recommend, CHECK_FILE_FIRST)</code></pre></div></details><h2 id="read-one-decision-in-context">Read the record of a run</h2><p>A <strong>trace</strong> lists what happened in one investigation, in order. You’ll use one to check whether the agent read a clue before it proposed an edit. The program uses the LangSmith Python library to group these events and save a record on your computer. You can read it without a LangSmith account.</p>
+<p>In VS Code, expand <strong>runs</strong> and open the file the last replay printed, for example <code>run-005.json</code>. Your number may differ. If you tried a live run too, use the file printed by the <code>--replay</code> command. If you missed the filename, complete Run A below and use its file. A JSON file looks like a Python dictionary with keys and values.</p>
+<p>Find the first entry with <code>&quot;name&quot;: &quot;Plan&quot;</code>. Under <code>inputs</code>, find the test results in the prompt and the tool names offered. Under <code>outputs</code>, look for <code>requested</code>. Read the next entry for the tool’s answer.</p>
+<div class="output"><b>First two events after the baseline · shortened</b><pre><code>Test results    Menu FAIL, controller PASS
+Offered         read_log
+Requested       read_log, build = practice
+Tool result     Menu glow failed to load.</code></pre></div><p>Check that the record contains only practice data. Keep keys, connection details and personal paths out of anything you share.</p>
+<details><summary>Optional reading · how the program collects a trace</summary><p>In a <code>RunTree</code>, the investigation is the parent. Each plan, approval and tool result is a child. <code>finish</code> turns the tree into a small dictionary. The project disables automatic tracing and saves this record locally. <a href="https://reference.langchain.com/python/langsmith/run_trees/RunTree">LangSmith RunTree reference</a>.</p>
+<div class="codebox"><div class="bar"><strong>record.py · local recording</strong></div><pre><code><span class="key">class</span> Trace:
+    <span class="key">def</span> __init__(self, case, rule, mode):
+        self.root = RunTree(name=<span class="str">&quot;Firefly Relay&quot;</span>, run_type=<span class="str">&quot;chain&quot;</span>,
+                            inputs={<span class="str">&quot;case&quot;</span>: case, <span class="str">&quot;rule&quot;</span>: rule, <span class="str">&quot;mode&quot;</span>: mode})
+
+    <span class="key">def</span> log(self, kind, name, inputs, outputs):
+        <span class="comment"># Only these deliberately constructed activity records enter the tree.</span>
+        step = self.root.create_child(name=name, run_type=kind, inputs=inputs)
+        step.end(outputs=outputs)
+        parts = [f&quot;{field}={value}&quot; <span class="key">if</span> field <span class="key">in</span> (<span class="str">&quot;recommendation&quot;</span>, <span class="str">&quot;verified&quot;</span>) <span class="key">else</span> str(value)
+                 <span class="key">for</span> field, value <span class="key">in</span> outputs.items()]
+        <span class="builtin">print</span>(name, <span class="str">&quot;|&quot;</span>, <span class="str">&quot; | &quot;</span>.join(parts), flush=<span class="key">True</span>)
+
+    <span class="key">def</span> finish(self, outcome):
+        self.root.end(outputs={<span class="str">&quot;result&quot;</span>: outcome})
+        <span class="key">return</span> {
+            <span class="str">&quot;trace_id&quot;</span>: str(self.root.id),
+            <span class="str">&quot;scenario&quot;</span>: self.root.inputs,
+            <span class="str">&quot;steps&quot;</span>: [
+                {<span class="str">&quot;name&quot;</span>: r.name, <span class="str">&quot;kind&quot;</span>: r.run_type, <span class="str">&quot;inputs&quot;</span>: r.inputs, <span class="str">&quot;outputs&quot;</span>: r.outputs}
+                <span class="key">for</span> r <span class="key">in</span> self.root.child_runs
+            ],
+            <span class="str">&quot;result&quot;</span>: outcome,
+        }</code></pre></div></details><h2 id="hold-everything-but-the-rule-steady">Run the same game with two rules</h2><p>Make two rows in your notes, A and B. For each run, write down the trace filename, the second tool requested, and how many times you approved an edit. Use replay both times. Only the rule for choosing a tool should change.</p>
+<h3>Run A · Preset first</h3>
+<p>In <code>agent.py</code>, check that the line near the top reads <code>CHECK_FILE_FIRST = False</code>. Save with <strong>Ctrl+S</strong>. Run this command in <strong>Windows PowerShell</strong>.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe agent.py --replay</code></pre></div><p>At the two prompts, type <code>approve</code> and press Enter for <code>try_preset</code>, then for <code>disable_glow</code>. Look for <code>Ready for physical playtest</code>. Write down the filename after <code>Local LangSmith trace</code>.</p>
+<h3>Run B · File first</h3>
+<p>In <code>agent.py</code>, change only the <code>CHECK_FILE_FIRST</code> line to the one below. This enables the rule that checks for the glow effect first.</p>
+<div class="codebox"><div class="bar"><strong>agent.py · one change at the top</strong></div><pre><code>CHECK_FILE_FIRST = <span class="key">True</span></code></pre></div><p>Save with <strong>Ctrl+S</strong> and run the same command again.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe agent.py --replay</code></pre></div><div class="output"><b>What changed at decision 2?</b><pre><code>Plan | 1 | read_log | practice
+read_log | Menu glow failed to load.
+Plan | 2 | check_effect | practice
+check_effect | Glow asset missing.
+Plan | 3 | disable_glow | practice
+Proposed: disable_glow on club-0-9b162813 {&#x27;glow&#x27;: False, &#x27;input&#x27;: &#x27;controller&#x27;}</code></pre></div><p>Check that <code>disable_glow</code> keeps controller input. Type <code>approve</code> and press Enter. This run needs just one approval. Look for <code>Ready for physical playtest</code> and record the second filename. Keep <code>CHECK_FILE_FIRST = True</code> for the last step.</p>
+<details><summary>Compare the whole agent.py after this edit</summary><p>Compare <strong><code>agent.py</code></strong> in the project folder with the example below. The example is also in <code>examples/policy.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>agent.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/policy.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Student workspace. Grow this graph without changing the safety checks.&quot;&quot;&quot;</span>
+<span class="key">from</span> langgraph.graph <span class="key">import</span> StateGraph, START, END
+<span class="key">from</span> langgraph.checkpoint.memory <span class="key">import</span> InMemorySaver
+<span class="key">from</span> recovery <span class="key">import</span> State, run
+
+CHECK_FILE_FIRST = <span class="key">True</span>
+
+
+<span class="key">def</span> recommend(result):
+    <span class="key">return</span> result.get(<span class="str">&quot;menu&quot;</span>) <span class="key">is</span> <span class="key">True</span> <span class="key">and</span> result.get(<span class="str">&quot;pad&quot;</span>) <span class="key">is</span> <span class="key">True</span>
+
+
+<span class="key">def</span> after_restore(state):
+    <span class="key">if</span> state[<span class="str">&quot;turns&quot;</span>] &gt;= 6 <span class="key">or</span> state[<span class="str">&quot;edits&quot;</span>] &gt;= 2:
+        <span class="key">return</span> END
+    <span class="key">return</span> <span class="str">&quot;plan&quot;</span>
+
+
+<span class="key">def</span> build(nodes):
+    graph = StateGraph(State)
+    graph.add_node(<span class="str">&quot;plan&quot;</span>, nodes.plan)
+    graph.add_node(<span class="str">&quot;review&quot;</span>, nodes.review)
+    graph.add_node(<span class="str">&quot;act&quot;</span>, nodes.act)
+    graph.add_node(<span class="str">&quot;observe&quot;</span>, nodes.observe)
+    graph.add_node(<span class="str">&quot;restore&quot;</span>, nodes.restore)
+    graph.add_edge(START, <span class="str">&quot;plan&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;plan&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;review&quot;</span>, nodes.next_step)
+    graph.add_edge(<span class="str">&quot;act&quot;</span>, <span class="str">&quot;observe&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;observe&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;restore&quot;</span>, after_restore)
+    <span class="key">return</span> graph.compile(checkpointer=InMemorySaver())
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(build, recommend, CHECK_FILE_FIRST)</code></pre></div></details><h2 id="compare-the-evidence">Compare the two investigations</h2><p>In <strong>Windows PowerShell</strong>, run the comparison. It finds the latest successful club replay for each rule. Compare the filenames on the <strong>Run A</strong> and <strong>Run B</strong> lines with your notes. A always means <strong>preset first</strong>. B always means <strong>file first</strong>. The numbers in the filenames tell you when you saved each run.</p><p>Read each arrow in the counts from A to B. A model decision is a <strong>Plan</strong> entry. The tool count also includes automatic work such as testing and restoring settings.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe compare.py</code></pre></div><div class="output"><b>Recorded counts · preset first → file first</b><pre><code>Model decisions 4 -&gt; 3
+Tool runs including tests 8 -&gt; 5
+Edits applied 2 -&gt; 1
+Restores 1 -&gt; 0</code></pre></div><p>In your file manager, open <code>SIU-Game-Recovery</code> and double-click <code>comparison.html</code>. Check the <strong>Edits applied</strong> row under <strong>Preset first</strong> and <strong>File first</strong>. In the terminal, <code>Edits applied 2 -&gt; 1</code> means that checking the file first saved one edit. You can also use the sample below.</p>
+<p><a href="../../../example-comparison.html">Open our two recorded runs side by side</a>. Use Back to return here.</p><ol>
+<li>Under each rule, open the last entry labeled <strong>Both tests</strong>. Did both versions pass?</li>
+<li>Open the <strong>second Plan</strong> under each rule. Which one asked to change the settings right away?</li>
+<li>Compare <strong>Edits applied</strong> and <strong>Restores</strong>. Which rule avoided applying and undoing a change that broke the controller?</li>
+</ol>
+<details><summary>The comparison can’t find a pair</summary><p>Use <code>--replay</code> for both runs and omit <code>--encore</code>. One run needs the rule set to <code>False</code> and the other to <code>True</code>. Both must reach <code>Ready</code>. If you declined, repeat that run. To choose specific runs, replace the sample filenames below with yours.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>.\.venv\Scripts\python.exe compare.py runs/run-005.json runs/run-006.json</code></pre></div></details><div class="example"><b>Make a recommendation</b><p>Write two sentences to Sam. Cite one tool result and one count. Would you use the same rule if the log named a different problem?</p>
+</div><details><summary>Compare with a sample recommendation</summary><p>Both agents passed the menu and controller tests, but the file check found the missing glow effect before we changed anything. For this glow error I’d check the file first because we needed only one edit instead of two and avoided a rollback.</p>
+</details><div class="pager"><a href="../investigate/index.html">← Investigate again</a><a rel="next" class="next" href="../challenge/index.html">Next · Handle a new fault →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

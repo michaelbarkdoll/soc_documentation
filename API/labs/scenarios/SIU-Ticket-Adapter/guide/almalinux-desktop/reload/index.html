@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Can you undo an update? · AlmaLinux 9 desktop · SIU Scenario 7</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 7<span class="trail-topic"> · Model tuning</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 desktop · </span>Step 6</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 7 · Model customization with LoRA</div><div class="kicker">AlmaLinux 9 desktop</div><strong>Teach a classifier campus vocabulary</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Check the original</a></li><li><a class="step" href="../split/index.html"><i aria-hidden="true">3</i>Separate conversations</a></li><li><a class="step" href="../train/index.html"><i aria-hidden="true">4</i>Train the adapter</a></li><li><a class="step" href="../rank/index.html"><i aria-hidden="true">5</i>Compare two sizes</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">6</i>Save and reload</span><div class="sub"><a href="#save-load-and-turn-off-the-adapter">Save, load and turn off the adapter</a><a href="#inspect-the-saved-file">Inspect the saved file</a></div></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Test and document</a></li></ol><div class="support">AlmaLinux 9 desktop<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/reload/index.html">Try step 6 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 6 of 7<span>AlmaLinux 9 desktop · 15 min</span></div><h1>Can you undo an update?</h1><p>So far each run has trained an adapter, printed the scores and exited. Both tables disappear when the program closes. In this step, you’ll save the tables to a file, read them back and compare two predictions for the same message.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Ticket-Adapter</code>. Open <code>adapt.py</code> in VS Code. Keep the supplied tickets and model code unchanged.</p>
+<details><summary>Reopen the project in AlmaLinux terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Ticket-Adapter&quot;</code></pre></div></details><details><summary>Check your starting file</summary><p>Compare this with <em><code>adapt.py</code></em> in your project folder. If you need to catch up, save a copy of your work first. Then replace the contents of <code>adapt.py</code> with this example and save with <strong>Ctrl+S</strong>. You can also find this example in <code>examples/ranked.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/ranked.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Practice adapting a ticket classifier. Run from this project folder.&quot;&quot;&quot;</span>
+<span class="key">import</span> sys
+<span class="key">import</span> tiny_model <span class="key">as</span> model
+
+
+<span class="key">def</span> split(ticket):
+    number = ticket[<span class="str">&quot;thread&quot;</span>]
+    <span class="key">if</span> number &lt;= 6:
+        <span class="key">return</span> <span class="str">&quot;train&quot;</span>
+    <span class="key">if</span> number &lt;= 12:
+        <span class="key">return</span> <span class="str">&quot;validation&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;test&quot;</span>
+
+
+<span class="key">def</span> choose(first, second, valid):
+    <span class="key">if</span> model.count(valid, second) &gt; model.count(valid, first):
+        <span class="key">return</span> second
+    <span class="key">return</span> first
+
+
+<span class="key">def</span> main():
+    options = sys.argv[1:]
+    <span class="key">if</span> options:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Run without options to train. Step 7 adds --test.&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Ticket |&quot;</span>, model.DEMO)
+    <span class="builtin">print</span>(<span class="str">&quot;Base scores |&quot;</span>, model.scores(model.encode(model.DEMO)))
+    <span class="builtin">print</span>(<span class="str">&quot;Base prediction |&quot;</span>, model.predict(model.DEMO))
+    parts = model.groups(split)
+    <span class="key">if</span> parts <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span>
+    valid = parts[<span class="str">&quot;validation&quot;</span>]
+    <span class="builtin">print</span>(<span class="str">&quot;Base validation |&quot;</span>, model.count(valid), <span class="str">&quot;of&quot;</span>, len(valid))
+    first = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=1)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 1 validation |&quot;</span>, model.count(valid, first), <span class="str">&quot;of&quot;</span>, len(valid))
+    <span class="builtin">print</span>(<span class="str">&quot;Adapted prediction |&quot;</span>, model.predict(model.DEMO, first))
+    second = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=2)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 2 validation |&quot;</span>, model.count(valid, second), <span class="str">&quot;of&quot;</span>, len(valid))
+    chosen = choose(first, second, valid)
+    <span class="builtin">print</span>(<span class="str">&quot;Selected rank |&quot;</span>, len(chosen[0]))
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    main()</code></pre></div></details><h2 id="save-load-and-turn-off-the-adapter">Save, load and turn off the adapter</h2>
+<p>In <code>adapt.py</code>, find the line beginning <code>print(&quot;Selected rank |&quot;</code> at the end of <code>main</code>. Add the lines below immediately after it. Keep the four spaces at the start of each line.</p>
+<div class="codebox"><div class="bar"><strong>adapt.py · add inside main</strong></div><pre><code>    model.save(chosen)
+    loaded = model.load()
+    <span class="builtin">print</span>(<span class="str">&quot;Same factors |&quot;</span>, loaded == chosen)
+    <span class="builtin">print</span>(<span class="str">&quot;Loaded |&quot;</span>, model.predict(model.DEMO, loaded))
+    <span class="builtin">print</span>(<span class="str">&quot;Off |&quot;</span>, model.predict(model.DEMO))</code></pre></div><p>When you run the program it creates <code>adapter.json</code> beside your Python file, then reads the numbers back. A later training run replaces the file. Save <code>adapt.py</code> with <strong>Ctrl+S</strong> and run.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux terminal</strong></div><pre><code>python3.12 adapt.py</code></pre></div><div class="output"><b>Final lines · same message, two predictions</b><pre><code>Same factors | True
+Loaded | Accounts
+Off | Printing</code></pre></div><ol>
+<li>The two tables A and B are called <strong>factors</strong>. <strong>Same factors</strong> checks whether all their numbers survived the save and reload. Look for True. If you see <code>False</code>, stop and compare your code with the example.</li>
+<li><strong>Loaded</strong> uses the reloaded tables. The output for DawgTag should be Accounts.</li>
+<li><strong>Off</strong> leaves out the second argument to <code>predict</code>. This skips the correction for that prediction. Returning to the original behavior is called a <strong>rollback</strong>.</li>
+</ol>
+<h2 id="inspect-the-saved-file">Inspect the saved file</h2>
+<p>Open <code>adapter.json</code> in VS Code without editing it. Check that the rank is 1. Find the row of eight numbers under <code>A</code> and three rows of one number each under <code>B</code>. The original scores still live separately in <code>tiny_model.py</code>. Turning off the correction leaves the saved file in place.</p>
+<p>Keep <code>adapter.json</code> for the final test.</p>
+<details><summary>Compare the save and reload code</summary><p>Compare this with <em><code>adapt.py</code></em> in your project folder. If you need to catch up, save a copy of your work first. Then replace the contents of <code>adapt.py</code> with this example and save with <strong>Ctrl+S</strong>. You can also find this example in <code>examples/saved.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/saved.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Practice adapting a ticket classifier. Run from this project folder.&quot;&quot;&quot;</span>
+<span class="key">import</span> sys
+<span class="key">import</span> tiny_model <span class="key">as</span> model
+
+
+<span class="key">def</span> split(ticket):
+    number = ticket[<span class="str">&quot;thread&quot;</span>]
+    <span class="key">if</span> number &lt;= 6:
+        <span class="key">return</span> <span class="str">&quot;train&quot;</span>
+    <span class="key">if</span> number &lt;= 12:
+        <span class="key">return</span> <span class="str">&quot;validation&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;test&quot;</span>
+
+
+<span class="key">def</span> choose(first, second, valid):
+    <span class="key">if</span> model.count(valid, second) &gt; model.count(valid, first):
+        <span class="key">return</span> second
+    <span class="key">return</span> first
+
+
+<span class="key">def</span> main():
+    options = sys.argv[1:]
+    <span class="key">if</span> options:
+        <span class="key">raise</span> <span class="builtin">SystemExit</span>(<span class="str">&quot;Run without options to train. Step 7 adds --test.&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Ticket |&quot;</span>, model.DEMO)
+    <span class="builtin">print</span>(<span class="str">&quot;Base scores |&quot;</span>, model.scores(model.encode(model.DEMO)))
+    <span class="builtin">print</span>(<span class="str">&quot;Base prediction |&quot;</span>, model.predict(model.DEMO))
+    parts = model.groups(split)
+    <span class="key">if</span> parts <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span>
+    valid = parts[<span class="str">&quot;validation&quot;</span>]
+    <span class="builtin">print</span>(<span class="str">&quot;Base validation |&quot;</span>, model.count(valid), <span class="str">&quot;of&quot;</span>, len(valid))
+    first = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=1)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 1 validation |&quot;</span>, model.count(valid, first), <span class="str">&quot;of&quot;</span>, len(valid))
+    <span class="builtin">print</span>(<span class="str">&quot;Adapted prediction |&quot;</span>, model.predict(model.DEMO, first))
+    second = model.train(parts[<span class="str">&quot;train&quot;</span>], rank=2)
+    <span class="builtin">print</span>(<span class="str">&quot;Rank 2 validation |&quot;</span>, model.count(valid, second), <span class="str">&quot;of&quot;</span>, len(valid))
+    chosen = choose(first, second, valid)
+    <span class="builtin">print</span>(<span class="str">&quot;Selected rank |&quot;</span>, len(chosen[0]))
+    model.save(chosen)
+    loaded = model.load()
+    <span class="builtin">print</span>(<span class="str">&quot;Same factors |&quot;</span>, loaded == chosen)
+    <span class="builtin">print</span>(<span class="str">&quot;Loaded |&quot;</span>, model.predict(model.DEMO, loaded))
+    <span class="builtin">print</span>(<span class="str">&quot;Off |&quot;</span>, model.predict(model.DEMO))
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    main()</code></pre></div></details><div class="example"><b>Check your rollback</b><p>Why did Printing come back even though adapter.json still exists? Would this be a good default for an unfamiliar message?</p>
+</div><div class="pager"><a href="../rank/index.html">← Compare two sizes</a><a rel="next" class="next" href="../challenge/index.html">Next · Test and document →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

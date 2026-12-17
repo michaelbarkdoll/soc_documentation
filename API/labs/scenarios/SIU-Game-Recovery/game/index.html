@@ -1,0 +1,52 @@
+<!doctype html><html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Firefly Relay · Club playtest</title>
+<link rel="stylesheet" href="play.css"><script src="engine.js" defer></script><script src="play.js" defer></script>
+</head>
+<body><main>
+<header><span>Game club · Showcase bench</span><span>Scenario 3</span></header>
+<h1>Firefly Relay</h1>
+<noscript><p>Turn on JavaScript to use the controls. You can also compare these test results and return to your guide with Back. The original has a blank screen but recognizes Start. Sam’s preset displays the title but ignores controller Start. Turning off glow alone passes both tests.</p></noscript>
+<p>Try each version. Can a visitor start the game using only a controller?</p>
+<fieldset><legend>Load a test version</legend>
+<label><input type="radio" name="pick" value="original" checked>Original</label>
+<label><input type="radio" name="pick" value="preset">Sam’s preset</label>
+<label><input type="radio" name="pick" value="repair">Glow off only</label></fieldset>
+<div class="layout">
+<section aria-label="Play area">
+<div id="screen" class="blank">
+<svg viewBox="0 0 800 455" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#091737"/><stop offset=".7" stop-color="#164969"/><stop offset="1" stop-color="#269c94"/></linearGradient>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#155b66"/><stop offset="1" stop-color="#061027"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#e5ff7b" stop-opacity=".83"/><stop offset="1" stop-color="#c4eb83" stop-opacity="0"/></radialGradient>
+<g id="reed"><path fill="#051a2b" d="M0 0 Q-4 -68 -19 -120 Q6 -92 3 -33 Q4 -131 21 -163 Q8 -75 10 0 Z"/><path fill="none" stroke="#051a2b" stroke-width="4" d="M4 0 Q-2 -102 -25 -145"/><path stroke="#051a2b" stroke-linecap="round" stroke-width="10" d="M-22 -137 l-10 -25"/></g>
+</defs>
+<rect width="800" height="455" fill="url(#sky)"/>
+<circle cx="639" cy="109" r="85" fill="#9ee8ce" opacity=".08"/><circle cx="639" cy="109" r="43" fill="#fff2ca"/>
+<g id="stars"></g>
+<path fill="#133458" d="M0 186 Q90 172 145 205 T380 195 T630 217 Q701 164 800 170 V300 H0Z"/>
+<path fill="#09263f" d="M0 144 Q130 259 288 244 T615 224 Q730 195 800 130 V316 H0Z"/>
+<rect y="256" width="800" height="199" fill="url(#water)"/>
+<path d="M557 264h96m-49 9h98m-139 5h116m-51 7h33m-24 8h42M23 282h125m13 9h63m-87 8h54m80-32h105M53 399h172m-55-21h213m43 16h294" fill="none" stroke="#6ec3be" stroke-width="3" opacity=".38"/>
+<g id="pads"></g>
+<g id="fly" transform="translate(110 285)"><circle r="58" fill="url(#halo)"/><ellipse fill="#cefff4" rx="14" ry="7" transform="translate(-11 -13) rotate(35)"/><ellipse fill="#cefff4" rx="14" ry="7" transform="translate(11 -13) rotate(-35)"/><circle fill="#f6fc85" r="12"/><circle fill="#253e46" r="6" cy="-8"/></g>
+<use href="#reed" transform="translate(22 455) scale(1.5)"/><use href="#reed" transform="translate(69 468) scale(.65)"/>
+<use href="#reed" transform="translate(767 464) scale(-1.6 1.3)"/><use href="#reed" transform="translate(694 460) scale(-.72 .57)"/>
+</svg>
+<div class="sceneText"><span id="level"></span><strong id="title"></strong><small id="subtitle"></small></div>
+</div>
+<div class="buttons" aria-label="Simulate a game controller">
+<button id="start">Pad · Start</button><button id="hop">A · Hop 1</button><button id="leap">B · Leap 2</button></div>
+<p role="status" id="notice"></p>
+</section>
+<aside><h2>Input monitor</h2>
+<dl><dt>Menu at launch</dt><dd id="menu"></dd><dt>Controller Start</dt><dd id="pad"></dd><dt>Settings</dt><dd id="settings"></dd></dl>
+<button id="keyboard">Try keyboard Start</button>
+<h2>How to play</h2><p>Reach pad 6. Hop one space or leap two. Avoid dark pads 2 and 5. Start resets the run.</p>
+<p>Use the buttons or a connected gamepad with standard mapping. Keyboard shortcuts are Enter, 1 and 2 when focus is outside a control.</p></aside>
+</div>
+<footer>The buttons simulate controller input. Check an actual controller separately. Switching versions resets the bench and leaves files alone.</footer>
+</main></body></html>

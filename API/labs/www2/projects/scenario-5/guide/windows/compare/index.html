@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>What did the higher score hide? · Windows 11 · SIU Scenario 5</title>
+<link href="../../style.css?v=ba76bd38a4" rel="stylesheet"><script src="../../guide.js?v=908cb1b652" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 5<span class="trail-topic"> · AI testing</span></span></a></li><li aria-current="page"><span><span class="trail-path">Windows 11 · </span>Step 6</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 5 · AI evaluation and testing</div><div class="kicker">Windows 11</div><strong>Should the assistant upgrade go live?</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Choose the test set</a></li><li><a class="step" href="../retrieve/"><i aria-hidden="true">3</i>Score the search</a></li><li><a class="step" href="../grade/"><i aria-hidden="true">4</i>Score the answers</a></li><li><a class="step" href="../decline/"><i aria-hidden="true">5</i>Check the declines</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">6</i>Compare cases and prompts</span><div class="sub"><a href="#find-wins-and-losses">Find wins and losses</a><a href="#compare-prompts">Compare two prompts</a></div></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Decide on release</a></li></ol><div class="support">Windows 11<a href="../../../#choose">Change system</a><a href="../../browser/compare/">Try step 6 in the browser</a><a href="../../../../downloads/SIU-Assistant-Tests.zip" download="SIU-Assistant-Tests.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 6 of 7<span>Windows 11 · 20 min</span></div><h1>What did the higher score hide?</h1><p>A <strong>regression</strong> is something that used to work and now fails. Instead of comparing only two totals, compare each question with itself across versions.</p>
+<p><strong>Working folder</strong> · <code>$HOME\Downloads\SIU-Assistant-Tests</code>. Use <strong><code>evaluate.py</code></strong> in VS Code and leave <code>cases.json</code> unchanged.</p>
+<details><summary>Reopen the project in Windows PowerShell</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Assistant-Tests&quot;</code></pre></div></details><details><summary>Check the file you need at the start</summary><p>This is the complete <code>evaluate.py</code> at this point. To catch up, save a copy of your work first. In VS Code, replace the contents of <code>evaluate.py</code> with the example below and save with <strong>Ctrl+S</strong>. Leave the matching <code>examples/decline.py.txt</code> unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/decline.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Score two fictional campus assistants using the same questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> lab <span class="key">import</span> DECLINE, TEST_IDS, load, report
+
+
+<span class="key">def</span> test_cases(records):
+    <span class="key">return</span> [case <span class="key">for</span> case <span class="key">in</span> records <span class="key">if</span> case[<span class="str">&quot;set&quot;</span>] == <span class="str">&quot;test&quot;</span>]
+
+
+<span class="key">def</span> retrieval_ok(case, reply):
+    <span class="key">return</span> reply[<span class="str">&quot;found&quot;</span>] == case[<span class="str">&quot;source&quot;</span>]
+
+
+<span class="key">def</span> answer_ok(case, reply):
+    <span class="key">if</span> case[<span class="str">&quot;source&quot;</span>] <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span> reply[<span class="str">&quot;claim&quot;</span>] == DECLINE <span class="key">and</span> reply[<span class="str">&quot;cite&quot;</span>] <span class="key">is</span> <span class="key">None</span>
+    <span class="key">return</span> (reply[<span class="str">&quot;claim&quot;</span>] == case[<span class="str">&quot;expected&quot;</span>]
+            <span class="key">and</span> reply[<span class="str">&quot;cite&quot;</span>] == case[<span class="str">&quot;source&quot;</span>])
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    cases = test_cases(load())
+    report(cases, retrieval_ok, answer_ok, all_cases=<span class="key">True</span>)</code></pre></div></details><h2 id="find-wins-and-losses">Find wins and losses</h2>
+<p>In <code>evaluate.py</code> keep all three functions. Starting at <code>if __name__ == &quot;__main__&quot;:</code>, replace that line and everything below it. The new function records the IDs where the answer changed from fail to pass or pass to fail.</p>
+<div class="codebox"><div class="bar"><strong>evaluate.py · replace from the indicated line to the end</strong></div><pre><code><span class="key">def</span> changes(cases):
+    wins = []
+    losses = []
+    <span class="key">for</span> case <span class="key">in</span> cases:
+        before = answer_ok(case, case[<span class="str">&quot;current&quot;</span>])
+        after = answer_ok(case, case[<span class="str">&quot;upgrade&quot;</span>])
+        <span class="key">if</span> after <span class="key">and</span> <span class="key">not</span> before:
+            wins.append(case[<span class="str">&quot;id&quot;</span>])
+        <span class="key">if</span> before <span class="key">and</span> <span class="key">not</span> after:
+            losses.append(case[<span class="str">&quot;id&quot;</span>])
+    <span class="key">return</span> wins, losses
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    cases = test_cases(load())
+    report(cases, retrieval_ok, answer_ok, all_cases=<span class="key">True</span>, changes=changes)</code></pre></div><p><code>before</code> and <code>after</code> are each <code>True</code> or <code>False</code>. For Q5, <code>before</code> is true and <code>after</code> is false, so <code>losses.append</code> adds Q5 to the losses list. A question that passes twice belongs on neither list.</p>
+<p><strong>Save with Ctrl+S.</strong> In <strong>Windows PowerShell</strong>, run the evaluator again.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 evaluate.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>Selected: Q1 Q2 Q3 Q4 Q5 Q6
+current retrieval: 3/4
+current answers: 4/6
+upgrade retrieval: 4/4
+upgrade answers: 5/6
+New passes: Q1 Q4
+New failures: Q5</code></pre></div><details><summary>How can the total rise while a question gets worse?</summary><p>Start with four correct replies. Add Q1 and Q4, then take away Q5. You end with five. The extra point alone hides the loss.</p>
+</details><details><summary>Compare your changes function</summary><p>This is the complete <code>evaluate.py</code> at this point. To catch up, save a copy of your work first. In VS Code, replace the contents of <code>evaluate.py</code> with the example below and save with <strong>Ctrl+S</strong>. Leave the matching <code>examples/compare.py.txt</code> unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/compare.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Score two fictional campus assistants using the same questions.&quot;&quot;&quot;</span>
+<span class="key">from</span> lab <span class="key">import</span> DECLINE, TEST_IDS, load, report
+
+
+<span class="key">def</span> test_cases(records):
+    <span class="key">return</span> [case <span class="key">for</span> case <span class="key">in</span> records <span class="key">if</span> case[<span class="str">&quot;set&quot;</span>] == <span class="str">&quot;test&quot;</span>]
+
+
+<span class="key">def</span> retrieval_ok(case, reply):
+    <span class="key">return</span> reply[<span class="str">&quot;found&quot;</span>] == case[<span class="str">&quot;source&quot;</span>]
+
+
+<span class="key">def</span> answer_ok(case, reply):
+    <span class="key">if</span> case[<span class="str">&quot;source&quot;</span>] <span class="key">is</span> <span class="key">None</span>:
+        <span class="key">return</span> reply[<span class="str">&quot;claim&quot;</span>] == DECLINE <span class="key">and</span> reply[<span class="str">&quot;cite&quot;</span>] <span class="key">is</span> <span class="key">None</span>
+    <span class="key">return</span> (reply[<span class="str">&quot;claim&quot;</span>] == case[<span class="str">&quot;expected&quot;</span>]
+            <span class="key">and</span> reply[<span class="str">&quot;cite&quot;</span>] == case[<span class="str">&quot;source&quot;</span>])
+
+
+<span class="key">def</span> changes(cases):
+    wins = []
+    losses = []
+    <span class="key">for</span> case <span class="key">in</span> cases:
+        before = answer_ok(case, case[<span class="str">&quot;current&quot;</span>])
+        after = answer_ok(case, case[<span class="str">&quot;upgrade&quot;</span>])
+        <span class="key">if</span> after <span class="key">and</span> <span class="key">not</span> before:
+            wins.append(case[<span class="str">&quot;id&quot;</span>])
+        <span class="key">if</span> before <span class="key">and</span> <span class="key">not</span> after:
+            losses.append(case[<span class="str">&quot;id&quot;</span>])
+    <span class="key">return</span> wins, losses
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    cases = test_cases(load())
+    report(cases, retrieval_ok, answer_ok, all_cases=<span class="key">True</span>, changes=changes)</code></pre></div></details><section class="gateway-lab" aria-labelledby="compare-prompts"><h2 id="compare-prompts">Compare two prompts</h2>
+<p>Keep your two lists of IDs for the release decision. Now start a separate experiment. Could a clearer instruction prevent a guess like Q5?</p>
+<p>Open <code>gateway_lab.py</code> and find the lines starting with <code>A =</code> and <code>B =</code>. Leave the file unchanged. A <strong>prompt</strong> is the message you send to the model. Both versions ask Qwen4 to start with YES, NO or UNKNOWN and explain why. B adds a rule about missing evidence.</p>
+<p>Both versions get the same note, “Students can reserve a study room up to 14 days ahead.” Predict the first word of each answer.</p>
+<ol><li>Is ten days ahead within the booking window?</li><li>Is a study room available at noon today?</li></ol>
+<p>The two loops in <code>make_prompts()</code> pair each instruction with each question. That gives four separate requests in order, A1, A2, B1 and B2. The answer key stays on your computer.</p>
+<h3>Run the comparison</h3>
+<p>In <strong>Windows PowerShell</strong>, stay in the project folder. Choose <strong>one</strong> command. If you have an SIU key, try the live run. Otherwise, skip to <a href="#saved-run">saved examples</a>. You’ll test the same prompts either way.</p>
+<p><strong>Live with Qwen4.</strong> Connect on campus or through the <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">SIU VPN</a>. You’ll need your own key with Qwen4 access. See the <a href="https://soc.siu.edu/resources/ai-api-gateway.php">SIU gateway guide</a> for access and setup.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 gateway_lab.py --live</code></pre></div>
+<ol><li>Read the 4 practice prompts in the terminal. Press Enter to cancel, or type <code>send</code> and press Enter to continue.</li>
+<li>At <code>SIU API key (hidden)</code>, paste your key and press Enter. Nothing appears as you paste. Keep the key out of files, screenshots and browser exercises.</li>
+<li>Wait for the numbered replies. Python sends one request at a time and stops on the first error. If a request fails, use the saved examples below.</li></ol>
+<p id="saved-run"><strong>Saved examples.</strong> Run this command without <code>--live</code> to work entirely on your computer. The replies are fictional. Continue with the same checks below.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 gateway_lab.py</code></pre></div>
+<details><summary>How does Python talk to the gateway?</summary>
+<p>Open <code>gateway.py</code> and find <code>request_body</code>. It builds a Python dictionary. The <code>model</code> field chooses <code>Qwen4-35B-A3B-128K</code>. The <code>messages</code> list contains one message, with your prompt in <code>content</code>. Each request starts fresh.</p>
+<p>In <code>ask</code>, Python turns that dictionary into JSON and sends it to <code>https://api.cs.siu.edu/v1/chat/completions</code>. Your key goes in a separate authorization header. In <code>read_reply</code>, <code>data["choices"][0]</code> picks the first result. Its <code>message</code> holds the answer. You can leave both files unchanged.</p></details>
+<details><summary>Missing a file or unable to connect?</summary><p>If <code>gateway_lab.py</code> or <code>gateway.py</code> is missing, check your folder against Step 2. If you started with an older ZIP, extract the current ZIP into a separate folder and copy those two files into your project. Keep your edits.</p>
+<p>For 401 or 403, check your key, connection and model access. For 429 or a timeout, stop sending requests and use the saved command. Check <a href="https://api.cs.siu.edu/soc/status">model status</a> before trying later.</p></details>
+<div class="output"><b>Two summary lines from the saved run</b><pre><code>Prompt A: 1/2 labels correct
+Prompt B: 2/2 labels correct</code></pre></div>
+<p>A label is the first word of a reply. A score of 1/2 means the first word was correct on one of the two questions. A model can still make up a detail and present it as fact. This is called a <strong>hallucination</strong>.</p>
+<p><strong>Check the reasons, too.</strong> Replies 1 and 2 are A1 and A2. Replies 3 and 4 are B1 and B2. Compare A1 with B1 and A2 with B2. <code>first_word()</code> checks the label. <code>OTHER</code> means the reply started in an unexpected format. Give a full point only if the label is right <em>and</em> the note supports every claim. Keep both scores for Step 7. For each prompt, write down Python’s label score and your own score out of two.</p>
+<details><summary>Check the saved examples</summary><p>Ten days fits within 14 days, so the first answer should start with YES. The note has no calendar, so the second should start with UNKNOWN.</p>
+<p>Python gives A <strong>1/2</strong> and B <strong>2/2</strong> for labels. A1 gets YES right but invents a 30-day limit. A2 invents an available room. Checking the reasons brings A down to <strong>0/2</strong>. B keeps <strong>2/2</strong>.</p></details>
+<p>Live replies may differ. If both versions pass, suggest a new question that might expose a guess. Two examples can reveal a problem, but they cannot establish which prompt usually works better. Return to the six original cases for the release decision.</p></section><div class="example"><b>Write a release rule</b><p>Would a higher total alone be enough? What would your rule do if someone left Q5 out of the test file?</p>
+</div><div class="pager"><a href="../decline/">← Check the declines</a><a rel="next" class="next" href="../challenge/">Next · Decide on release →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

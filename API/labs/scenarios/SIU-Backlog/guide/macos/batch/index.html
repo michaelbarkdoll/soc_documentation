@@ -1,0 +1,181 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Can one sentence change the staffing decision? · macOS · SIU Scenario 1</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 1<span class="trail-topic"> · Help desk</span></span></a></li><li aria-current="page"><span><span class="trail-path">macOS · </span>Step 4</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 1 · Python</div><div class="kicker">macOS</div><strong>Clear the help-desk backlog</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Preview one ticket</a></li><li><a class="step" href="../send/index.html"><i aria-hidden="true">3</i>Classify one ticket</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">4</i>Process the inbox</span><div class="sub"><a href="#change-the-number-of-tickets">Change the number of tickets</a><a href="#change-one-sentence">Change one sentence</a><a href="#compare-the-reports">Compare the reports</a></div></li><li><a class="step" href="../audit/index.html"><i aria-hidden="true">5</i>Find a missing ticket</a></li><li><a class="step" href="../review/index.html"><i aria-hidden="true">6</i>Handle a bad label</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Try a new shift</a></li></ol><div class="support">macOS<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/batch/index.html">Try step 4 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 4 of 7<span>macOS · 10–15 min</span></div><h1>Can one sentence change the staffing decision?</h1><p>A <strong>batch</strong> is a group of tickets processed in one run. You’ll make two four-ticket reports. Use the same mode both times. Keep the four messages fixed and change just one instruction. With replay, the answers come from two saved runs. Live answers may vary even with the same instruction. Can one change move the extra technician to a different team?</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Backlog</code>. Use <code>classify.py</code> from step 3 and keep <code>tickets.csv</code> unchanged.</p>
+<details><summary>Reopen the project in macOS Terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Backlog&quot;</code></pre></div><details><summary>Compare the complete classify.py · one ticket</summary><p>Compare <strong><code>classify.py</code></strong> in the project folder with the example below. The example is also in <code>examples/one.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>classify.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/one.py.txt · complete file</strong></div><pre><code><span class="key">from</span> desk <span class="key">import</span> inbox, collect, save
+
+RULE = <span class="str">&quot;If several services appear, use the first one mentioned.&quot;</span>
+
+
+<span class="key">def</span> question(ticket):
+    message = ticket[<span class="str">&quot;message&quot;</span>].split(<span class="str">&quot; Callback:&quot;</span>)[0]
+    <span class="key">return</span> (
+        <span class="str">&quot;Classify this fictional help-desk request. &quot;</span>
+        <span class="str">&quot;Use Printing for printer issues, Network for Wi-Fi or VPN, &quot;</span>
+        <span class="str">&quot;or Unclear if the service is unknown. &quot;</span>
+        + RULE + <span class="str">&quot; Return only the topic name.\n&quot;</span>
+        + message
+    )
+
+
+<span class="key">def</span> make_row(ticket, answer):
+    row = {<span class="str">&quot;ticket_id&quot;</span>: ticket[<span class="str">&quot;ticket_id&quot;</span>], <span class="str">&quot;topic&quot;</span>: <span class="str">&quot;&quot;</span>,
+           <span class="str">&quot;status&quot;</span>: <span class="str">&quot;review&quot;</span>, <span class="str">&quot;review_reason&quot;</span>: <span class="str">&quot;check_reply&quot;</span>}
+    <span class="key">if</span> answer <span class="key">in</span> (<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>):
+        row.update(topic=answer, status=<span class="str">&quot;ready&quot;</span>, review_reason=<span class="str">&quot;&quot;</span>)
+    <span class="key">elif</span> answer == <span class="str">&quot;Unclear&quot;</span>:
+        row.update(topic=answer, review_reason=<span class="str">&quot;missing_detail&quot;</span>)
+    <span class="key">return</span> row
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    tickets = inbox()[:1]
+    prompts = [question(ticket) <span class="key">for</span> ticket <span class="key">in</span> tickets]
+    answers = collect(prompts)
+    rows = []
+    <span class="key">for</span> ticket, answer <span class="key">in</span> zip(tickets, answers, strict=<span class="key">True</span>):
+        row = make_row(ticket, answer)
+        <span class="builtin">print</span>(row[<span class="str">&quot;ticket_id&quot;</span>], repr(answer), <span class="str">&quot;-&gt;&quot;</span>, row[<span class="str">&quot;status&quot;</span>], row[<span class="str">&quot;review_reason&quot;</span>])
+        rows.append(row)
+    save(rows)</code></pre></div></details></details><h2 id="change-the-number-of-tickets">Change the number of tickets</h2>
+<p><strong>Run 1 · First service mentioned.</strong> Near the bottom of <code>classify.py</code>, replace the line <code>tickets = inbox()[:1]</code> with the line below. Removing <code>[:1]</code> lets the loop process all four tickets. Leave <code>RULE</code> alone for now.</p>
+<div class="codebox"><div class="bar"><strong>classify.py · replace the tickets line</strong></div><pre><code>    tickets = inbox()</code></pre></div><p>Save the file. Each ticket has its own prompt. Predict the reply to T104 if Qwen4 follows the first-service rule.</p>
+<div class="example"><b>T104</b><p>Printing works again. My VPN still won’t connect.</p>
+</div><p><strong>In macOS Terminal, choose one way to run this version.</strong> For the saved Qwen4 replies, run the command below. <code>--replay</code> uses the replies in <code>replies.json</code>. It skips the key and the <code>send</code> prompt.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>.venv/bin/python classify.py --replay</code></pre></div><details><summary>Live alternative · up to 4 requests through SIU</summary><p>Use this command <strong>instead</strong> if you checked your SIU access. Review all 4 previews for contact details and check that the destination is <code>Qwen4-35B-A3B-128K</code>. Press Enter to cancel if anything looks wrong. Otherwise, type <code>send</code> and press Enter to approve up to 4 requests. Enter your key at the hidden terminal prompt if asked. Live replies can vary.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>.venv/bin/python classify.py</code></pre></div></details><p>Write down the <code>Saved:</code> filename as <strong>run 1</strong>. Open that report beside <strong><code>answers.csv</code></strong>, Nia’s answer key. Only score T101 through T104. T105 and T106 belong to a later shift. The answer key stays out of the prompts.</p>
+<div class="output"><b>Our first run · the quoted words are Qwen4’s replies</b><pre><code>T101 &#x27;Printing&#x27; -&gt; ready
+T102 &#x27;Network&#x27; -&gt; ready
+T103 &#x27;Unclear&#x27; -&gt; review missing_detail
+T104 &#x27;Printing&#x27; -&gt; ready</code></pre></div><p><strong>Score the labels</strong> by matching each ID to the same ID in <code>answers.csv</code>. Give one point for a matching topic. T103 scores a point for <code>Unclear</code>. <strong>Count the work</strong> separately by tallying only the <code>ready</code> rows for each team. Which team is ahead?</p>
+<details><summary>Check the first decision</summary><p>The saved replies scored <strong>3 out of 4</strong>. T104 got a valid team name, so Python marked it ready. It got the wrong team, so it lost a point. Printing appears twice, Network once. You’d recommend extra help for Printing. Qwen4 followed the instruction we gave it. What’s wrong with that instruction?</p>
+</details><details><summary>Compare the complete classify.py · first-service rule</summary><p>Compare <strong><code>classify.py</code></strong> in the project folder with the example below. The example is also in <code>examples/first.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>classify.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/first.py.txt · complete file</strong></div><pre><code><span class="key">from</span> desk <span class="key">import</span> inbox, collect, save
+
+RULE = <span class="str">&quot;If several services appear, use the first one mentioned.&quot;</span>
+
+
+<span class="key">def</span> question(ticket):
+    message = ticket[<span class="str">&quot;message&quot;</span>].split(<span class="str">&quot; Callback:&quot;</span>)[0]
+    <span class="key">return</span> (
+        <span class="str">&quot;Classify this fictional help-desk request. &quot;</span>
+        <span class="str">&quot;Use Printing for printer issues, Network for Wi-Fi or VPN, &quot;</span>
+        <span class="str">&quot;or Unclear if the service is unknown. &quot;</span>
+        + RULE + <span class="str">&quot; Return only the topic name.\n&quot;</span>
+        + message
+    )
+
+
+<span class="key">def</span> make_row(ticket, answer):
+    row = {<span class="str">&quot;ticket_id&quot;</span>: ticket[<span class="str">&quot;ticket_id&quot;</span>], <span class="str">&quot;topic&quot;</span>: <span class="str">&quot;&quot;</span>,
+           <span class="str">&quot;status&quot;</span>: <span class="str">&quot;review&quot;</span>, <span class="str">&quot;review_reason&quot;</span>: <span class="str">&quot;check_reply&quot;</span>}
+    <span class="key">if</span> answer <span class="key">in</span> (<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>):
+        row.update(topic=answer, status=<span class="str">&quot;ready&quot;</span>, review_reason=<span class="str">&quot;&quot;</span>)
+    <span class="key">elif</span> answer == <span class="str">&quot;Unclear&quot;</span>:
+        row.update(topic=answer, review_reason=<span class="str">&quot;missing_detail&quot;</span>)
+    <span class="key">return</span> row
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    tickets = inbox()
+    prompts = [question(ticket) <span class="key">for</span> ticket <span class="key">in</span> tickets]
+    answers = collect(prompts)
+    rows = []
+    <span class="key">for</span> ticket, answer <span class="key">in</span> zip(tickets, answers, strict=<span class="key">True</span>):
+        row = make_row(ticket, answer)
+        <span class="builtin">print</span>(row[<span class="str">&quot;ticket_id&quot;</span>], repr(answer), <span class="str">&quot;-&gt;&quot;</span>, row[<span class="str">&quot;status&quot;</span>], row[<span class="str">&quot;review_reason&quot;</span>])
+        rows.append(row)
+    save(rows)</code></pre></div></details><h2 id="change-one-sentence">Change one sentence</h2>
+<p><strong>Run 2 · Service still broken.</strong> Say your own rule for T104 out loud. In <code>classify.py</code> replace the whole <code>RULE =</code> line near the top with the wording below. Replay needs this exact text. Keep everything else the same.</p>
+<div class="codebox"><div class="bar"><strong>classify.py · replace the rule</strong></div><pre><code>RULE = <span class="str">&quot;Choose the service that is still broken. Ignore resolved issues.&quot;</span></code></pre></div><p>Save and run the batch again in the same mode. Record the new filename as <strong>run 2</strong>.</p>
+<p><strong>In macOS Terminal, choose one way to run this version.</strong> For the saved Qwen4 replies, run the command below. <code>--replay</code> uses the replies in <code>replies.json</code>. It skips the key and the <code>send</code> prompt.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>.venv/bin/python classify.py --replay</code></pre></div><details><summary>Live alternative · up to 4 requests through SIU</summary><p>Use this command <strong>instead</strong> if you checked your SIU access. Review all 4 previews for contact details and check that the destination is <code>Qwen4-35B-A3B-128K</code>. Press Enter to cancel if anything looks wrong. Otherwise, type <code>send</code> and press Enter to approve up to 4 requests. Enter your key at the hidden terminal prompt if asked. Live replies can vary.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>.venv/bin/python classify.py</code></pre></div></details><details><summary>Compare the complete revised request with Qwen4’s answer</summary><div class="output"><b>T104 · revised prompt</b><pre><code>Classify this fictional help-desk request. Use Printing for printer issues, Network for Wi-Fi or VPN, or Unclear if the service is unknown. Choose the service that is still broken. Ignore resolved issues. Return only the topic name.
+Printing works again. My VPN still won’t connect.</code></pre></div><div class="output"><b>Qwen4 · entire recorded answer</b><pre><code>Network</code></pre></div></details><h2 id="compare-the-reports">Compare the reports</h2>
+<p>Compare the two saved files by ID. Start with T104. The <strong>First service</strong> column below shows run 1, <strong>Still broken</strong> shows run 2 and <strong>Reference</strong> shows Nia’s answer key. Which run sends T104 to the right team?</p>
+<div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">First service</th>
+<th scope="col">Still broken</th>
+<th scope="col">Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T101</td>
+<td>Printing</td>
+<td>Printing</td>
+<td>Printing</td>
+</tr>
+<tr>
+<td>T102</td>
+<td>Network</td>
+<td>Network</td>
+<td>Network</td>
+</tr>
+<tr>
+<td>T103</td>
+<td>Unclear</td>
+<td>Unclear</td>
+<td>Unclear</td>
+</tr>
+<tr>
+<td>T104</td>
+<td>Printing</td>
+<td>Network</td>
+<td>Network</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>With the saved replies</strong>, only T104 changed. The revised rule scored <strong>4/4</strong>. Printing has one ready ticket and Network has two. T103 still needs a question. Nia would send the extra technician to Networking. Keep both reports. Write down the second filename exactly as it appears after <code>Saved:</code>. In Step 5 you’ll test a deliberately faulty sample before checking your <strong>run 2</strong> file.</p>
+<p><strong>Using live replies?</strong> Report the score you actually measured, even if it stayed the same or fell. Compare each ID with <code>answers.csv</code>. Count only <code>ready</code> rows for staffing. Keep the original files and answer key unchanged.</p><details><summary>What if my scores tie or get worse?</summary><p>Keep both reports. Find the first row where your answer differs and compare its message, prompt and reply. Live answers can vary. A tie means you saw no gain on these four examples. To learn whether the instruction generalizes, try it on a different set of labeled tickets. Don’t change the answer key to improve a score.</p>
+</details><details><summary>Compare the complete classify.py · revised rule</summary><p>Compare <strong><code>classify.py</code></strong> in the project folder with the example below. The example is also in <code>examples/second.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>classify.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/second.py.txt · complete file</strong></div><pre><code><span class="key">from</span> desk <span class="key">import</span> inbox, collect, save
+
+RULE = <span class="str">&quot;Choose the service that is still broken. Ignore resolved issues.&quot;</span>
+
+
+<span class="key">def</span> question(ticket):
+    message = ticket[<span class="str">&quot;message&quot;</span>].split(<span class="str">&quot; Callback:&quot;</span>)[0]
+    <span class="key">return</span> (
+        <span class="str">&quot;Classify this fictional help-desk request. &quot;</span>
+        <span class="str">&quot;Use Printing for printer issues, Network for Wi-Fi or VPN, &quot;</span>
+        <span class="str">&quot;or Unclear if the service is unknown. &quot;</span>
+        + RULE + <span class="str">&quot; Return only the topic name.\n&quot;</span>
+        + message
+    )
+
+
+<span class="key">def</span> make_row(ticket, answer):
+    row = {<span class="str">&quot;ticket_id&quot;</span>: ticket[<span class="str">&quot;ticket_id&quot;</span>], <span class="str">&quot;topic&quot;</span>: <span class="str">&quot;&quot;</span>,
+           <span class="str">&quot;status&quot;</span>: <span class="str">&quot;review&quot;</span>, <span class="str">&quot;review_reason&quot;</span>: <span class="str">&quot;check_reply&quot;</span>}
+    <span class="key">if</span> answer <span class="key">in</span> (<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>):
+        row.update(topic=answer, status=<span class="str">&quot;ready&quot;</span>, review_reason=<span class="str">&quot;&quot;</span>)
+    <span class="key">elif</span> answer == <span class="str">&quot;Unclear&quot;</span>:
+        row.update(topic=answer, review_reason=<span class="str">&quot;missing_detail&quot;</span>)
+    <span class="key">return</span> row
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    tickets = inbox()
+    prompts = [question(ticket) <span class="key">for</span> ticket <span class="key">in</span> tickets]
+    answers = collect(prompts)
+    rows = []
+    <span class="key">for</span> ticket, answer <span class="key">in</span> zip(tickets, answers, strict=<span class="key">True</span>):
+        row = make_row(ticket, answer)
+        <span class="builtin">print</span>(row[<span class="str">&quot;ticket_id&quot;</span>], repr(answer), <span class="str">&quot;-&gt;&quot;</span>, row[<span class="str">&quot;status&quot;</span>], row[<span class="str">&quot;review_reason&quot;</span>])
+        rows.append(row)
+    save(rows)</code></pre></div></details><div class="example"><b>Nia wants one more check</b><p>You have four rows and four original tickets. Would you sign off on the report just from those two numbers? What could still be wrong?</p>
+</div><div class="pager"><a href="../send/index.html">← Classify one ticket</a><a rel="next" class="next" href="../audit/index.html">Next · Find a missing ticket →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

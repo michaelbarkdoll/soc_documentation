@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>What would leave your computer? · Windows 11 · SIU Scenario 1</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 1<span class="trail-topic"> · Help desk</span></span></a></li><li aria-current="page"><span><span class="trail-path">Windows 11 · </span>Step 2</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 1 · Python</div><div class="kicker">Windows 11</div><strong>Clear the help-desk backlog</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Preview one ticket</span><div class="sub"><a href="#set-up-your-workspace">Set up your workspace</a><a href="#run-the-starter-before-you-edit">Run 1 · What would we share?</a><a href="#keep-the-contact-details-at-the-desk">Run 2 · Did the edit protect Avery’s details?</a></div></li><li><a class="step" href="../send/index.html"><i aria-hidden="true">3</i>Classify one ticket</a></li><li><a class="step" href="../batch/index.html"><i aria-hidden="true">4</i>Process the inbox</a></li><li><a class="step" href="../audit/index.html"><i aria-hidden="true">5</i>Find a missing ticket</a></li><li><a class="step" href="../review/index.html"><i aria-hidden="true">6</i>Handle a bad label</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Try a new shift</a></li></ol><div class="support">Windows 11<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/setup/index.html">Try step 2 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>Windows 11 · 10–15 min plus setup</span></div><h1>What would leave your computer?</h1><p>Avery submitted T101 about a paused print job. The help desk needs Avery’s contact details for a follow-up. Qwen4 only needs the problem description.</p>
+<p>Your goal is to keep Avery’s email address and phone number out of the message to Qwen4. You’ll compare the original preview with one you’ve cleaned up. Both previews stay on your computer. Keep your notes on T101 for Step 3.</p>
+<h2 id="set-up-your-workspace">Set up your workspace</h2>
+<p>Enter commands in <strong>Windows PowerShell</strong>, one line at a time. Wait for the prompt to return before entering the next command. Answer any questions in the same window. Boxes labeled with filenames show code. Output boxes show what to expect.</p>
+<h3>Check Python</h3>
+<p>Open <strong>Start → Windows PowerShell</strong>. You’ll run the commands below in the window that starts its prompt with <code>PS</code>. Check for Python 3.12, 3.13 or 3.14.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 --version</code></pre></div><details><summary>Install Python, set up Windows 11 or get VS Code</summary><h3>Get Python working in Windows PowerShell</h3>
+<p>Open <strong>Start → Windows PowerShell</strong>. Use a regular window.
+You should see a prompt beginning with <code>PS</code>. If you see
+<code>&gt;&gt;&gt;</code>, you’re inside Python. Enter <code>exit()</code> and open PowerShell.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 --version</code></pre></div>
+<p>If you see Python 3.12, 3.13 or 3.14, skip to the editor. The <code>py</code>
+launcher chooses an installed Python. The <code>-3</code> asks for Python 3.</p>
+<ol>
+<li>Open <a href="https://www.python.org/downloads/windows/">Python for Windows</a>.
+Choose <strong>Latest Python install manager → Download Installer (MSIX)</strong>.
+Open the download, confirm the publisher is the Python Software Foundation and
+choose <strong>Install</strong>. Skip this step if you already have the manager.</li>
+<li>Close and reopen PowerShell. Use the manager to install Python, then check the result.
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>pymanager install 3.14
+py -3 --version</code></pre></div></li>
+</ol>
+<p>If Windows can’t find the launcher, search Start for <strong>Manage app execution
+aliases</strong> and check the Python install manager entries. If the launcher
+picks a different version, try <code>py -3.14 --version</code>. If that prints
+Python 3.14, use <code>py -3.14</code> wherever this guide uses <code>py -3</code>.</p>
+<h3>Open your editor</h3>
+
+<p>If Visual Studio Code (VS Code) is already installed, open it from Start.
+Otherwise, go to <strong>Settings → System → About → System type</strong>.
+On the <a href="https://code.visualstudio.com/download">VS Code download page</a>,
+choose <strong>Windows → User Installer</strong> for x64 or Arm64 to match your PC.
+Run the installer, keep <strong>Add to PATH</strong> selected so your terminal can find the editor, and choose
+<strong>Install → Finish</strong>. Open Visual Studio Code from Start.</p></details><p><strong>You already have the project.</strong> Follow these pages from the extracted folder. Keep the examples and guide together.</p>
+<p>Your extracted folder should be <code>$HOME\Downloads\SIU-Backlog</code>.</p>
+<details><summary>Where should I put this folder?</summary><ol>
+<li>Save the ZIP in <strong>Downloads</strong>. In <strong>File Explorer → Downloads</strong>, right-click <code>SIU-Backlog.zip</code> and choose <strong>Extract All</strong>.</li>
+<li>Use the suggested folder ending in <code>Downloads\SIU-Backlog</code>. Select <strong>Extract</strong>.</li>
+<li>In the new folder, turn on <strong>View → Show → File name extensions</strong> so you can tell <code>.py</code> files from <code>.txt</code> examples.</li>
+</ol>
+</details><h3>Check the folder</h3>
+<p>In <strong>Windows PowerShell</strong>, go to the folder and list its contents. Keep <code>$HOME</code> as written. It stands for your home folder.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Backlog&quot;
+Get-Location
+Get-ChildItem -Name</code></pre></div><p>Look for <strong><code>classify.py</code></strong>, <code>siu.py</code> and <code>START-HERE.html</code> together. If you see another <code>SIU-Backlog</code> folder inside this folder, open the inner folder and move its contents into <code>$HOME\Downloads\SIU-Backlog</code>. List the files again. Keep this terminal open. You’ll run the commands here and edit the files in VS Code.</p>
+<p>In <strong>Visual Studio Code → File → Open Folder</strong>, open <strong>SIU-Backlog</strong> in Downloads. Select <strong>classify.py</strong> in the Explorer panel. Your editor and terminal should show the same project.</p>
+<h3>Files you’ll use</h3>
+<ul>
+<li><strong><code>tickets.csv</code></strong> is the inbox. One line belongs to each fictional ticket.</li>
+<li><strong><code>classify.py</code></strong> is your program. You’ll change it one section at a time.</li>
+<li><strong><code>desk.py</code></strong> supplies the file and connection helpers so you can focus on the decisions.</li>
+<li>Later, <strong><code>audit.py</code></strong> will check your report against the original inbox.</li>
+</ul>
+
+<h2 id="run-the-starter-before-you-edit">Run 1 · What would we share?</h2>
+<p><strong>In VS Code</strong>, open <code>tickets.csv</code>. The first line names three columns. On the next line, the email has its own column, but the phone number is part of the message. Leave this file unchanged.</p>
+<div class="output"><b>Read only · tickets.csv · first two lines</b><pre><code>ticket_id,contact,message
+T101,avery@example.invalid,My print job says Paused. How do I resume it? Callback: 202-555-0147</code></pre></div><p>Switch to <code>classify.py</code>. This code is already in the file. <code>inbox()</code> reads the CSV into a list. <code>question</code> takes one ticket and builds a <strong>prompt</strong>, the text the model would receive. The last line prints the prompt for the first ticket.</p>
+<div class="codebox"><div class="bar"><strong>classify.py · starter already in the folder</strong></div><pre><code><span class="key">from</span> desk <span class="key">import</span> inbox
+
+RULE = <span class="str">&quot;If several services appear, use the first one mentioned.&quot;</span>
+
+
+<span class="key">def</span> question(ticket):
+    message = ticket[<span class="str">&quot;contact&quot;</span>] + <span class="str">&quot; &quot;</span> + ticket[<span class="str">&quot;message&quot;</span>]
+    <span class="key">return</span> (
+        <span class="str">&quot;Classify this fictional help-desk request. &quot;</span>
+        <span class="str">&quot;Use Printing for printer issues, Network for Wi-Fi or VPN, &quot;</span>
+        <span class="str">&quot;or Unclear if the service is unknown. &quot;</span>
+        + RULE + <span class="str">&quot; Return only the topic name.\n&quot;</span>
+        + message
+    )
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    tickets = inbox()
+    <span class="builtin">print</span>(question(tickets[0]))</code></pre></div><details><summary>Python refresher · where did ticket[&quot;contact&quot;] come from?</summary><p><code>inbox()</code> uses <code>csv.DictReader</code>. It treats the first row as column names and returns each ticket as a dictionary. <code>tickets[0]</code> means the first ticket. <code>ticket[&quot;contact&quot;]</code> means the value in its contact column. The program keeps the full dictionary locally while it builds a separate string for Qwen4.</p>
+</details><p><strong>Before you run it,</strong> find the line that adds <code>ticket["contact"]</code> to <code>ticket["message"]</code>. Leave <code>classify.py</code> unchanged. Which details will the prompt include? Predict whether you’ll see the ticket ID, email address and phone number.</p>
+<p>Run this command in <strong>Windows PowerShell</strong> in <code>$HOME\Downloads\SIU-Backlog</code>.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 classify.py</code></pre></div><div class="output"><b>First preview · zero requests</b><pre><code>Classify this fictional help-desk request. Use Printing for printer issues, Network for Wi-Fi or VPN, or Unclear if the service is unknown. If several services appear, use the first one mentioned. Return only the topic name.
+avery@example.invalid My print job says Paused. How do I resume it? Callback: 202-555-0147</code></pre></div><h2 id="keep-the-contact-details-at-the-desk">Run 2 · Did the edit protect Avery’s details?</h2>
+<p>The first preview shows Avery’s email and phone number. The ID stayed in the inbox. Dropping the contact column would hide the email. Why would the phone number still be there?</p>
+<p><strong>In VS Code</strong>, find <code>def question(ticket):</code> in <code>classify.py</code>. Select the entire <code>message =</code> line directly below the function heading, including its leading spaces. Paste the replacement below. Check that <code>message</code> lines up with <code>return</code>, four spaces in from the left. Leave <code>RULE</code> and the <code>return</code> block alone.</p>
+<div class="codebox"><div class="bar"><strong>classify.py · replace the message line</strong></div><pre><code>    message = ticket[<span class="str">&quot;message&quot;</span>].split(<span class="str">&quot; Callback:&quot;</span>)[0]</code></pre></div><p>Start with just the <code>message</code> column. <code>.split(&quot; Callback:&quot;)</code> cuts the message into a list at the space before <code>Callback:</code>. The <code>[0]</code> keeps the first piece, which ends with “How do I resume it?” A message without that marker stays whole.</p>
+<p><strong>Save with Ctrl+S</strong>. Return to <strong>Windows PowerShell</strong> and run the command below to preview the revised message.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>py -3 classify.py</code></pre></div><div class="output"><b>Second preview · still zero requests</b><pre><code>Classify this fictional help-desk request. Use Printing for printer issues, Network for Wi-Fi or VPN, or Unclear if the service is unknown. If several services appear, use the first one mentioned. Return only the topic name.
+My print job says Paused. How do I resume it?</code></pre></div><p><strong>Compare the two results.</strong> The instructions and the print question should still appear. Look for <code>T101</code>, <code>@</code> and <code>555-0147</code> in this second preview. All three should be absent. You changed how Python builds the prompt. The original ticket in <code>tickets.csv</code> still has all its fields.</p>
+<p>“Return only the topic name” is an instruction inside the prompt. You won’t see a label yet. Python only printed the message. In Step 3 you’ll turn an answer into a report row.</p><details><summary>Would the same cleanup work on every help desk?</summary><p>No. A number in the middle of a sentence or a different marker could survive. This rule handles the supplied format only. Use these fictional tickets throughout. For real work, follow the organization’s data policy and test what leaves the program.</p>
+</details><details><summary>Compare the complete classify.py · clean preview</summary><p>Compare <strong><code>classify.py</code></strong> in the project folder with the example below. The example is also in <code>examples/private.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>classify.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/private.py.txt · complete file</strong></div><pre><code><span class="key">from</span> desk <span class="key">import</span> inbox
+
+RULE = <span class="str">&quot;If several services appear, use the first one mentioned.&quot;</span>
+
+
+<span class="key">def</span> question(ticket):
+    message = ticket[<span class="str">&quot;message&quot;</span>].split(<span class="str">&quot; Callback:&quot;</span>)[0]
+    <span class="key">return</span> (
+        <span class="str">&quot;Classify this fictional help-desk request. &quot;</span>
+        <span class="str">&quot;Use Printing for printer issues, Network for Wi-Fi or VPN, &quot;</span>
+        <span class="str">&quot;or Unclear if the service is unknown. &quot;</span>
+        + RULE + <span class="str">&quot; Return only the topic name.\n&quot;</span>
+        + message
+    )
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    tickets = inbox()
+    <span class="builtin">print</span>(question(tickets[0]))</code></pre></div></details><details><summary>Something went wrong</summary><p><code>No such file</code> usually means the terminal is in another folder. Repeat <strong>Check the folder</strong>. If the old contact still appears, save the root <code>classify.py</code> and check the capital C and space before <code>Callback:</code>. If Python reports an indentation error, compare the complete file above.</p>
+</details><div class="example"><b>Before you continue</b><p>Find the line that keeps the phone number out of the prompt. The last line still just prints your question. In Step 3 you’ll give Python a way to get an answer and put it next to T101 in a new report.</p>
+</div><div class="pager"><a href="../read/index.html">← Meet the project</a><a rel="next" class="next" href="../send/index.html">Next · Classify one ticket →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

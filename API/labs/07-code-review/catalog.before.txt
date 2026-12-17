@@ -1,9 +1,0 @@
-def common(left, right):
-    """Return matching integer IDs in left order, once for each left entry."""
-    lookup = set(right)
-    return [item for item in left if item in lookup]
-
-
-def in_stock(quantity):
-    """Zero units are unavailable."""
-    return quantity > 0

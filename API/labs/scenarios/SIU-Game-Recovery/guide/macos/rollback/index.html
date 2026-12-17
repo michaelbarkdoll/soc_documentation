@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>The menu is back. Can a visitor press Start? · macOS · SIU Scenario 3</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 3<span class="trail-topic"> · Game repair</span></span></a></li><li aria-current="page"><span><span class="trail-path">macOS · </span>Step 4</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 3 · LangChain, LangGraph and LangSmith</div><div class="kicker">macOS</div><strong>Recover a broken game build</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Give Qwen4 a tool</a></li><li><a class="step" href="../approve/index.html"><i aria-hidden="true">3</i>Pause for approval</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">4</i>Catch a regression</span><div class="sub"><a href="#let-the-preset-fail-safely">Test Sam’s preset</a><a href="#find-the-disagreement">Why do the two answers disagree?</a><a href="#fix-your-recommendation">Require both tests to pass</a></div></li><li><a class="step" href="../investigate/index.html"><i aria-hidden="true">5</i>Investigate again</a></li><li><a class="step" href="../trace/index.html"><i aria-hidden="true">6</i>Compare two runs</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Handle a new fault</a></li></ol><div class="support">macOS<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/rollback/index.html">Try step 4 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 4 of 7<span>macOS · 15 min</span></div><h1>The menu is back. Can a visitor press Start?</h1><p>Run the same preset twice in the temporary copy. On the first run, your rule only checks the menu. For the second, you’ll make it check the controller too. Predict which test results will stay the same when you change the rule.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Game-Recovery</code>. Continue in <code>agent.py</code> in VS Code. Leave the files in <code>game</code> as supplied.</p>
+<details><summary>Reopen the project in macOS Terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Game-Recovery&quot;</code></pre></div></details><details><summary>Check the starting version of agent.py</summary><p>Compare <strong><code>agent.py</code></strong> in the project folder with the example below. The example is also in <code>examples/pause.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>agent.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/pause.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Student workspace. Grow this graph without changing the safety checks.&quot;&quot;&quot;</span>
+<span class="key">from</span> langgraph.graph <span class="key">import</span> StateGraph, START, END
+<span class="key">from</span> langgraph.checkpoint.memory <span class="key">import</span> InMemorySaver
+<span class="key">from</span> recovery <span class="key">import</span> State, run
+
+CHECK_FILE_FIRST = <span class="key">False</span>
+
+
+<span class="key">def</span> recommend(result):
+    <span class="key">return</span> result.get(<span class="str">&quot;menu&quot;</span>) <span class="key">is</span> <span class="key">True</span>
+
+
+<span class="key">def</span> after_restore(state):
+    <span class="key">return</span> END
+
+
+<span class="key">def</span> build(nodes):
+    graph = StateGraph(State)
+    graph.add_node(<span class="str">&quot;plan&quot;</span>, nodes.plan)
+    graph.add_node(<span class="str">&quot;review&quot;</span>, nodes.review)
+    graph.add_node(<span class="str">&quot;act&quot;</span>, nodes.act)
+    graph.add_node(<span class="str">&quot;observe&quot;</span>, nodes.observe)
+    graph.add_node(<span class="str">&quot;restore&quot;</span>, nodes.restore)
+    graph.add_edge(START, <span class="str">&quot;plan&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;plan&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;review&quot;</span>, nodes.next_step)
+    graph.add_edge(<span class="str">&quot;act&quot;</span>, <span class="str">&quot;observe&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;observe&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;restore&quot;</span>, after_restore)
+    <span class="key">return</span> graph.compile(checkpointer=InMemorySaver())
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(build, recommend, CHECK_FILE_FIRST)</code></pre></div></details><h2 id="let-the-preset-fail-safely">Test Sam’s preset</h2><p><strong>Leave the code unchanged for this run.</strong> In <strong>macOS Terminal</strong>, start a fresh replay. When the proposal names <code>try_preset</code> and shows <code>keyboard</code>, type <code>approve</code> and press Enter. This tests one edit on a temporary copy.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>.venv/bin/python agent.py --replay</code></pre></div><div class="output"><b>What happens after approval</b><pre><code>try_preset | {&quot;glow&quot;: false, &quot;input&quot;: &quot;keyboard&quot;}
+Both tests | Menu PASS, controller FAIL | recommendation=True | verified=False
+Restore | Original settings verified.
+Unresolved: restored after failed check</code></pre></div><p>The menu improved from FAIL to PASS. The controller went from PASS to FAIL. Breaking a feature that used to work is a <strong>regression</strong>. Python undid the change, a <strong>rollback</strong>. The <code>Restore</code> line confirms that the restored settings match the original.</p>
+<details><summary>See the same failure in the browser game</summary><figure><a class="zoom" href="../../bench-preset.webp"><img src="../../bench-preset.webp" alt="The title is visible. The input monitor shows a failed controller Start and keyboard input."></a><figcaption>Sam’s keyboard test missed the controller failure. Select the image to enlarge it.</figcaption></figure><p>Choose <strong>Sam’s preset</strong> and select <strong>Pad · Start</strong>. Use Back to return.</p>
+<p><a class="action" href="../../../game/index.html">Open the game bench</a></p></details><h2 id="find-the-disagreement">Why do the two answers disagree?</h2><p>Read the end of the <code>Both tests</code> line. Write down the two values side by side. One comes from your recommendation rule. The other comes from a separate check that decides whether the agent may keep the change.</p>
+<ul>
+<li><code>recommendation=True</code> means your <code>recommend</code> function would accept this version. See which result it checks below.</li>
+<li><code>verified=False</code> means the agent could not confirm a working game. Its final check requires fresh results for this version, both tests passing and proof that Start actually began play.</li>
+</ul>
+<div class="output"><b>Current function in agent.py · read it first</b><pre><code>def recommend(result):
+    return result.get(&quot;menu&quot;) is True</code></pre></div><p>The function receives a Python dictionary. For Sam’s preset, <code>result[&quot;menu&quot;]</code> is <code>True</code> and <code>result[&quot;pad&quot;]</code> is <code>False</code>. The current return line only looks at <code>menu</code>.</p>
+<details><summary>Optional reading · the final check</summary><div class="codebox"><div class="bar"><strong>sandbox.py · check the result against the current version</strong></div><pre><code>    <span class="key">def</span> qualifies(self, result):
+        <span class="key">return</span> (result == self.latest <span class="key">and</span> result.get(<span class="str">&quot;version&quot;</span>) == self.version()
+                <span class="key">and</span> result.get(<span class="str">&quot;menu&quot;</span>) <span class="key">is</span> <span class="key">True</span> <span class="key">and</span> result.get(<span class="str">&quot;pad&quot;</span>) <span class="key">is</span> <span class="key">True</span>
+                <span class="key">and</span> result.get(<span class="str">&quot;playable&quot;</span>) <span class="key">is</span> <span class="key">True</span>)</code></pre></div><p>A result must match both the latest test and the current settings. Applying or restoring a change clears the last result. A pass from an older version can’t approve this one.</p>
+</details><h2 id="fix-your-recommendation">Require both tests to pass</h2><p><strong>In VS Code</strong>, replace <code>def recommend(result):</code> and its return line in <code>agent.py</code>. Leave <code>def after_restore</code> below it. Try writing the function yourself with <code>and</code>, or use this version.</p>
+<div class="codebox"><div class="bar"><strong>agent.py · replace recommend</strong></div><pre><code><span class="key">def</span> recommend(result):
+    <span class="key">return</span> result.get(<span class="str">&quot;menu&quot;</span>) <span class="key">is</span> <span class="key">True</span> <span class="key">and</span> result.get(<span class="str">&quot;pad&quot;</span>) <span class="key">is</span> <span class="key">True</span></code></pre></div><p>Both values must be <code>True</code>. If a test is missing, <code>get</code> returns <code>None</code>, so the recommendation fails. Save with <strong>Command+S</strong>.</p>
+<details><summary>Compare the whole agent.py after this edit</summary><p>Compare <strong><code>agent.py</code></strong> in the project folder with the example below. The example is also in <code>examples/pair.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>agent.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/pair.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Student workspace. Grow this graph without changing the safety checks.&quot;&quot;&quot;</span>
+<span class="key">from</span> langgraph.graph <span class="key">import</span> StateGraph, START, END
+<span class="key">from</span> langgraph.checkpoint.memory <span class="key">import</span> InMemorySaver
+<span class="key">from</span> recovery <span class="key">import</span> State, run
+
+CHECK_FILE_FIRST = <span class="key">False</span>
+
+
+<span class="key">def</span> recommend(result):
+    <span class="key">return</span> result.get(<span class="str">&quot;menu&quot;</span>) <span class="key">is</span> <span class="key">True</span> <span class="key">and</span> result.get(<span class="str">&quot;pad&quot;</span>) <span class="key">is</span> <span class="key">True</span>
+
+
+<span class="key">def</span> after_restore(state):
+    <span class="key">return</span> END
+
+
+<span class="key">def</span> build(nodes):
+    graph = StateGraph(State)
+    graph.add_node(<span class="str">&quot;plan&quot;</span>, nodes.plan)
+    graph.add_node(<span class="str">&quot;review&quot;</span>, nodes.review)
+    graph.add_node(<span class="str">&quot;act&quot;</span>, nodes.act)
+    graph.add_node(<span class="str">&quot;observe&quot;</span>, nodes.observe)
+    graph.add_node(<span class="str">&quot;restore&quot;</span>, nodes.restore)
+    graph.add_edge(START, <span class="str">&quot;plan&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;plan&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;review&quot;</span>, nodes.next_step)
+    graph.add_edge(<span class="str">&quot;act&quot;</span>, <span class="str">&quot;observe&quot;</span>)
+    graph.add_conditional_edges(<span class="str">&quot;observe&quot;</span>, nodes.next_step)
+    graph.add_conditional_edges(<span class="str">&quot;restore&quot;</span>, after_restore)
+    <span class="key">return</span> graph.compile(checkpointer=InMemorySaver())
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(build, recommend, CHECK_FILE_FIRST)</code></pre></div></details><p><strong>In macOS Terminal</strong>, replay the same experiment. Type <code>approve</code> and press Enter at <code>try_preset</code> again.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>.venv/bin/python agent.py --replay</code></pre></div><div class="output"><b>Look for the new recommendation</b><pre><code>Both tests | Menu PASS, controller FAIL | recommendation=False | verified=False
+Restore | Original settings verified.</code></pre></div><p>Only the recommendation changed. The preset still breaks the controller. Now your function rejects it and Python restores the settings. Compare your two pairs of values. The recommendation should now agree with the independent check. You fixed the decision rule. In Step 5 you’ll use the failed test to find a smaller repair.</p>
+<div class="example"><b>Choose a smaller experiment</b><p>Sam changed glow and input together. Which setting could you leave alone to keep the controller working?</p>
+</div><div class="pager"><a href="../approve/index.html">← Pause for approval</a><a rel="next" class="next" href="../investigate/index.html">Next · Investigate again →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

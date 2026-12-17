@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Can the assistant handle eight arrivals? · macOS · SIU Scenario 6</title>
+<link href="../../style.css?v=ba76bd38a4" rel="stylesheet"><script src="../../guide.js?v=b0b5bd1ea8" defer></script><link rel="stylesheet" href="../../../../../guide/scenarios.css?v=fe48eededd17"></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../"><span>Scenario 6<span class="trail-topic"> · Operations</span></span></a></li><li aria-current="page"><span><span class="trail-path">macOS · </span>Step 7</span></li></ol></div></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 6 · AI infrastructure and operations</div><div class="kicker">macOS</div><strong>Keep the campus assistant running</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Trace one request</a></li><li><a class="step" href="../queue/"><i aria-hidden="true">3</i>Share the work</a></li><li><a class="step" href="../retry/"><i aria-hidden="true">4</i>Time replies and limit retries</a></li><li><a class="step" href="../once/"><i aria-hidden="true">5</i>Prevent duplicates</a></li><li><a class="step" href="../release/"><i aria-hidden="true">6</i>Test a release</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">7</i>Handle the rush</span><div class="sub"><a href="#find-a-configuration-that-meets-the-deadline">Find a configuration that meets the deadline</a><a href="#expose-the-last-bug">Expose the last bug</a><a href="#run-the-final-checks">Run the final checks</a></div></li></ol><div class="support">macOS<a href="../../../#choose">Change system</a><a href="../../browser/challenge/">Try step 7 in the browser</a><a href="../../../../downloads/SIU-Service-Desk.zip" download="SIU-Service-Desk.zip">Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 7 of 7<span>macOS · 15 min</span></div><h1>Can the assistant handle eight arrivals?</h1><p>The next class sends <strong>eight questions at once</strong>. You have at most four workers. The <code>shift</code> test runs two separate checks. First it times the eight arrivals. Then it starts fresh and tests one R07 delivery. The separate test needs one confirmed reply with no duplicates.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Service-Desk</code>. Keep <strong><code>service.py</code></strong> open in VS Code. That’s the only file you’ll change.</p>
+<details><summary>Reopen the project in macOS Terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Service-Desk&quot;</code></pre></div></details><details><summary>Check your starting file</summary><p>Compare the entire file with <strong><code>service.py</code></strong> in your project folder. To catch up, save a copy of your work, replace the contents of <code>service.py</code> with this example and press <strong>Command+S</strong>. The same program is in <code>examples/target.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/target.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Operate a simulated campus assistant. Edit these functions as you go.&quot;&quot;&quot;</span>
+<span class="key">from</span> simulation <span class="key">import</span> run
+
+
+<span class="key">def</span> choose_worker(free):
+    earliest = min(free)
+    <span class="key">return</span> free.index(earliest)
+
+
+<span class="key">def</span> should_retry(status, attempt):
+    <span class="key">return</span> status <span class="key">in</span> (429, <span class="str">&quot;timeout&quot;</span>) <span class="key">and</span> attempt &lt; 3
+
+
+<span class="key">def</span> publish(request_id, posted):
+    <span class="key">if</span> request_id <span class="key">not</span> <span class="key">in</span> posted:
+        posted.append(request_id)
+
+
+<span class="key">def</span> within_target(rows, expected):
+    seen = []
+    <span class="key">for</span> row <span class="key">in</span> rows:
+        <span class="key">if</span> row[<span class="str">&quot;latency&quot;</span>] &gt; 4:
+            <span class="key">return</span> <span class="key">False</span>
+        seen.append(row[<span class="str">&quot;id&quot;</span>])
+    <span class="key">return</span> <span class="builtin">sorted</span>(seen) == <span class="builtin">sorted</span>(expected)
+
+
+<span class="key">def</span> ready(on_time, status, posted):
+    <span class="key">return</span> on_time
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(choose_worker, should_retry, publish, within_target, ready)</code></pre></div></details><h2 id="find-a-configuration-that-meets-the-deadline">Find a configuration that meets the deadline</h2>
+<p>Each command runs a queue test and a separate delivery test. With no <code>--case</code> option, the delivery test uses <strong>First confirmation lost</strong>. The second attempt confirms the single post you protected in Step 5.</p>
+<p>Run these three commands, one at a time. Record the <code>Within 4 seconds</code> count after each one. Keep the same number of workers when you switch versions. Then change only the worker count.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 service.py shift --version v2 --workers 3
+python3.12 service.py shift --version v1 --workers 3
+python3.12 service.py shift --version v1 --workers 4</code></pre></div><details><summary>Check your three counts</summary><p>v2 with three workers serves 3 of 8 in time. v1 with three workers serves 6 of 8. v1 with four workers serves 8 of 8. At two seconds per question, each worker can finish two by second 4.</p>
+</details><h2 id="expose-the-last-bug">Expose the last bug</h2>
+<p>Keep v1 and four workers. Add <code>--case overload</code> as shown below. In browser practice this is <strong>Busy three times</strong>. Predict the decision if the queue passes but the separate delivery test never confirms a post. Compare your prediction with the last line in the terminal.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 service.py shift --version v1 --workers 4 --case overload</code></pre></div><div class="output"><b>Before · the program ignores the unanswered request</b><pre><code>Queue check: PASS
+Separate R07 test: [429, 429, 429] | posts: 0
+Decision: READY</code></pre></div><p>The queue still scores 8/8. In the separate test, all three attempts got 429 and the student saw zero posts. The browser correctly says <strong>HOLD</strong>. Python says <strong>READY</strong> because <code>ready</code> checks only <code>on_time</code>. You also need <code>status</code>, the last result from the separate R07 test, and <code>posted</code>, the list of visible answers. Require <code>200</code> and exactly one <code>&quot;R07&quot;</code> in that list.</p>
+<p>In <strong><code>service.py</code></strong>, select the whole <code>ready</code> function, starting at <code>def ready(</code> and ending just before the next blank line. Replace it with this block. Keep <code>def</code> at the left edge and save with <strong>Command+S</strong>.</p>
+<div class="codebox"><div class="bar"><strong>service.py · replace ready</strong></div><pre><code><span class="key">def</span> ready(on_time, status, posted):
+    <span class="key">return</span> on_time <span class="key">and</span> status == 200 <span class="key">and</span> posted == [<span class="str">&quot;R07&quot;</span>]</code></pre></div><p>Repeat the overload test. Check for HOLD even when all eight students met the deadline. Then run the lost-confirmation test. The queue stays the same. Which two details in the separate R07 line now justify READY?</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 service.py shift --version v1 --workers 4 --case overload</code></pre></div><div class="output"><b>Overload · last line</b><pre><code>Decision: HOLD</code></pre></div><div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 service.py shift --version v1 --workers 4 --case timeout</code></pre></div><div class="output"><b>Lost confirmation · last three lines</b><pre><code>Queue check: PASS
+Separate R07 test: [&#x27;timeout&#x27;, 200] | posts: 1
+Decision: READY</code></pre></div><details><summary>Compare the finished service.py</summary><p>Compare the entire file with <strong><code>service.py</code></strong> in your project folder. To catch up, save a copy of your work, replace the contents of <code>service.py</code> with this example and press <strong>Command+S</strong>. The same program is in <code>examples/final.py.txt</code>.</p>
+<div class="codebox"><div class="bar"><strong>examples/final.py.txt · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Operate a simulated campus assistant. Edit these functions as you go.&quot;&quot;&quot;</span>
+<span class="key">from</span> simulation <span class="key">import</span> run
+
+
+<span class="key">def</span> choose_worker(free):
+    earliest = min(free)
+    <span class="key">return</span> free.index(earliest)
+
+
+<span class="key">def</span> should_retry(status, attempt):
+    <span class="key">return</span> status <span class="key">in</span> (429, <span class="str">&quot;timeout&quot;</span>) <span class="key">and</span> attempt &lt; 3
+
+
+<span class="key">def</span> publish(request_id, posted):
+    <span class="key">if</span> request_id <span class="key">not</span> <span class="key">in</span> posted:
+        posted.append(request_id)
+
+
+<span class="key">def</span> within_target(rows, expected):
+    seen = []
+    <span class="key">for</span> row <span class="key">in</span> rows:
+        <span class="key">if</span> row[<span class="str">&quot;latency&quot;</span>] &gt; 4:
+            <span class="key">return</span> <span class="key">False</span>
+        seen.append(row[<span class="str">&quot;id&quot;</span>])
+    <span class="key">return</span> <span class="builtin">sorted</span>(seen) == <span class="builtin">sorted</span>(expected)
+
+
+<span class="key">def</span> ready(on_time, status, posted):
+    <span class="key">return</span> on_time <span class="key">and</span> status == 200 <span class="key">and</span> posted == [<span class="str">&quot;R07&quot;</span>]
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    run(choose_worker, should_retry, publish, within_target, ready)</code></pre></div></details><h2 id="run-the-final-checks">Run the final checks</h2>
+<p>Run this from the same terminal. The checker tests all five functions, including a duplicate ID, results in a different order and a reply with no confirmation.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 check_project.py</code></pre></div><div class="output"><b>Expected result</b><pre><code>PASS | routing, retries, unique replies, deadlines and release checks</code></pre></div><details><summary>Something went wrong</summary><p>If a test fails, find the step in the message. Compare that function with the finished file above. Check that <code>return sorted(...)</code> lines up with <code>for</code> in <code>within_target</code>. Save before rerunning.</p>
+</details><p><strong>One last check.</strong> Think back to <a href="../retry/#measure-gateway">the Step 4 comparison</a>. Report one reply time and its input and output token counts, or mark missing counts as unknown. Why shouldn’t you retry a slow success? Say whether you used live replies or saved examples.</p><div class="example"><b>Give the next shift a handoff</b><p>Report which version and worker count met the eight-request target. Include the lost-confirmation result and one reason to hold the service even with a passing queue. These timings describe the simulation only.</p>
+</div><p class="handoff">Getting a reply out quickly helps only if it reaches the right team. Next, teach a small model to recognize campus terms.</p><div class="pager"><a href="../release/">← Test a release</a><a class="next" href="../../../../scenario-7/guide/macos/read/">Scenario 7 · Model tuning →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

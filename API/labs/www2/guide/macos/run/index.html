@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Run the example and preview your question · macOS · SIU Scenario 0</title>
+<link href="../../style.css" rel="stylesheet">
+<script src="../../guide.js" defer></script>
+<link rel="stylesheet" href="../../scenarios.css?v=fe48eededd17"></head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small><a href="../../../">AI Gateway Labs</a></small></div></header><div class="labs-bar"><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../#projects"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>AI Gateway Labs</span></a></li><li><a href="../../../scenario-0/"><span>Scenario 0<span class="trail-topic"> · Code explainer</span></span></a></li><li aria-current="page"><span><span class="trail-path">macOS · </span>Step 3</span></li></ol></div></div>
+<div class="shell">
+<nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 0 · Getting started</div><strong>Build a code explainer</strong><ol><li><a class="step" href="../read/"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/"><i aria-hidden="true">2</i>Set up your workspace</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">3</i>Run the example and the explainer</span><div class="sub"><a href="#1-run-route-py-to-check-the-result">1. Run route.py to check the result</a><a href="#2-run-explain-py-to-preview-the-question">2. Run explain.py to preview the question</a><a href="#3-change-one-name-and-test-again">3. Change one name and test again</a></div></li><li><a class="step" href="../access/"><i aria-hidden="true">4</i>Check your connection</a></li><li><a class="step" href="../ask/"><i aria-hidden="true">5</i>Ask Qwen4 to explain</a></li><li><a class="step" href="../check/"><i aria-hidden="true">6</i>Check the explanation</a></li><li><a class="step" href="../challenge/"><i aria-hidden="true">7</i>Try a new problem</a></li></ol><div class="support">macOS<a href="../../../scenario-0/#choose">Change system</a><a href="../../../downloads/SIU-Code-Explainer.zip" download>Project files (ZIP)</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 3 of 7<span>macOS · 5 min</span></div><h1>Run the example and preview your question</h1><p>You’ll run <code>python3.12 route.py</code> to get the actual output, then <code>python3.12 explain.py</code> to see the question and code you could send to Qwen4. Both commands run entirely on your computer. After each run, ask yourself whether you’re looking at the loop’s output or the original Python instructions.</p>
+<p>First, in <strong>macOS Terminal</strong>, enter <strong><code>$HOME/SIU-Code-Explainer</code></strong> and check that both files are there.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Code-Explainer&quot;
+ls -1 route.py explain.py</code></pre></div><p>Look for both filenames, one per line. Keep this terminal open for the rest of the exercise.</p>
+<details><summary>I extracted the ZIP somewhere else</summary><p>Use <code>cd</code> followed by the path of the folder containing <code>route.py</code> and <code>explain.py</code>. For example, if you extracted it in Downloads, run this command.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>cd &quot;$HOME/Downloads/SIU-Code-Explainer&quot;</code></pre></div><p>Use your actual folder whenever you see a folder command later in the guide.</p>
+</details><h2 id="1-run-route-py-to-check-the-result">1. Run route.py to check the result</h2>
+<p>In VS Code, open <strong>route.py</strong>. Compare it with the complete file below. It checks each name and prints only those ending in <code>.py</code>. You’ll use the result to check Qwen4’s explanation later.</p>
+<div class="codebox"><div class="bar"><strong>route.py · Python source in VS Code</strong></div><pre><code>files = [<span class="str">&quot;main.py&quot;</span>, <span class="str">&quot;notes.md&quot;</span>, <span class="str">&quot;test_main.py.txt&quot;</span>]
+
+<span class="key">for</span> name <span class="key">in</span> files:
+    <span class="key">if</span> name.endswith(<span class="str">&quot;.py&quot;</span>):
+        <span class="builtin">print</span>(name)</code></pre></div><p>Run the example in <strong>macOS Terminal</strong>.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 route.py</code></pre></div><div class="output"><b>What route.py prints</b><pre><code>main.py</code></pre></div><p>Only <code>main.py</code> ends in <code>.py</code>. The last name ends in <code>.txt</code>.</p>
+<h2 id="2-run-explain-py-to-preview-the-question">2. Run explain.py to preview the question</h2>
+<p>In VS Code, open <strong>explain.py</strong>. Look at the line starting with <code>program =</code>. It reads <code>route.py</code> as text so Qwen4 can see the instructions that produced <code>main.py</code>. It doesn’t run the loop.</p>
+<div class="codebox"><div class="bar"><strong>explain.py · Python source in VS Code</strong></div><pre><code><span class="key">from</span> pathlib <span class="key">import</span> Path
+
+program = Path(<span class="str">&quot;route.py&quot;</span>).read_text(encoding=<span class="str">&quot;utf-8-sig&quot;</span>)
+question = (
+    <span class="str">&quot;Explain this Python program in plain English for a beginner. &quot;</span>
+    <span class="str">&quot;Which names appear in the output and why? &quot;</span>
+    <span class="str">&quot;Use no more than three sentences.\n\n&quot;</span>
+    + program
+)
+<span class="builtin">print</span>(question)</code></pre></div><p><code>Path(&quot;route.py&quot;).read_text(...)</code> reads the saved source from your working folder without executing it. <code>+ program</code> attaches that source to the question. The blank line created by <code>\n\n</code> separates your instructions from the code.</p>
+<p>Return to the same <strong>macOS Terminal</strong> window. Run this command. Look for your question, a blank line and the original loop. Seeing <code>print(name)</code> here means the explainer read the code as text.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 explain.py</code></pre></div><div class="output"><b>What explain.py prints</b><pre><code>Explain this Python program in plain English for a beginner. Which names appear in the output and why? Use no more than three sentences.
+
+files = [&quot;main.py&quot;, &quot;notes.md&quot;, &quot;test_main.py.txt&quot;]
+
+for name in files:
+    if name.endswith(&quot;.py&quot;):
+        print(name)</code></pre></div><p><strong>No request has been sent.</strong> If you see <code>FileNotFoundError</code>, Python couldn’t open the file at the location you gave it. Return to the two folder commands above. Make sure the name in <code>Path(&quot;route.py&quot;)</code> matches the saved filename.</p>
+<h2 id="3-change-one-name-and-test-again">3. Change one name and test again</h2>
+<p>In VS Code, open <strong>route.py</strong> and change <code>notes.md</code> to <code>notes.py</code> on the first line. Leave <code>explain.py</code> alone.</p>
+<div class="codebox"><div class="bar"><strong>route.py · edited first line</strong></div><pre><code>files = [<span class="str">&quot;main.py&quot;</span>, <span class="str">&quot;notes.py&quot;</span>, <span class="str">&quot;test_main.py.txt&quot;</span>]</code></pre></div><p>Save with <strong>Command+S</strong>. How many names will match now? Run each command again, one line at a time.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 route.py
+python3.12 explain.py</code></pre></div><details><summary>Check your results</summary><div class="output"><b>What route.py now prints</b><pre><code>main.py
+notes.py</code></pre></div><p>The message from <code>explain.py</code> should now contain <code>notes.py</code> too. You only edited <code>route.py</code>, yet the message changed because your explainer reads the saved file each time. If the preview still contains <code>notes.md</code>, save <code>route.py</code> and run both commands again. If nothing changes, check that the file open in VS Code is in the same folder as the terminal.</p>
+</details><div class="tip"><b>Before step 4</b><p>Change <code>notes.py</code> back to <code>notes.md</code> in <code>route.py</code> and save. Run <code>python3.12 route.py</code> once more. When you see only <code>main.py</code>, you’re ready to check your connection to the gateway.</p>
+</div><div class="pager"><a href="../setup/">← Set up your workspace</a><a class="next" rel="next" href="../access/">Next · Check your connection →</a></div></main>
+</div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="../../../#projects">All labs</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a></footer>
+</body></html>

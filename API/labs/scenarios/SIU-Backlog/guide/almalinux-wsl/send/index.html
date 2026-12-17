@@ -1,0 +1,288 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Turn a Qwen4 reply into one row · AlmaLinux 9 in WSL 2 · SIU Scenario 1</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 1<span class="trail-topic"> · Help desk</span></span></a></li><li aria-current="page"><span><span class="trail-path">AlmaLinux 9 in WSL 2 · </span>Step 3</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 1 · Python</div><div class="kicker">AlmaLinux 9 in WSL 2</div><strong>Clear the help-desk backlog</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Preview one ticket</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">3</i>Classify one ticket</span><div class="sub"><a href="#prepare-the-connection">Prepare the project and choose a reply</a><a href="#make-one-ticket-into-one-row">Build a report row</a><a href="#follow-t101">Follow T101 through the program</a><a href="#try-canceling-then-make-the-request">Try canceling, then save a report</a><a href="#open-the-actual-report">Open the actual report</a></div></li><li><a class="step" href="../batch/index.html"><i aria-hidden="true">4</i>Process the inbox</a></li><li><a class="step" href="../audit/index.html"><i aria-hidden="true">5</i>Find a missing ticket</a></li><li><a class="step" href="../review/index.html"><i aria-hidden="true">6</i>Handle a bad label</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Try a new shift</a></li></ol><div class="support">AlmaLinux 9 in WSL 2<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/send/index.html">Try step 3 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 3 of 7<span>AlmaLinux 9 in WSL 2 · 20 min</span></div><h1>Turn a Qwen4 reply into one row</h1><p>In Step 2 you removed Avery’s contact details from the prompt. You also left out the ID. If Qwen4 replies with just <code>Printing</code>, how can Nia tell which ticket to assign?</p>
+<p>Keep the original ticket in Python. Give the model only the cleaned prompt. When the reply comes back, pair it with the ticket and decide what the desk should do.</p>
+<div class="output"><b>Your target · one saved CSV row</b><pre><code>ticket_id,topic,status,review_reason
+T101,Printing,ready,</code></pre></div>
+<p>The ticket supplies <code>T101</code>. The answer supplies <code>Printing</code>. Python decides <code>ready</code> and leaves the last column empty. Ready means a worker can take the ticket. Avery’s printer still needs attention.</p>
+<p><strong>Working folder</strong> · <code>$HOME/SIU-Backlog</code>. Open <code>classify.py</code> with the cleaned message from step 2.</p>
+<details><summary>Reopen the project in AlmaLinux WSL terminal</summary><p>If you opened a new terminal, go back to the folder containing <code>START-HERE.html</code>. Use the same folder in VS Code.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Backlog&quot;</code></pre></div><details><summary>Compare the complete classify.py · clean preview</summary><p>Compare <strong><code>classify.py</code></strong> in the project folder with the example below. The example is also in <code>examples/private.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>classify.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/private.py.txt · complete file</strong></div><pre><code><span class="key">from</span> desk <span class="key">import</span> inbox
+
+RULE = <span class="str">&quot;If several services appear, use the first one mentioned.&quot;</span>
+
+
+<span class="key">def</span> question(ticket):
+    message = ticket[<span class="str">&quot;message&quot;</span>].split(<span class="str">&quot; Callback:&quot;</span>)[0]
+    <span class="key">return</span> (
+        <span class="str">&quot;Classify this fictional help-desk request. &quot;</span>
+        <span class="str">&quot;Use Printing for printer issues, Network for Wi-Fi or VPN, &quot;</span>
+        <span class="str">&quot;or Unclear if the service is unknown. &quot;</span>
+        + RULE + <span class="str">&quot; Return only the topic name.\n&quot;</span>
+        + message
+    )
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    tickets = inbox()
+    <span class="builtin">print</span>(question(tickets[0]))</code></pre></div></details></details><h2 id="prepare-the-connection">Prepare the project and choose a reply</h2>
+<p>In <strong>AlmaLinux WSL terminal</strong> at <code>$HOME/SIU-Backlog</code>, create a <strong>virtual environment</strong>. This gives the project its own copy of Python in a folder called <code>.venv</code>. Run this once. It may finish without printing anything.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>python3.12 -m venv .venv</code></pre></div>
+<p>Check that the new copy starts.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python --version</code></pre></div>
+<p>Look for the Python version you checked in Step 2. Use this project’s Python for the remaining commands.</p>
+<details><summary>Why do the commands now start with .venv?</summary><p><code>.venv/bin/python</code> starts the copy of Python you just prepared. This keeps every command in the right environment without activating it or changing the computer’s settings. If the file is missing, run <code>cd &quot;$HOME/SIU-Backlog&quot;</code> and check that the first command finished. If a download failed, check the connection and repeat the installation and package check.</p>
+</details>
+<h3>Where should the answer come from?</h3>
+<p><strong>Saved reply (recommended for the first run).</strong> Python looks up the prompt in <code>replies.json</code>. You can do the entire coding project with these examples. Skip the installation panel and continue to <a href="#make-one-ticket-into-one-row">Build a report row</a>. No key or extra packages are needed.</p>
+<p><strong>Live reply.</strong> Python sends the prompt to Qwen4 through the SIU AI Gateway only after you approve it. The answer can differ. For this option, complete the panel below before editing.</p>
+<details><summary>Live only · Install the gateway packages and check access</summary>
+<p>Use this option if you plan to send a question. Internet access is required. The first command installs the packages in <code>requirements.txt</code>. The second checks that they work together. Run one line at a time.</p><div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip check</code></pre></div><div class="output"><b>Expected last line</b><pre><code>No broken requirements found.</code></pre></div><p>If installation fails, you can continue with the saved replies and return here later.</p><h3>Check access before asking a question</h3>
+<p><strong>Qwen4</strong> is the language model. The <strong>SIU AI API Gateway</strong> is the service that checks your access and forwards the request. The next command asks which models your key can use. It sends no ticket or game data.</p>
+<p>On campus or on the <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">SIU VPN</a>, get your personal key using the <a href="https://soc.siu.edu/resources/ai-api-gateway.php">gateway guide</a>. Run the check and paste it only at the hidden terminal prompt. Nothing appears while you paste. Press Enter. A private <code>SIU_AI_KEY</code> already set in this terminal is used automatically. Never put the key in a file, exercise, browser form or screenshot.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python siu.py</code></pre></div><div class="output"><b>Expected output</b><pre><code>Available: Qwen4-35B-A3B-128K</code></pre></div><details><summary>No connection or no key today?</summary><p>Check the VPN, the <a href="https://api.cs.siu.edu/soc/status">model status page</a> and whether your key can use that model. An access error means the program couldn’t verify permission. Stop live requests if you see a rate limit. You can still choose replay. The program won’t switch modes on its own.</p>
+</details><details><summary>How the private connection works</summary><p><code>connect()</code> creates a client fixed to the gateway. Starting <code>siu.py</code> runs the check under <code>if __name__ == &quot;__main__&quot;:</code>. Importing the file lets another program use the functions without starting the check again. Your key stays in the calling process. When that process ends you may need to enter it again.</p>
+<div class="codebox"><div class="bar"><strong>siu.py · complete file</strong></div><pre><code><span class="str">&quot;&quot;&quot;Private terminal connection to the SIU AI API Gateway.&quot;&quot;&quot;</span>
+<span class="key">from</span> getpass <span class="key">import</span> getpass, GetPassWarning
+<span class="key">import</span> os
+<span class="key">import</span> sys
+<span class="key">import</span> warnings
+
+MODEL = <span class="str">&quot;Qwen4-35B-A3B-128K&quot;</span>
+BASE_URL = <span class="str">&quot;https://api.cs.siu.edu/v1&quot;</span>
+
+
+<span class="key">def</span> private_key():
+    key = os.getenv(<span class="str">&quot;SIU_AI_KEY&quot;</span>, <span class="str">&quot;&quot;</span>).strip()
+    <span class="key">if</span> <span class="key">not</span> key:
+        <span class="key">if</span> <span class="key">not</span> sys.stdin.isatty():
+            <span class="key">raise</span> SystemExit(<span class="str">&quot;Use an interactive terminal for private key entry.&quot;</span>)
+        <span class="key">with</span> warnings.catch_warnings():
+            warnings.simplefilter(<span class="str">&quot;error&quot;</span>, GetPassWarning)
+            <span class="key">try</span>:
+                key = getpass(<span class="str">&quot;SIU API key (hidden): &quot;</span>).strip()
+            <span class="key">except</span> (GetPassWarning, EOFError):
+                <span class="key">raise</span> SystemExit(<span class="str">&quot;No private prompt available. No request sent.&quot;</span>) <span class="key">from</span> <span class="key">None</span>
+    <span class="key">if</span> <span class="key">not</span> key <span class="key">or</span> <span class="key">not</span> key.isascii() <span class="key">or</span> any(c.isspace() <span class="key">for</span> c <span class="key">in</span> key):
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;Missing or invalid key. No request sent.&quot;</span>)
+    <span class="key">return</span> key
+
+
+<span class="key">def</span> connect():
+    <span class="key">try</span>:
+        <span class="key">import</span> httpx
+        <span class="key">from</span> openai <span class="key">import</span> OpenAI
+    <span class="key">except</span> ImportError:
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;Missing gateway packages. Install requirements.txt with this project&#x27;s Python.&quot;</span>) <span class="key">from</span> <span class="key">None</span>
+    <span class="comment"># The end point is fixed. No automatic retry, proxy or redirect.</span>
+    <span class="key">return</span> OpenAI(api_key=private_key(), base_url=BASE_URL, timeout=60,
+                  max_retries=0, http_client=httpx.Client(trust_env=<span class="key">False</span>,
+                                                         follow_redirects=<span class="key">False</span>))
+
+
+<span class="key">def</span> failure(error):
+    status = getattr(error, <span class="str">&quot;status_code&quot;</span>, 0)
+    <span class="key">if</span> status <span class="key">in</span> (401, 403):
+        <span class="key">return</span> <span class="str">&quot;Access denied. Check the private key and model access.&quot;</span>
+    <span class="key">if</span> status == 429:
+        <span class="key">return</span> <span class="str">&quot;Rate limited. Stop here and try later.&quot;</span>
+    <span class="key">return</span> <span class="str">&quot;No usable response. Check campus or VPN access and model status.&quot;</span>
+
+
+<span class="key">def</span> ask(client, question):
+    reply = client.chat.completions.create(
+        model=MODEL,
+        messages=[{<span class="str">&quot;role&quot;</span>: <span class="str">&quot;user&quot;</span>, <span class="str">&quot;content&quot;</span>: question}],
+        reasoning_effort=<span class="str">&quot;low&quot;</span>,
+        max_tokens=1024,
+        temperature=0,
+    )
+    <span class="key">if</span> <span class="key">not</span> reply.choices <span class="key">or</span> reply.choices[0].finish_reason != <span class="str">&quot;stop&quot;</span>:
+        <span class="key">raise</span> ValueError(<span class="str">&quot;Incomplete answer.&quot;</span>)
+    text = reply.choices[0].message.content
+    <span class="key">if</span> <span class="key">not</span> isinstance(text, str) <span class="key">or</span> <span class="key">not</span> text.strip():
+        <span class="key">raise</span> ValueError(<span class="str">&quot;Empty answer.&quot;</span>)
+    <span class="key">return</span> text.strip()
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    <span class="key">try</span>:
+        <span class="key">with</span> connect() <span class="key">as</span> client:
+            ids = [item.id <span class="key">for</span> item <span class="key">in</span> client.models.list()]
+    <span class="key">except</span> Exception <span class="key">as</span> error:
+        <span class="key">raise</span> SystemExit(failure(error)) <span class="key">from</span> <span class="key">None</span>
+    <span class="key">if</span> MODEL <span class="key">not</span> <span class="key">in</span> ids:
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;This key cannot see &quot;</span> + MODEL)
+    <span class="builtin">print</span>(<span class="str">&quot;Available:&quot;</span>, MODEL)</code></pre></div></details></details>
+<h2 id="make-one-ticket-into-one-row">Build a report row</h2>
+<p>Open the <code>classify.py</code> you saved in Step 2. You’ll change three parts. Leave <code>RULE</code> and the entire <code>question</code> function in place.</p>
+<h3>1. Bring in the two helpers</h3>
+<p>At the top of the file, replace <code>from desk import inbox</code> with this line.</p>
+<div class="codebox"><div class="bar"><strong>classify.py · replace the first line</strong></div><pre><code><span class="key">from</span> desk <span class="key">import</span> inbox, collect, save</code></pre></div>
+<p>You already use <code>inbox</code> to read the tickets. <code>collect</code> gets the answers. <code>save</code> creates a new CSV file. Importing these functions makes them available. None has run yet.</p>
+<h3>2. Decide when a ticket is ready</h3>
+<p>Imagine Qwen4 returns <code>Hardware</code>. That sounds reasonable, but Nia has no team with that name. Your program needs to keep the ticket even when it can’t assign it. Start every row in review and promote it to ready only when the answer matches an allowed team.</p>
+<p>Find <code>if __name__ == &quot;__main__&quot;:</code> near the bottom of <code>classify.py</code>. Select that line through the end of the file. Replace the selection with this function. Start <code>def</code> at the left edge. Save with <strong>Ctrl+S</strong>.</p>
+<div class="codebox"><div class="bar"><strong>classify.py · replace the old main block with make_row</strong></div><pre><code><span class="key">def</span> make_row(ticket, answer):
+    row = {<span class="str">&quot;ticket_id&quot;</span>: ticket[<span class="str">&quot;ticket_id&quot;</span>], <span class="str">&quot;topic&quot;</span>: <span class="str">&quot;&quot;</span>,
+           <span class="str">&quot;status&quot;</span>: <span class="str">&quot;review&quot;</span>, <span class="str">&quot;review_reason&quot;</span>: <span class="str">&quot;check_reply&quot;</span>}
+    <span class="key">if</span> answer <span class="key">in</span> (<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>):
+        row.update(topic=answer, status=<span class="str">&quot;ready&quot;</span>, review_reason=<span class="str">&quot;&quot;</span>)
+    <span class="key">elif</span> answer == <span class="str">&quot;Unclear&quot;</span>:
+        row.update(topic=answer, review_reason=<span class="str">&quot;missing_detail&quot;</span>)
+    <span class="key">return</span> row</code></pre></div>
+<p><strong>Follow Avery’s ticket.</strong> The function takes two inputs, the original <code>ticket</code> and the single <code>answer</code>. The dictionary named <code>row</code> has a key for each column. Watch the three values that change when the answer is <code>Printing</code>.</p>
+<div class="output"><b>Inside make_row · before and after row.update</b><pre><code>ticket_id,topic,status,review_reason
+T101,,review,check_reply
+T101,Printing,ready,</code></pre></div>
+<p>These are two views of <strong>one row</strong>. The first is a safe starting point. The second is what <code>return row</code> hands back. The ID stays T101 because <code>row.update</code> only replaces the fields named inside the parentheses. The empty string <code>""</code> clears the reason for review.</p>
+<p><strong>Predict.</strong> Which fields would change if the reply were <code>Unclear</code>? Would <code>Hardware</code> take the same branch?</p>
+<details><summary>Check the two review cases</summary>
+<div class="output"><b>Same ticket · two possible replies</b><pre><code>Unclear  → T101,Unclear,review,missing_detail
+Hardware → T101,,review,check_reply</code></pre></div>
+<p><code>Unclear</code> is an allowed answer. The <code>elif</code> branch records it and asks for more detail. It leaves <code>status</code> alone, so the ticket stays in review. <code>Hardware</code> matches neither branch. The original blank topic and <code>check_reply</code> tell a worker to inspect the reply before assigning the ticket. These are test inputs, not claims about Avery’s actual problem.</p></details>
+<details><summary>Optional experiment · Try the function before connecting the rest</summary>
+<p>Save the file. In <strong>AlmaLinux WSL terminal</strong>, the command below gives the function a pretend answer for the first ticket. Here <code>inbox()[0]</code> selects Avery’s ticket. The command calls your new function directly and prints its dictionary. It sends no request and creates no CSV.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python -c &quot;from classify import inbox, make_row; print(make_row(inbox()[0], &#39;Printing&#39;))&quot;</code></pre></div>
+<div class="output"><b>Expected dictionary</b><pre><code>{&#x27;ticket_id&#x27;: &#x27;T101&#x27;, &#x27;topic&#x27;: &#x27;Printing&#x27;, &#x27;status&#x27;: &#x27;ready&#x27;, &#x27;review_reason&#x27;: &#x27;&#x27;}</code></pre></div>
+<p>Replace just <code>Printing</code> in the command with <code>Unclear</code>, then <code>Hardware</code>. Compare each dictionary with your prediction. Leave the Python file unchanged.</p></details>
+<h3>3. Connect the ticket to its answer</h3>
+<p>At the end of <code>classify.py</code>, leave two blank lines after <code>return row</code>. Paste the block below. The first <code>if</code> starts at the left edge, outside the function. Save with <strong>Ctrl+S</strong>.</p>
+<div class="codebox"><div class="bar"><strong>classify.py · append below make_row</strong></div><pre><code><span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    tickets = inbox()[:1]
+    prompts = [question(ticket) <span class="key">for</span> ticket <span class="key">in</span> tickets]
+    answers = collect(prompts)
+    rows = []
+    <span class="key">for</span> ticket, answer <span class="key">in</span> zip(tickets, answers, strict=<span class="key">True</span>):
+        row = make_row(ticket, answer)
+        <span class="builtin">print</span>(row[<span class="str">&quot;ticket_id&quot;</span>], repr(answer), <span class="str">&quot;-&gt;&quot;</span>, row[<span class="str">&quot;status&quot;</span>], row[<span class="str">&quot;review_reason&quot;</span>])
+        rows.append(row)
+    save(rows)</code></pre></div>
+<h2 id="follow-t101">Follow T101 through the program</h2>
+<p>Read the block once before running it. Start at <code>if __name__ == "__main__":</code>. When you start this file directly, Python enters that block. The earlier <code>def</code> lines defined functions. Their bodies run only when called. No debugger is needed.</p>
+<ol>
+<li><strong>Keep one ticket.</strong> <code>inbox()[:1]</code> gives <code>tickets</code> a list containing only the first ticket. The ID, address and full message are still in that local record. We’re testing one request before processing the whole inbox.</li>
+<li><strong>Prepare the text.</strong> <code>[question(ticket) for ticket in tickets]</code> calls your Step 2 function once for each ticket. The resulting list, <code>prompts</code>, has one item here. It contains the instructions and the cleaned question, without the ID or contact details.</li>
+<li><strong>Get an answer.</strong> <code>collect(prompts)</code> shows the preview. If you cancel, the program stops here. In replay, the saved answer makes <code>answers</code> equal to <code>["Printing"]</code>. The square brackets show that this is a list, even with just one answer.</li>
+<li><strong>Pair them in order.</strong> <code>zip(tickets, answers, strict=True)</code> takes one item from each list at a time. This time <code>ticket</code> holds T101 and <code>answer</code> holds <code>"Printing"</code>. <code>make_row(ticket, answer)</code> combines them. The program never needs the model to remember an ID.</li>
+<li><strong>Keep the result.</strong> <code>print</code> shows a short summary in the terminal. <code>rows.append(row)</code> adds the full dictionary to the list that started as <code>[]</code>. The final <code>save(rows)</code> sits outside the loop. After every ticket is processed, it writes the list to one report.</li>
+</ol>
+<details><summary>Python refresher · How does one line build the list of prompts?</summary>
+<p>Read <code>[question(ticket) for ticket in tickets]</code> as “for each ticket, keep the result of calling question on it.” This compact loop is called a <strong>list comprehension</strong>. Here’s the same work written out. Leave your file as it is.</p>
+<div class="output"><b>Equivalent Python · read only</b><pre><code>prompts = []
+for ticket in tickets:
+    cleaned_text = question(ticket)
+    prompts.append(cleaned_text)</code></pre></div>
+<p>The original <code>tickets</code> list still contains full records. The new <code>prompts</code> list holds only strings. That separation lets Python find T101 later without sharing the ID. What would go wrong if you appended <code>ticket</code> instead of <code>cleaned_text</code>?</p>
+<p>You would have a list of full ticket dictionaries, including contact details, where <code>collect</code> expects cleaned strings.</p></details>
+<details><summary>Why keep lists if there’s only one ticket?</summary>
+<p>In Step 4 you’ll remove <code>[:1]</code>. The same code will build four prompts, collect four answers and save four rows. If you indented <code>save(rows)</code> inside the loop instead, you’d create a new partial report after every ticket.</p>
+<p>Each ticket and answer must stay in matching positions. A length check can catch a missing answer. It can’t tell whether two answers were swapped. Later you’ll compare the labels with Nia’s answer key.</p></details>
+<details><summary>Python refresher · why use zip with strict=True?</summary><p>Python’s <code>zip</code> function pairs items from two lists. Here it pairs the first ticket with the first answer, the second ticket with the second answer, and so on. <code>strict=True</code> makes mismatched lengths an error instead of silently dropping an item. That still leaves a risk. Could a row have the right position but the wrong ID? You’ll check in step 5.</p>
+</details><details><summary>Compare the complete classify.py · one ticket</summary><p>Compare <strong><code>classify.py</code></strong> in the project folder with the example below. The example is also in <code>examples/one.py.txt</code>. To catch up, save a copy of your work first. Then replace the contents of <strong><code>classify.py</code></strong> with the example and save. Leave the example file unchanged.</p>
+<div class="codebox"><div class="bar"><strong>examples/one.py.txt · complete file</strong></div><pre><code><span class="key">from</span> desk <span class="key">import</span> inbox, collect, save
+
+RULE = <span class="str">&quot;If several services appear, use the first one mentioned.&quot;</span>
+
+
+<span class="key">def</span> question(ticket):
+    message = ticket[<span class="str">&quot;message&quot;</span>].split(<span class="str">&quot; Callback:&quot;</span>)[0]
+    <span class="key">return</span> (
+        <span class="str">&quot;Classify this fictional help-desk request. &quot;</span>
+        <span class="str">&quot;Use Printing for printer issues, Network for Wi-Fi or VPN, &quot;</span>
+        <span class="str">&quot;or Unclear if the service is unknown. &quot;</span>
+        + RULE + <span class="str">&quot; Return only the topic name.\n&quot;</span>
+        + message
+    )
+
+
+<span class="key">def</span> make_row(ticket, answer):
+    row = {<span class="str">&quot;ticket_id&quot;</span>: ticket[<span class="str">&quot;ticket_id&quot;</span>], <span class="str">&quot;topic&quot;</span>: <span class="str">&quot;&quot;</span>,
+           <span class="str">&quot;status&quot;</span>: <span class="str">&quot;review&quot;</span>, <span class="str">&quot;review_reason&quot;</span>: <span class="str">&quot;check_reply&quot;</span>}
+    <span class="key">if</span> answer <span class="key">in</span> (<span class="str">&quot;Printing&quot;</span>, <span class="str">&quot;Network&quot;</span>):
+        row.update(topic=answer, status=<span class="str">&quot;ready&quot;</span>, review_reason=<span class="str">&quot;&quot;</span>)
+    <span class="key">elif</span> answer == <span class="str">&quot;Unclear&quot;</span>:
+        row.update(topic=answer, review_reason=<span class="str">&quot;missing_detail&quot;</span>)
+    <span class="key">return</span> row
+
+
+<span class="key">if</span> __name__ == <span class="str">&quot;__main__&quot;</span>:
+    tickets = inbox()[:1]
+    prompts = [question(ticket) <span class="key">for</span> ticket <span class="key">in</span> tickets]
+    answers = collect(prompts)
+    rows = []
+    <span class="key">for</span> ticket, answer <span class="key">in</span> zip(tickets, answers, strict=<span class="key">True</span>):
+        row = make_row(ticket, answer)
+        <span class="builtin">print</span>(row[<span class="str">&quot;ticket_id&quot;</span>], repr(answer), <span class="str">&quot;-&gt;&quot;</span>, row[<span class="str">&quot;status&quot;</span>], row[<span class="str">&quot;review_reason&quot;</span>])
+        rows.append(row)
+    save(rows)</code></pre></div></details><h2 id="try-canceling-then-make-the-request">Try canceling, then save a report</h2><p><strong>Cancel once, even if you chose saved replies.</strong> In <strong>AlmaLinux WSL terminal</strong>, run the command below. Expect <code>Mode: live</code> even if you chose replay above. This command deliberately leaves off <code>--replay</code> so you can see the confirmation prompt. Check that Avery’s email and phone number are absent. At <code>Type send to continue, or press Enter to cancel:</code> press <strong>Enter</strong> without typing anything. You should see the cancellation message below. No key or report is needed for this test.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python classify.py</code></pre></div><div class="output"><b>Expected when you press Enter</b><pre><code>Canceled. Zero requests. No report written.</code></pre></div><p>On cancellation, <code>collect</code> stopped the program before the loop. You should see no new file in <code>reports</code>. The folder may not exist yet.</p><h3>Now save one row</h3>
+<p><strong>In AlmaLinux WSL terminal, choose one way to run this version.</strong> For the saved Qwen4 replies, run the command below. <code>--replay</code> uses the replies in <code>replies.json</code>. It skips the key and the <code>send</code> prompt.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python classify.py --replay</code></pre></div><details><summary>Live alternative · one request through SIU</summary><p>Use this command <strong>instead</strong> if you checked your SIU access. Review one preview for contact details and check that the destination is <code>Qwen4-35B-A3B-128K</code>. Press Enter to cancel if anything looks wrong. Otherwise, type <code>send</code> and press Enter to approve one request. Enter your key at the hidden terminal prompt if asked. Live replies can vary.</p>
+<div class="codebox"><div class="bar"><strong>AlmaLinux WSL terminal</strong></div><pre><code>.venv/bin/python classify.py</code></pre></div></details><div class="output"><b>Example · last two lines after saving</b><pre><code>T101 &#x27;Printing&#x27; -&gt; ready
+Saved: reports/shift-001.csv</code></pre></div><h2 id="open-the-actual-report">Open the actual report</h2>
+<p>In VS Code, expand <strong>reports</strong> and open the file named beside <code>Saved:</code>. Each completed run creates a new file. <strong>Write down your filename.</strong> When a later command shows a different number, use the filename from the run you’re checking.</p>
+<div class="output"><b>reports/shift-001.csv · example</b><pre><code>ticket_id,topic,status,review_reason
+T101,Printing,ready,</code></pre></div><p>The entire recorded answer was <code>Printing</code>. Python supplied <code>T101</code>, set <code>ready</code> and left the reason empty. The quotes around <code>'Printing'</code> came from <code>repr(answer)</code> in the terminal. They aren’t part of the CSV. If your live answer differs, keep it for comparison.</p>
+<details><summary>See the exact API call and the loop that sends your questions</summary><p>The supplied <code>desk.py</code> calls <code>ask</code> once per approved question. <code>siu.py</code> sends one user message. The gateway forwards it to the named model. The result is text. No ticket ID or address is added by this function.</p>
+<div class="codebox"><div class="bar"><strong>siu.py · ask</strong></div><pre><code><span class="key">def</span> ask(client, question):
+    reply = client.chat.completions.create(
+        model=MODEL,
+        messages=[{<span class="str">&quot;role&quot;</span>: <span class="str">&quot;user&quot;</span>, <span class="str">&quot;content&quot;</span>: question}],
+        reasoning_effort=<span class="str">&quot;low&quot;</span>,
+        max_tokens=1024,
+        temperature=0,
+    )
+    <span class="key">if</span> <span class="key">not</span> reply.choices <span class="key">or</span> reply.choices[0].finish_reason != <span class="str">&quot;stop&quot;</span>:
+        <span class="key">raise</span> ValueError(<span class="str">&quot;Incomplete answer.&quot;</span>)
+    text = reply.choices[0].message.content
+    <span class="key">if</span> <span class="key">not</span> isinstance(text, str) <span class="key">or</span> <span class="key">not</span> text.strip():
+        <span class="key">raise</span> ValueError(<span class="str">&quot;Empty answer.&quot;</span>)
+    <span class="key">return</span> text.strip()</code></pre></div><div class="codebox"><div class="bar"><strong>desk.py · collect</strong></div><pre><code><span class="key">def</span> collect(prompts):
+    run = mode()
+    <span class="builtin">print</span>(<span class="str">&quot;Mode:&quot;</span>, run)
+    <span class="key">for</span> prompt <span class="key">in</span> prompts:
+        <span class="builtin">print</span>(<span class="str">&quot;\n--- Message preview ---&quot;</span>)
+        <span class="builtin">print</span>(prompt)
+    <span class="key">if</span> any(any(part <span class="key">in</span> prompt <span class="key">for</span> part <span class="key">in</span> (<span class="str">&quot;@&quot;</span>, <span class="str">&quot;Callback:&quot;</span>, <span class="str">&quot;555-0147&quot;</span>)) <span class="key">for</span> prompt <span class="key">in</span> prompts):
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;Practice contact detail detected. No request made.&quot;</span>)
+    <span class="key">if</span> run != <span class="str">&quot;live&quot;</span>:
+        saved = json.loads((HOME / <span class="str">&quot;replies.json&quot;</span>).read_text(encoding=<span class="str">&quot;utf-8&quot;</span>))
+        answers = []
+        <span class="key">for</span> prompt <span class="key">in</span> prompts:
+            <span class="key">if</span> prompt <span class="key">not</span> <span class="key">in</span> saved:
+                <span class="key">raise</span> SystemExit(<span class="str">&quot;No matching replay. Check the message and rule. No request made.&quot;</span>)
+            answer = saved[prompt]
+            <span class="key">if</span> run == <span class="str">&quot;invalid&quot;</span> <span class="key">and</span> <span class="str">&quot;job says Paused&quot;</span> <span class="key">in</span> prompt:
+                answer = <span class="str">&quot;Hardware&quot;</span>
+            answers.append(answer)
+        <span class="builtin">print</span>(<span class="str">&quot;Offline replay. Zero model requests.&quot;</span>)
+        <span class="key">return</span> answers
+
+    <span class="builtin">print</span>(<span class="str">&quot;\nDestination:&quot;</span>, MODEL, <span class="str">&quot;through the SIU gateway&quot;</span>)
+    <span class="builtin">print</span>(<span class="str">&quot;Up to&quot;</span>, len(prompts), <span class="str">&quot;requests. Use only the supplied fictional data.&quot;</span>)
+    <span class="key">if</span> <span class="builtin">input</span>(<span class="str">&quot;Type send to continue, or press Enter to cancel: &quot;</span>).strip() != <span class="str">&quot;send&quot;</span>:
+        <span class="key">raise</span> SystemExit(<span class="str">&quot;Canceled. Zero requests. No report written.&quot;</span>)
+    answers = []
+    <span class="key">with</span> connect() <span class="key">as</span> client:
+        <span class="key">for</span> prompt <span class="key">in</span> prompts:
+            <span class="key">try</span>:
+                answers.append(ask(client, prompt))
+            <span class="key">except</span> Exception <span class="key">as</span> error:
+                <span class="builtin">print</span>(failure(error))
+                <span class="comment"># Preserve all rows. Do not keep calling a service after a failure.</span>
+                answers += [<span class="key">None</span>] * (len(prompts) - len(answers))
+                <span class="key">break</span>
+    <span class="key">return</span> answers</code></pre></div></details><details><summary>Something went wrong</summary><p>If you see <code>Practice contact detail detected</code>, repeat the cleanup in step 2. For <code>No matching replay</code>, compare your <code>RULE</code> and <code>question</code> with the complete file above, including punctuation. If <code>None</code> appears, the request failed or was skipped. Check connectivity and model access. The row stays available for review.</p>
+</details><div class="example"><b>Explain the evidence</b><p>Which part of the final row came from Qwen4? How can you tell that the other values came from your code?</p>
+</div><div class="pager"><a href="../setup/index.html">← Preview one ticket</a><a rel="next" class="next" href="../batch/index.html">Next · Process the inbox →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>

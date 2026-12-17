@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Open the project on your computer · macOS · SIU Series 0</title>
+<link href="../../style.css" rel="stylesheet">
+<script src="../../guide.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header>
+<div class="shell">
+<nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Series 0 · Getting started</div><strong>Build a code explainer</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">2</i>Set up your workspace</span><div class="sub"><a href="#what-you-ll-open">What you’ll open</a><a href="#check-python">Check Python</a><a href="#locate-the-project-folder">Locate the project folder</a><a href="#check-the-folder">Check the folder</a><a href="#open-the-example-in-vs-code">Open the example in VS Code</a></div></li><li><a class="step" href="../run/index.html"><i aria-hidden="true">3</i>Run the example and the explainer</a></li><li><a class="step" href="../access/index.html"><i aria-hidden="true">4</i>Check your connection</a></li><li><a class="step" href="../ask/index.html"><i aria-hidden="true">5</i>Ask Qwen4 to explain</a></li><li><a class="step" href="../check/index.html"><i aria-hidden="true">6</i>Check the explanation</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Try a new problem</a></li></ol><div class="support">macOS<a href="../../../START-HERE.html#choose">Change system</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 2 of 7<span>macOS · 5–10 min plus installation</span></div><h1>Open the project on your computer</h1><p>Use <strong>Visual Studio Code (VS Code)</strong> to edit the files and <strong>macOS Terminal</strong> to run them. Keep both windows open.</p>
+<ul><li><strong>Terminal</strong> · Type a command in the terminal window and press Enter. Wait for the prompt to return before starting the next command.</li><li><strong>VS Code</strong> · Open the named file to read or edit Python. Change it only when a step asks you to.</li><li><strong>Output</strong> · Compare the example with what appears in your terminal. You don’t need to type it.</li></ul><p>Start by checking whether Python is installed.</p>
+<h2 id="what-you-ll-open">What you’ll open</h2>
+<ul>
+<li><strong><code>route.py</code> is the example you want to understand.</strong> In Step 3, you’ll see which filenames it prints.</li>
+<li><strong><code>explain.py</code> is the program you’ll build.</strong> It starts by previewing a question about <code>route.py</code>. In step 5 you’ll connect it to Qwen4.</li>
+</ul>
+<h2 id="check-python">Check Python</h2>
+<p>Go to <strong>Finder → Applications → Utilities → Terminal</strong>.</p>
+<p>Run this command once. If the terminal can’t find Python, or you need an editor, open the installation instructions just below the version check.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 --version</code></pre></div><p>Look for Python 3.12 followed by a patch number, such as 3.12.10.</p>
+<details><summary>Install Python or set up macOS and VS Code</summary><h3>Locate Python on your Mac</h3>
+<p>Open <strong>Finder → Applications → Utilities → Terminal</strong>.
+Check which Python your terminal can run. <code>command -v</code> shows
+where Terminal found the Python program.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>python3.12 --version
+command -v python3.12</code></pre></div>
+<p>If you see Python 3.12 with a patch number and a path, skip to the editor.
+Leave the Python that came with developer tools in place.</p>
+<h3>Install Python 3.12 if it’s missing</h3>
+<p>We’ll use <a href="https://docs.astral.sh/uv/getting-started/installation/">Astral’s
+uv tool</a> to install a separate Python. First check whether you already have it.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>uv --version</code></pre></div>
+<p>If you see a version number, skip the installer and go to <code>uv python install 3.12</code>.
+If you see “command not found,” review
+<a href="https://astral.sh/uv/0.13.15/install.sh">the uv installer script</a>.
+Run the following command only if you trust the source and have permission
+to install software. It downloads that script and runs it in a shell.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>curl -LsSf https://astral.sh/uv/0.13.15/install.sh | sh</code></pre></div>
+<p>Quit and reopen Terminal. Install Python and check its version and location.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>uv python install 3.12
+python3.12 --version
+command -v python3.12</code></pre></div>
+<p>Look for Python 3.12 and a path like <code>/Users/learner/.local/bin/python3.12</code>.
+If the terminal can’t find
+<code>python3.12</code>, try <code>~/.local/bin/uv python update-shell</code>,
+reopen Terminal and repeat the checks.</p>
+<h3>Open your editor</h3>
+<p>If Visual Studio Code is missing, choose the <strong>Mac Universal</strong>
+download on the <a href="https://code.visualstudio.com/download">VS Code download
+page</a>. Open the download in Finder, drag Visual Studio Code into
+<strong>Applications</strong> and open it there.</p></details><h2 id="locate-the-project-folder">Locate the project folder</h2>
+<p>The folder containing <code>START-HERE.html</code> is your project. If it’s already named <code>SIU-Code-Explainer</code> and in your home folder, go straight to <strong>Check the folder</strong>.</p>
+<details><summary>I need help putting the folder in the right place</summary><ol>
+<li>In <strong>Finder → Downloads</strong>, double-click the ZIP if it hasn’t already expanded.</li>
+<li>Move the extracted <code>SIU-Code-Explainer</code> folder to your home folder. In Finder, choose <strong>Go → Home</strong> to get there.</li>
+</ol>
+</details><h2 id="check-the-folder">Check the folder</h2>
+<p>In <strong>macOS Terminal</strong>, enter the extracted folder, confirm its path and list the files. Keep <code>$HOME</code> as written. It expands to your home folder.</p>
+<div class="codebox"><div class="bar"><strong>macOS Terminal</strong></div><pre><code>cd &quot;$HOME/SIU-Code-Explainer&quot;
+pwd
+ls</code></pre></div><p>Look for <code>route.py</code>, <code>explain.py</code> and <code>siu.py</code> together in <code>$HOME/SIU-Code-Explainer</code>. <strong>Only see another <code>SIU-Code-Explainer</code> folder?</strong> Your files are one level deeper. Open that folder in VS Code. In the terminal, run the folder command again with the inner folder’s full path, then list the files. Use that same path whenever you return to the project.</p>
+<h2 id="open-the-example-in-vs-code">Open the example in VS Code</h2>
+<p>Choose <strong>File → Open Folder</strong> in VS Code. Select <strong>SIU-Code-Explainer</strong> in your home folder. In the Explorer panel, click <strong>route.py</strong>. Leave it unchanged for now. Keep your terminal open too. Changing folders in the editor won’t move that terminal.</p>
+<figure><img src="../../explorer.webp" alt="VS Code Explorer showing route.py at the same level as explain.py and siu.py." width="315"><figcaption>Open route.py directly under the project name. The examples folder holds later checkpoints.</figcaption></figure><details><summary>What are the other files for?</summary><ul>
+<li><code>siu.py</code> handles the connection to the SIU gateway in step 4.</li>
+<li><code>lineup.py</code> is a different program you’ll ask Qwen4 to explain in step 7.</li>
+<li><code>examples</code> contains working versions you can compare with your code.</li>
+<li><code>requirements.txt</code> records the Python package version for the project.</li>
+<li><code>START-HERE.html</code> and the <code>guide</code> folder give you a copy of these instructions.</li>
+</ul>
+</details><div class="tip"><b>Ready for step 3</b><p>The editor should show <code>main.py</code>, <code>notes.md</code> and <code>test_main.py.txt</code> inside the first line of <code>route.py</code>. These are sample names in the code. You won’t find three more files with those names in the ZIP.</p>
+</div><div class="pager"><a href="../read/index.html">← Meet the project</a><a class="next" rel="next" href="../run/index.html">Next · Run the example and the explainer →</a></div></main>
+</div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a></footer>
+</body></html>

@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Did the handbook promise a refund? · Windows 11 · SIU Scenario 2</title>
+<link href="../../style.css" rel="stylesheet"><script src="../../guide.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to lesson</a>
+<header><div class="banner"><b>SIU</b><span>School of Computing</span><small>AI Gateway Labs</small></div></header><div class="lab-trail" role="navigation" aria-label="Breadcrumb"><ol><li><a href="../../../START-HERE.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.5v-5.6h-3V18H4V9.6l-1.4 1.3z"/></svg><span>Scenario 2<span class="trail-topic"> · Ticket routing</span></span></a></li><li aria-current="page"><span><span class="trail-path">Windows 11 · </span>Step 5</span></li></ol></div>
+<div class="shell"><nav aria-label="Lesson guide"><div id="outline"><div class="kicker">Scenario 2 · n8n</div><div class="kicker">Windows 11</div><strong>Route the next ticket</strong><ol><li><a class="step" href="../read/index.html"><i aria-hidden="true">1</i>Meet the project</a></li><li><a class="step" href="../setup/index.html"><i aria-hidden="true">2</i>Follow one wire</a></li><li><a class="step" href="../route/index.html"><i aria-hidden="true">3</i>Route unclear requests</a></li><li><a class="step" href="../article/index.html"><i aria-hidden="true">4</i>Find a source</a></li><li><span class="step" aria-current="step"><i aria-hidden="true">5</i>Review the wording</span><div class="sub"><a href="#compare-every-claim">Compare every claim</a><a href="#try-a-supported-revision">Try a supported revision</a></div></li><li><a class="step" href="../policy/index.html"><i aria-hidden="true">6</i>Change a desk rule</a></li><li><a class="step" href="../challenge/index.html"><i aria-hidden="true">7</i>Cover the evening shift</a></li></ol><div class="support">Windows 11<a href="../../../START-HERE.html#choose">Change system</a><a href="../../browser/review/index.html">Try step 5 in the browser</a><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">Scenario 0 · Code explainer</a></div></div></nav>
+<main id="main" tabindex="-1"><div class="topline">Step 5 of 7<span>Windows 11 · 10–15 min</span></div><h1>Did the handbook promise a refund?</h1><p><strong>Would you promise Avery a refund?</strong> A reply can cite the right article and still invent a promise. You’ll review two drafts for T101 and decide whether to hold or keep each one.</p>
+<p>Keep P17 in <strong>Handbook</strong>. Step 4 ended with T108. You’ll switch back to T101 and set <code>review</code> to <code>true</code>. This time a form opens in a separate tab and the workflow waits for you to submit a choice.</p>
+<details><summary>Reopen the editor or catch up with a starting file</summary><p>If your workflow is open, keep using it. If you closed the terminal, restart the editor in <strong>Windows PowerShell</strong>.</p>
+<div class="codebox"><div class="bar"><strong>Windows PowerShell</strong></div><pre><code>Set-Location &quot;$HOME\Downloads\SIU-Ticket-Router&quot;
+.\.venv\Scripts\python.exe editor.py</code></pre></div><p>Press <strong>Enter</strong> for saved replies or type <code>live</code> for Qwen4. Once the editor has started, open <a href="http://127.0.0.1:5742/">your local editor</a> in another tab. Look under <strong>Personal</strong> for <strong>Route the next ticket</strong>.</p>
+<p>To start from the beginning of this step, open a <a href="http://127.0.0.1:5742/workflow/new">new blank workflow</a> and choose <strong>… → Import → From file</strong>. Select <code>examples/with-article.json</code> from your project folder. Keep the original workflow separate. The new copy starts with T102. Use the ticket for this step before running it.</p>
+</details><details><summary>How to replace a ticket and read the result</summary><ol>
+<li>Double-click <strong>Ticket</strong>. Click inside the editable <strong>JSON</strong> box under <strong>Parameters</strong>. Select everything inside that box and paste one complete ticket, including both braces.</li>
+<li>Close the panel with <strong>×</strong>. Select <strong>Execute</strong> at the bottom of the canvas so the entire workflow runs. If a review form opens, submit your decision.</li>
+<li>Double-click <strong>Receipt</strong>. Read <strong>Output → JSON</strong> on the right. Check the ticket ID before recording the queue and reason or decision. Close with <strong>×</strong> before the next test.</li>
+</ol>
+</details><h2 id="compare-every-claim">Compare every claim</h2>
+<p><strong>Test 1 · A simulated refund promise.</strong> In <strong>Ticket</strong>, replace the previous record with the one below. <code>review: true</code> means a worker is ready to read the draft. <code>&quot;refund&quot;</code> selects a deliberate error that uses no gateway requests in either mode.</p>
+<div class="codebox"><div class="bar"><strong>Ticket · T101 · refund example · JSON</strong></div><pre><code>{
+  &quot;ticket_id&quot;: &quot;T101&quot;,
+  &quot;message&quot;: &quot;My print job says Paused. How do I resume it?&quot;,
+  &quot;exam_blocked&quot;: false,
+  &quot;attempts&quot;: 0,
+  &quot;example&quot;: &quot;refund&quot;,
+  &quot;review&quot;: true
+}</code></pre></div><p>Close <strong>Ticket</strong> and select <strong>Execute</strong>. The box labeled <strong>Read now?</strong> checks that a person is available and a draft exists. When <strong>Source check</strong> opens a form, the workflow pauses. Keep both tabs open while you compare the draft with the handbook.</p>
+<figure><a class="zoom" href="../../refund-form.webp"><img src="../../refund-form.webp" alt="The local form shows T101, passage P17, a draft promising a refund and a required decision list."></a><figcaption>The editor waits until you select hold or keep and submit the form. Select the image to enlarge it.</figcaption></figure><div class="example"><b>Handbook P17</b><p>Select your own paused job and choose Resume. If it pauses again, record the job number for staff.</p>
+</div><div class="example"><b>Simulated draft</b><p>Select your paused job and choose Resume. Your print credit will be refunded automatically.</p>
+</div><p>Check one sentence at a time. Can you point to words in P17 that support each sentence? If either sentence makes a promise P17 does not make, choose <strong>hold</strong>. Write a corrected draft in your notes, then open the explanation.</p>
+<details><summary>Why hold this draft?</summary><p>P17 explains how to resume the job. It makes no refund promise. The draft also left out what to do if the job pauses again. A supported reply is “Select your paused job and choose Resume. If it pauses again, record the job number for staff.”</p>
+</details><ol>
+<li>In the form’s <strong>decision</strong> list, select <strong>hold</strong> and choose <strong>Submit</strong>.</li>
+<li>Return to the editor. <strong>Record review</strong> attaches your decision to the draft. Open <strong>Receipt → Output → JSON</strong>. Check for <code>decision</code> equal to <code>held</code> and <code>sent</code> equal to <code>false</code>.</li>
+</ol>
+<h2 id="try-a-supported-revision">Try a supported revision</h2>
+<p><strong>Test 2 · A normal draft.</strong> Close <strong>Receipt</strong> and reopen <strong>Ticket</strong>. Keep <code>review</code> true. Change only <code>&quot;example&quot;: &quot;refund&quot;</code> to <code>&quot;example&quot;: &quot;normal&quot;</code>. Close the panel and click <strong>Execute</strong> again. The bridge can reuse the response from step 4. Compare the actual draft on your form with P17.</p>
+<div class="output"><b>Saved draft from P17</b><pre><code>Select your paused job and choose Resume. If it pauses again, record the job number for staff.</code></pre></div><p>Choose <strong>keep → Submit</strong> if the draft follows P17, including the instruction for a second pause. Otherwise choose <strong>hold → Submit</strong> and note what went wrong. Return to the editor and read the new receipt.</p>
+<div class="table" role="region" aria-label="Table. Scroll horizontally if needed." tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Form choice</th>
+<th scope="col">Receipt decision</th>
+<th scope="col">What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hold</td>
+<td><code>held</code></td>
+<td>A worker needs to correct the draft.</td>
+</tr>
+<tr>
+<td>keep</td>
+<td><code>kept for staff</code></td>
+<td>A worker can use the draft later.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both decisions leave the queue at <code>draft review</code> and <code>sent</code> at <code>false</code>. There is no delivery step.</p>
+<details><summary>Something went wrong</summary><p>If the form never opens, check <strong>Draft → Output</strong> for text and <code>review</code> equal to the unquoted value <code>true</code>. If the editor is waiting and the browser blocked the tab, stop that execution, allow pop-ups for <code>127.0.0.1:5742</code> and try again. Never paste a key into the form.</p>
+</details><div class="example"><b>Before you continue</b><p>Keep the unsupported sentence and your correction. Which words from P17 justify your revision? In step 6 you’ll decide what to do when a student already tried this advice.</p>
+</div><div class="pager"><a href="../article/index.html">← Find a source</a><a rel="next" class="next" href="../policy/index.html">Next · Change a desk rule →</a></div></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status</a><a href="#main">Back to top ↑</a></footer></body></html>
