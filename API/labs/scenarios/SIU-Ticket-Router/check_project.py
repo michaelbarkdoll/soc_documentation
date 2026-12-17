@@ -41,7 +41,13 @@ def check(doc):
             return "Check the node type, credentials and enabled state for " + name
         options = node["parameters"]
         if name == "Needs staff?":
-            rule = options["conditions"]["conditions"][0]["leftValue"]
+            conditions = options["conditions"]["conditions"]
+            if len(conditions) != 1:
+                return "Keep just one condition in Needs staff? as shown in step 6."
+            operator = conditions[0].get("operator") or {}
+            if operator.get("type") != "boolean" or operator.get("operation") != "true":
+                return "In Needs staff?, set the comparison to Boolean → is true. Rerun the four tests and export again."
+            rule = conditions[0]["leftValue"]
             if "".join(rule.split()) != "={{$json.exam_blocked!==false||$json.attempts>=1}}":
                 return "Revisit the rule in step 6."
         elif name == "Handbook":

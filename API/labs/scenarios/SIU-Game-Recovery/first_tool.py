@@ -36,4 +36,8 @@ if __name__ == "__main__":
         with tracing_context(enabled=False), Lab() as lab:
             inspect(lab, args.replay)
     except Exception as error:
+        if args.replay:
+            if isinstance(error, ValueError):
+                raise SystemExit("No saved match. Check both edited lines in first_tool.py against step 2, including punctuation.") from None
+            raise SystemExit("Replay stopped locally. Check sandbox.py and the project files in step 2.") from None
         raise SystemExit(failure(error)) from None

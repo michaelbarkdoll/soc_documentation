@@ -95,7 +95,7 @@ function runPractice(render) {
 runPractice(({kind,el,value,checked,show,action})=>{
   if(kind==="assistant"){
     if(action==="example") el("ask").value=value("example");
-    const norm=s=>s.trim().toLowerCase().replace(/\?$/,"").split(/\s+/).join(" ");
+    const norm=s=>s.trim().toLowerCase().replace(/\?$/,"").trim().split(/\s+/).join(" ");
     const match=campusCards.find(c=>c.active&&c.questions.some(q=>norm(q)===norm(value("ask"))));
     if(match) show("Supported by "+match.id,match.text+" ["+match.id+"]");
     else show("No reviewed match","I don’t have a source for that question. Please check with library staff.");

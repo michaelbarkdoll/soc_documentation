@@ -35,6 +35,21 @@ def main():
     require(saved == first, "the selected adapter. Save it with adapt.py before testing.")
     require(model.predict(model.DEMO, saved) == "Accounts" and
             model.predict(model.DEMO) == "Printing", "turning the adapter on and off.")
+    # Exercise the student's actual training path. Intercept save so the
+    # checker can examine the choice without replacing the student's file.
+    training = StringIO()
+    with patch.object(sys, "argv", ["adapt.py"]), redirect_stdout(training), \
+         patch.object(model, "save") as save, patch.object(model, "load", wraps=model.load) as load, \
+         patch.object(model, "predict", wraps=model.predict) as predict:
+        adapt.main()
+    require(save.call_count == 1 and save.call_args.args == (first,) and load.called,
+            "the save and reload lines in Step 6. Save the chosen adapter, then load it.")
+    lines = training.getvalue().splitlines()
+    require("Same factors | True" in lines and "Loaded | Accounts" in lines,
+            "the Step 6 comparison. Predict with the adapter you just loaded.")
+    calls = [c.args for c in predict.call_args_list if c.args and c.args[0] == model.DEMO]
+    require(calls[-2:] == [(model.DEMO, saved), (model.DEMO,)] and "Off | Printing" in lines,
+            "the Off line in Step 6. Use model.predict(model.DEMO) without the adapter.")
     for bad in (["--Test"], ["--tset"], ["--test", "extra"]):
         with patch.object(sys, "argv", ["adapt.py", *bad]), redirect_stdout(StringIO()), \
              patch.object(model, "train") as train, patch.object(model, "save") as save, \

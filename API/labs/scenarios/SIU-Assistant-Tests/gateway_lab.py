@@ -1,4 +1,4 @@
-"""Compare two prompts. Run with saved examples first, then add --live for SIU."""
+"""Compare two prompts. Choose saved examples (no flag) or live SIU requests (--live)."""
 
 from gateway import run_experiment
 
