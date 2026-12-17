@@ -4,7 +4,7 @@
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Serve a model · SIU MLOps Labs</title>
 <link rel="stylesheet" href="../guide/site.css?v=ee1b48ff65">
-<script defer src="../guide/guide.js?v=ae0f77ae9d"></script><link rel="stylesheet" href="../guide/sim.css?v=a2d0c1a5f0"><script src="../guide/sim.js?v=64fd0a62c6" defer></script></head>
+<script defer src="../guide/guide.js?v=3859a24a72"></script><link rel="stylesheet" href="../guide/sim.css?v=a2d0c1a5f0"><script src="../guide/sim.js?v=01676dae2c" defer></script></head>
 <body id="top"><a class="skip" href="#main">Skip to lesson</a>
 <header><div class="banner"><b>SIU</b><span>School of Computing</span><a href="../">MLOps Labs</a></div></header>
 <nav class="trail" aria-label="Breadcrumb"><ol><li><a href="https://www2.cs.siu.edu/~mbarkdoll/ai-labs/"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.4v-5.2H8.4V18H4V9.6l-1.4 1.3Z"/></svg><span>All lab series</span></a></li><li><a href="../"><span>MLOps series home</span></a></li><li><a href="#start">Scenario 1</a></li><li id="current" aria-current="page">Time the first answer</li></ol></nav>
@@ -81,13 +81,13 @@ python3.12 --version</code></pre>
 <h2>Run the local benchmark</h2><p><strong>Terminal A</strong> · A benchmark times a repeatable task. Run this one directly in Python. Leave the server stopped for now.</p>
 <pre><code class="language-text">python lab.py
 </code></pre>
-<p>Look for <code>Topic: library</code>, a 4 pm closing time and <code>correct 600/600</code>. Write down <code>Load and fit</code>, <code>first prediction</code> and <code>warm group</code>. Each prediction includes both choosing a topic and looking up its reply. The timer measures those two actions together. Your times will vary.</p>
+<p>Look for <code>Topic: library</code>, a 4 pm closing time and <code>correct 600/600</code>. Each prediction includes choosing a topic and looking up its reply. The timer measures those actions together. Your times will vary.</p>
 <ul>
-<li><strong>Cold total</strong> includes reading the model file, building the word counts and answering once. The timer starts inside the Python process, after imports.</li>
+<li><strong>Cold total</strong> adds <code>Load and fit</code> to <code>first prediction</code>. That covers reading the model file, building the word counts and answering the library question once. Timing starts after Python imports the modules.</li>
 <li><strong>Warm group</strong> measures 600 predictions with the same loaded classifier. The six questions in <code>workload.json</code> repeat 100 times. A seed is a starting value for a shuffle. Reusing seed 42 gives the same question order each run.</li>
-<li><strong>Mean</strong> is warm group time divided by 600. These are local model measurements without HTTP or queue time.</li>
+<li><strong>Mean</strong> is <code>warm group</code> divided by 600. It estimates the time for one warm answer across that mix of questions.</li>
 </ul>
-<p>The six examples deliberately cover the classroom directory. Repeating them improves timing precision but gives no new evidence about unfamiliar questions.</p>
+<p>For your comparison, record <code>Cold total</code> and <code>mean</code> in milliseconds. Keep <code>warm group</code> separately to calculate predictions per second in Step 4. These local times exclude the queue and HTTP. Repeating six questions improves timing precision but tells us little about unfamiliar questions.</p>
 <details><summary>Stuck? Check the folder, installation or request</summary>
     <h3>Python cannot open lab.py</h3>
     <p>You may be inside a ZIP or one level above the project. Return to Step 2 and open a terminal in the folder where you see both lab.py and requirements.txt. Check the filename if your editor added .txt.</p>
@@ -214,7 +214,7 @@ if __name__ == &quot;__main__&quot;:
 <pre><code class="language-python">def warm_rate(count, warm_ms, load_ms):
     return 1000 * count / warm_ms
 </code></pre>
-<p>Ten divided by 0.2 gives 50 calls per second. The factor of 1,000 converts the millisecond interval to seconds. We still record <code>load_ms</code> separately.</p>
+<p>Ten divided by 0.2 gives 50 calls per second. The factor of 1,000 converts the millisecond interval to seconds. Try the same calculation with your Step 2 numbers. Divide 600 by your warm group time in seconds.</p>
 <details><summary>Compare the complete reference after trying your edit</summary><pre data-label="solution.py"><code>&quot;&quot;&quot;Worked example | Measure warm throughput separately from loading.&quot;&quot;&quot;
 import argparse
 from bench import cpu_trial
@@ -244,7 +244,8 @@ python lab.py
 python lab.py --version v2
 </code></pre>
 <p>Look for <code>PASS</code>. The checker uses fixed numbers because real clocks vary. If it fails, check your units and make sure you left load time out of the denominator. Run <code>python check_project.py --solution</code> to check the supplied reference.</p>
-<p>Compare the two runs. Expect v1 to pass 600 of 600 and v2 to pass 500. Both classify the first question as <code>library</code>. Version v2 incorrectly answers 8 pm. The library question appears 100 times, which explains all 100 errors. Inspect <code>versions</code> in <code>model.json</code>. The release changed the answer lookup. Better throughput cannot repair this regression, a behavior that got worse after a change.</p>
+<p>Compare the topic and answer in both runs. Expect v1 to pass 600 of 600 and v2 to pass 500. Both classify the first question as <code>library</code>. Why did the reply change?</p>
+<p>Open <code>workload.json</code> and find <code>R01</code>. Its answer gives the original 4 pm closing time. Now find <code>versions</code> in <code>model.json</code>. The empty braces <code>{}</code> for v1 mean “keep the original answers.” The v2 entry replaces just the library answer with 8 pm. That question appears 100 times in the warm group, explaining all 100 errors. This is a <strong>regression</strong>, a behavior that got worse after a change.</p>
 <details><summary>Stuck? Check the folder, installation or request</summary>
     <h3>Python cannot open lab.py</h3>
     <p>You may be inside a ZIP or one level above the project. Return to Step 2 and open a terminal in the folder where you see both lab.py and requirements.txt. Check the filename if your editor added .txt.</p>
@@ -280,7 +281,7 @@ python lab.py --version v2
             <div class="path"><strong data-name>Offline local Browser</strong><a href="#choose">Change path</a></div><details><summary>Quick reference · CPU, models and backends</summary><p><b>CPU and model</b> · The CPU is the main processor in your computer. It runs a small program that learned how words relate to topics.</p><p><b>Classifier</b> · A model that picks a label, such as library. The application uses the label to select the actual sentence.</p><p><b>Backend and gateway</b> · A backend does the work behind a request. The SIU gateway gives authorized clients access to a remote model. The saved example plays back one earlier reply.</p></details>
             <div data-for="browser"><p class="lead">Someone wants to use a saved reply as a remote speed test. Write a three-row comparison that separates observed history from simulated times. Note what a fair future experiment would have to hold fixed.</p><div class="task"><strong>Try it below</strong><p>Select Reset. Under Run, compare CPU · cold, CPU · warm and Saved SIU example. Record each answer, time and what the clock includes. What would make a future comparison fair?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Worked answer · Compare after you try</summary><p>CPU cold gives 4 pm in 140 simulated ms including loading. Warm gives 4 pm in 20 simulated ms. The 799 ms tutor reply was one earlier remote round trip. A fair study would need matched tasks, timing boundaries and repeated trials on an isolated fixture.</p><p class="muted">If your result differs, check the selected request and units. Use Reset to restore the opening state and repeat the changes in order.</p></details></div><div data-for="code"><p class="muted">Use your extracted Scenario 1 folder and the terminal from <a href="#windows-2" data-step="2">Step 2</a>.</p><p>For this Python exercise, a fictional generator waits one second and then emits 60 tokens over three seconds. Predict the rate with and without that initial wait.</p>
 <p>Generation alone gives 60 ÷ 3 = 20 tokens/s. Including the wait gives 60 ÷ 4 = 15 tokens/s. Browser practice uses a different example with 40 tokens, two seconds of generation and half a second of waiting. It gives 20 and 16 tokens/s respectively. Both examples use invented numbers. The saved SIU total cannot tell us the output rate.</p>
-<p>Keep your cold and warm measurements, both accuracy counts and the reason the captured result cannot supply output tokens per second. Next you will package a known release so another student can repeat your tests.</p>
+<p>Keep your comparison of one cold start (<code>Cold total</code>) with one average warm answer (<code>mean</code>), both accuracy counts and the reason the saved result cannot supply output tokens per second. Next you will package a known release so another student can repeat your tests.</p>
 </div><details><summary>Copy a blank results table</summary><p>Paste these column headings into your own notes. Add a row for each setting you try. Label simulated and locally measured data separately.</p><pre data-label="Notes"><code>Backend | What the timer covers | Duration (ms) | Answer | Correct?</code></pre></details><div class="note"><strong>Evidence to keep</strong><p>A cold and warm comparison, a token-rate calculation and one limit of the saved tutor example. Label simulated values and measured local results separately.</p><p>Next, package your working model so a classmate can rebuild it.</p></div><p><a href="https://scikit-learn.org/stable/modules/naive_bayes.html">Read more about Naive Bayes</a> in the official documentation.</p><div class="pager"><a href="#browser-6" data-step="6">← Step 6</a><a class="action" href="../scenario-2/">Scenario 2 · Reproducible builds →</a></div></article></main></div>
 <footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://www2.cs.siu.edu/~mbarkdoll/ai-labs/">All lab series</a><a href="../">MLOps series home</a>
 <a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="#top">Back to top ↑</a></footer></body></html>

@@ -39,12 +39,20 @@ for(const button of question.querySelectorAll('button')) button.addEventListener
   question.querySelector('[role=status]').textContent=ok?'Correct. '+question.dataset.answer:'Try once more. '+button.dataset.hint;
 });
 const commands=all('main code').filter(el=>!el.closest('details pre[data-label$=".py"]')).map(el=>[el,el.textContent]).filter(([,text])=>/(?<![\w./\\])python (?=[a-z_]+\.py\b|-m )/m.test(text));
+// Scrolling must not replace the step a student can bookmark or reload.
+for (const link of all('a[href="#top"],a[href="#main"]')) {
+  link.addEventListener('click',event=>{
+    if(event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+    event.preventDefault();
+    revisit(first(link.hash));
+  });
+}
 let mode='browser', step=1;
 function go(oldPage){
   const hash=location.hash.slice(1);
   const m=hash.match(/^(browser|windows|wsl|alma|macos)-([1-7])$/);
-  if (!m && hash && !['start','choose','top','main'].includes(hash))return;
-  if (hash==='top'||hash==='main')return;
+  // Legacy anchors still need a single visible lesson on a fresh page.
+  if (oldPage && !m && hash && !['start','choose'].includes(hash))return;
   step=m?Number(m[2]):1;
   mode=m?m[1]:'browser';
   const python=mode==='windows'?'.\\.venv\\Scripts\\python.exe':'.venv/bin/python';
@@ -70,7 +78,9 @@ function go(oldPage){
     const name=page.querySelector('[data-name]');
     if(name)name.textContent=mode==='browser'?'Browser practice · No key needed':names[mode]+' · Python project';
   }
-  if(oldPage || hash){
+  if(!oldPage && (hash==='top'||hash==='main')){
+    revisit(first('#'+hash));
+  } else if(oldPage || hash){
     const target=hash==='choose'?first('#choose'):page.querySelector('h1');
     target.focus({preventScroll:true});
     if(hash==='choose')target.scrollIntoView({block:'start'});

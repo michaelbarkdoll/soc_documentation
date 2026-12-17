@@ -202,7 +202,8 @@
   const strip=(...parts)=>'<div class="sm-strip">'+parts.map(([label,value])=>panel(label,metric(value))).join('')+'</div>';
   const chip=(label,value,marked=false)=>'<div class="sm-chip'+(marked?' sm-marked':'')+'"><span>'+label+'</span>'+value+'</div>';
   const chips=items=>'<div class="sm-records">'+items.join('')+'</div>';
-  const answer=(key,version)=>model.versions[version][questions[key].label]||questions[key].answer;
+  const lookup=(topic,version)=>model.versions[version][topic]||questions.find(q=>q.label===topic)?.answer||'No matching answer.';
+  const answer=(key,version)=>lookup(questions[key].label,version);
   const inspect=(size=5,start=0,prefix='R')=>select('inspect','Request',series(size,i=>id(i,prefix)))
     .replace('value="'+start+'"','value="'+start+'" selected');
   const next=()=>action('next','Next request');
@@ -316,7 +317,7 @@
               note('Compare rates only after choosing the same start and stop points.'));
         }
         const k=val('topic'), q=questions[k], version=choose('version'), topic=classify(q.question);
-        const prediction=answer(questions.findIndex(item=>item.label===topic),version);
+        const prediction=lookup(topic,version);
         const correct=topic===q.label&&prediction===q.answer;
         return result(correct?'Answer matches the reference':'Correct topic, wrong answer',
           correct?'The classifier picks a topic. The application uses it to select an answer from the directory.':'Compare the model versions. The label stays the same while the versioned answer table changes.',!correct)+
@@ -342,11 +343,12 @@
           const version=choose('version'), file=!val('file');
           return {version,pkg,file,label:'campus-'+version+'-'+pkg.at(-1)+(file?'':'-incomplete')};
         };
-        const plan=mint();
         if(['build','rebuild'].includes(event)){
-          builds.push(plan);
+          builds.push(mint());
           phase='Loading';
         }
+        // Floating can select a different package for the very next build.
+        const plan=mint();
         const last=builds.at(-1), first=builds[0];
         if(event==='load'&&phase==='Loading'){
           phase=last.file?'Ready':'Missing model';
@@ -356,7 +358,7 @@
         const changed=first&&first.label!==last.label;
         const hint=event==='load'&&!alive?'Build and start first.':
           ({Stopped:'No process is listening. Build and start creates a local process.',
-            Loading:'The process answers its health probe. Select Finish loading to check whether it can serve questions.',
+            Loading:'The process answers its health probe. Select Finish loading before rebuilding so you can compare both readiness checks.',
             Ready:'The model loaded. Check its answers separately before releasing.',
             'Missing model':'Set Model file to Included, choose Clean rebuild, then Finish loading.'})[phase];
         const manifest=x=>x?row('Build label',code(x.label))+row('Dependency',x.pkg)+
@@ -561,14 +563,19 @@
     if(queue95>queueLimit)flags.push('queue');
     return {rows,n,correct,failures,p95,queue95,flags,quality:pct(correct,n),errors:pct(failures,n)};
   }
+  // The trial replays a small fixed set. Classify each distinct question with
+  // the same model as Scenario 1, then look up its answer in the selected release.
+  const predictedTopics=n>=7?questions.map(q=>classify(q.question)):[];
   function trial(seed,version,rush=false,workers=2,fault='answer',queueLimit=50) {
     const duration=fault==='slow'?320:35;
     const rows=orders[seed].map((caseNumber,i)=>{
       const k=caseNumber-1;
       const failed=fault==='errors'&&[1,11].includes(i);
       const wait=rush?Math.floor((i%5)/workers)*duration:0;
-      const reply=failed?'HTTP 503':answer(k,fault==='answer'?version:'v1');
-      return {i,k,failed,wait,total:wait+duration,reply,correct:!failed&&reply===questions[k].answer};
+      const topic=failed?null:predictedTopics[k];
+      const reply=failed?'HTTP 503':lookup(topic,fault==='answer'?version:'v1');
+      const correct=!failed&&topic===questions[k].label&&reply===questions[k].answer;
+      return {i,k,failed,wait,total:wait+duration,topic,reply,correct};
     });
     return {...summarize(rows,queueLimit),seed,version,rush,workers};
   }
@@ -584,10 +591,15 @@
   }
   const seedMenu=()=>select('seed','Workload seed',['42','77']);
   const browse=()=>inspect(20,1,'L');
-  function sample(t,event){
+  function sample(t,event,canary=false){
     const i=advance(event),r=t.rows[i];
-    return panel('Request '+id(i,'L')+' · '+t.version,
-      row('Question '+id(r.k),questions[r.k].question)+row('Expected',questions[r.k].answer)+row('Actual',r.reply)+
+    const name='Request '+id(i,'L')+' · '+t.version;
+    const scope=canary?row(name,i<5?'Included in the canary and the full test.':'Outside the canary. Count this result only in the full test.')+
+      note('Only L01 through L05 count toward the canary score. The Request menu lets you inspect all 20 candidate results.'):'';
+    return panel(canary?'Full v2 test · all 20 requests':name,scope+
+      row('Question '+id(r.k),questions[r.k].question)+
+      (n===9?row('Predicted topic',r.topic)+row('Answer directory',t.version):'')+
+      row('Expected',questions[r.k].answer)+row('Actual',r.reply)+
       row('Decision',test(r.correct,'Match',r.failed?'Service error':'Wrong answer'))+
       row('Time',r.wait+' ms queue + '+(r.total-r.wait)+' ms service = '+r.total+' ms')+
       note('Seed '+t.seed+' · L numbers identify requests. R numbers identify the five questions repeated four times each.')+
@@ -600,6 +612,7 @@
     const r=t.rows[index], q=questions[r.k];
     return [
       phase+' · '+t.version+' · '+id(r.i,'L')+' · '+q.id+' · '+q.question,
+      ...(n===9?['Predicted topic · '+r.topic,'Answer directory · '+t.version]:[]),
       'Expected · '+q.answer,
       'Actual · '+r.reply,
       'Time · '+r.wait+' ms queue + '+(r.total-r.wait)+' ms service = '+r.total+' ms',
@@ -668,7 +681,7 @@
             row('Traffic during canary','v1 75% · v2 25%')+row('Correct',first.correct+'/5 · '+first.quality)+
             row('Failed requests',failedIDs(first))+row('p95',first.p95+' ms')):'')+
           (phase==='Verified'?panel('Verified · v1',gateList(base)):'')+
-          sample(restored?base:full,event);
+          sample(restored?base:full,event,phase==='Canary');
       });
   }
 
@@ -725,8 +738,8 @@
           'Choose your Workload seed, then select Start service. If you opened a later step, run the earlier stages here first.',
           'Both probes passed. Select Run baseline to measure v1.',
           'Select Introduce fault to compare v2 on the same schedule and then add a rush.',
-          'Check the first failed ID under Same workload. Compare Expected and Actual in its Request panel before you select Roll back.',
-          'The original answers returned. Select Verify recovery to check the burst with two workers.',
+          'Find the first failed ID under Same workload. Record its predicted topic, answer directory, expected and actual replies before Roll back.',
+          'Check the same request again. Did the predicted topic or the reply change? Select Verify recovery with two workers.',
           'The service has four workers. Select Verify recovery to retest the original burst.',
           'Quality, capacity and error checks passed. Choose Stop service, then copy the Rehearsal report.',
           'The service is offline. Copy your Rehearsal report before choosing Reset to begin another run.'
@@ -747,13 +760,19 @@
           record('Incident','v2',true,2);
           input('inspect').selectedIndex=comparison.rows.findIndex(r=>!r.correct);
         }else if(event==='rollback'){stage=4;record('Rollback','v1',true,2);}
-        else if(event==='capacity'){stage=5;record('More capacity','v1',true,4);}
-        else if(event==='verify'){
+        else if(event==='capacity'){
+          if(!errors.length){
+            problem='First select Verify recovery with two workers. Save the failed result under Early check in the report, then select Add capacity.';
+          }else{
+            stage=5;
+            record('More capacity','v1',true,4);
+          }
+        }else if(event==='verify'){
           const retest=trial(seed,'v1',true,stage===4?2:4);
           const sameAnswers=retest.rows.every((r,i)=>r.k===rows[0].t.rows[i].k&&r.reply===rows[0].t.rows[i].reply);
           if(!retest.flags.length&&sameAnswers&&retest.n===20)stage=6;
           else {
-            problem='Queue p95 is '+retest.queue95+' ms. The original limit is 50 ms. Select Add capacity, then Verify recovery again.';
+            problem='Queue p95 is '+retest.queue95+' ms. The original limit is 50 ms. Save this warning, then select Add capacity and Verify recovery again.';
             if(!errors.includes(problem))errors.push(problem);
           }
         }else if(event==='stop')stage=7;
