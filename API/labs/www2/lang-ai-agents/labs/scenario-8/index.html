@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Coordinate a team of specialists · SIU AI Agents Labs</title>
+<link rel="stylesheet" href="../guide/site.css?v=dbde0f086c">
+<script defer src="../guide/guide.js?v=c36bb2b284"></script><link rel="stylesheet" href="../guide/sim.css?v=a92c1a2031"><script src="../guide/sim.js?v=03326e4939" defer></script><noscript><style>
+.shell{display:block}aside,.mobile,.pager,.path,.jump-start,.trail,article:not([data-page="2"]),[data-page="2"]>:not([data-for="code"]),[data-page="2"]>[data-for="code"]>:not(.setup){display:none!important}
+.setup pre,.setup code{white-space:pre-wrap;overflow-wrap:anywhere}.setup [data-os]{display:none}.setup [data-os]:target{display:block;scroll-margin-top:1rem}
+</style></noscript></head>
+<body id="top"><a class="skip" href="#main">Skip to lesson</a>
+<header tabindex="-1"><div class="banner"><b>SIU</b><span>School of Computing</span><a href="../">AI Agents Labs</a></div></header>
+<nav class="trail" aria-label="Breadcrumb"><ol><li><a href="https://www2.cs.siu.edu/~mbarkdoll/ai-labs/"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.4v-5.2H8.4V18H4V9.6l-1.4 1.3Z"/></svg><span>All lab series</span></a></li><li><a href="../"><span>AI agents series home</span></a></li><li><a href="#start" data-start>Scenario 8</a></li><li id="current" aria-current="page">Split a mixed request</li></ol></nav>
+<div class="shell"><aside><div class="eyebrow">Scenario 8</div><b>Multi-agent systems</b><nav aria-label="Student guide"><ol><li><a href="#start" data-step="1"><i>1</i> <span data-lesson>Split a mixed request</span></a></li><li><a href="#choose" data-step="2"><i>2</i> <span data-lesson>Track shared work</span></a></li><li><a href="#choose" data-step="3"><i>3</i> <span data-lesson>Define responsibilities</span></a></li><li><a href="#choose" data-step="4"><i>4</i> <span data-lesson>Set an execution budget</span></a></li><li><a href="#choose" data-step="5"><i>5</i> <span data-lesson>Detect a loop</span></a></li><li><a href="#choose" data-step="6"><i>6</i> <span data-lesson>Recover gracefully</span></a></li><li><a href="#choose" data-step="7"><i>7</i> <span data-lesson>Challenge the supervisor</span></a></li></ol></nav><div class="links"><strong>Project</strong><a data-change href="#choose">Choose your environment</a><a download href="SIU-Agents-8.zip">Download project ZIP</a><a href="https://docs.langchain.com/oss/python/langchain/multi-agent">Multi-agent patterns ↗</a></div><div class="links"><strong>Gateway resources</strong><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">AI Gateway Labs · Beginner</a><a href="https://forms.cloud.microsoft/r/z0SNBATP6j">Request API access</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status and load</a></div></aside>
+<main id="main" tabindex="-1"><details class="mobile"><summary><span id="count">Step 1 of 7</span> · Show steps</summary><nav aria-label="Quick navigation"><ol><li><a href="#start" data-step="1"><i>1</i> <span data-lesson>Split a mixed request</span></a></li><li><a href="#choose" data-step="2"><i>2</i> <span data-lesson>Track shared work</span></a></li><li><a href="#choose" data-step="3"><i>3</i> <span data-lesson>Define responsibilities</span></a></li><li><a href="#choose" data-step="4"><i>4</i> <span data-lesson>Set an execution budget</span></a></li><li><a href="#choose" data-step="5"><i>5</i> <span data-lesson>Detect a loop</span></a></li><li><a href="#choose" data-step="6"><i>6</i> <span data-lesson>Recover gracefully</span></a></li><li><a href="#choose" data-step="7"><i>7</i> <span data-lesson>Challenge the supervisor</span></a></li></ol></nav><div class="links"><strong>Project</strong><a data-change href="#choose">Choose your environment</a><a download href="SIU-Agents-8.zip">Download project ZIP</a><a href="https://docs.langchain.com/oss/python/langchain/multi-agent">Multi-agent patterns ↗</a></div></details>
+<article data-page="1" data-browser="Split a mixed request" data-code="Split a mixed request"><div class="eyebrow">Scenario 8 · Multi-agent systems<span>Step 1 of 7 · Shared introduction</span></div><h1 tabindex="-1">Coordinate a team of specialists</h1>
+            <p class="lead">A student asks where advising is and when the library closes Saturday. Each specialist has a limited job. A supervisor, the part of the program that assigns work, must keep track of which parts still need answers.</p><p><b>Your goal</b> · Split a question between two specialists and keep them from repeating the same work.</p>
+            <p class="muted">Start with the example in your browser. The campus records are fictional. At the end of this step, choose browser practice or the Python project (2 hr 30 min plus setup).</p>
+            <div class="quiz" data-answer="Finishing one task is progress. The second question still needs its own evidence." data-hint="Count the questions that are still unanswered.">
+    <div class="eyebrow">Make a prediction</div><h2>When can the supervisor give a complete answer?</h2><button type="button" aria-pressed="false" data-right="0">After the first specialist replies</button><button type="button" aria-pressed="false" data-right="0">Once the same agent runs twice</button><button type="button" aria-pressed="false" data-right="1">When both parts have evidence</button><div role="status"></div>
+    <noscript>Finishing one task is progress. The second question still needs its own evidence.</noscript></div><details><summary>What is a handoff?</summary><p>A supervisor chooses who should handle one part of the question. Sending it to a specialist counts as one handoff. Record what came back and cross that task off the list before choosing again.</p></details><a data-selected hidden href="#choose"></a>
+            <div class="task"><strong>Try it below</strong><p>Read the student request. Predict how many specialists it needs. Choose Next handoff once. Which part is still unfinished?</p></div><div class="experiment"><section id="sim" data-scenario="8"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Advising returned Cedar Hall 102 [A1]. Unfinished still says Saturday hours. You need one more specialist, Library. In Step 2, reset and click Next handoff twice to see both answers.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
+
+<p>For Python, choose your computer. On Windows, choose <strong>Windows 11</strong> for PowerShell. Choose <strong>AlmaLinux 9 in WSL 2</strong> if you run Linux inside Windows. To keep practicing in the simulator, choose <strong>Offline local Browser</strong>. You can switch later with <strong>Change environment</strong>.</p>
+<p data-resume hidden>Changing paths keeps the step number. The simulator and Python have different tasks. If you’re starting Python now, choose your computer, then open Step 2 and work forward. Browser changes do not edit the Python files.</p>
+<ul class="choices"><li><a data-choice="windows" href="#windows-2">Windows 11</a></li><li><a data-choice="wsl" href="#wsl-2">AlmaLinux 9 in WSL 2</a></li><li><a data-choice="alma" href="#alma-2">AlmaLinux 9 desktop</a></li><li><a data-choice="macos" href="#macos-2">macOS</a></li><li><a data-choice="browser" href="#browser-2">Offline local Browser</a></li></ul>
+<p class="muted">To reopen this lesson without internet access, <a download href="SIU-Agents-8.zip">download Scenario 8</a>, extract the ZIP and open <strong>START-HERE.html</strong>. Choosing the simulator alone does not save a copy.</p>
+            </article><article data-page="2" data-browser="Track shared work" data-code="Set up and start"><div class="eyebrow">Scenario 8 · Multi-agent systems<span>Step 2 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Track shared work</span><span data-for="code">Set up and start</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">A handoff sends a task to a specialist. Keep the requested parts, completed parts and results in shared state. A supervisor should choose a pending task, pass only the necessary context and record the result before the next decision.</p><div class="task"><strong>Try it below</strong><p>Select Reset, then Next handoff twice. Read the two returned records. How do they fit together in the combined reply?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Assign pending visits Advising, then Library. The combined reply gives Cedar Hall 102 [A1] and the 4 pm closing time [R2]. The Python starter repeats the first task. You can reproduce that mistake in Step 5.</p></details></div><div data-for="code"><div class="setup"><p class="lead">In this step you’ll set up Python and run the starter. You don’t need an API key. The starter has a mistake for you to find.</p>
+    <button class="jump-start" type="button">Already set up Scenario 8 with its terminal open? Skip to the exercise ↓</button>
+    <noscript><h1>Scenario 8 · Python setup</h1><p>Enable JavaScript and reload for the quiz, the simulator and step navigation. To work without JavaScript, use the extracted Python project. Select your computer below and type each command in order. After Check your project, open WALKTHROUGH.md in a text editor and continue with Step 2.</p></noscript>
+    <h2>Set up your project</h2><p>Already extracted Scenario 8? Keep working in that folder. Otherwise, download this ZIP and follow the instructions below.</p><p><a class="action" download href="SIU-Agents-8.zip">Download SIU-Agents-8.zip ↓</a></p>
+    <p>Every scenario has its own <code>lab.py</code>, <code>solution.py</code>, <code>check_project.py</code> and <code>requirements.txt</code>. Keep each project in its own folder. Use the folder where you see all four files together.</p>
+    <p>Run each command in order. Wait for the prompt to return before the next one. When available, <strong>Copy</strong> takes every line in a box.</p><noscript><h2>Choose your computer</h2><ul><li><a href="#setup-windows">Windows 11</a></li><li><a href="#setup-macos">macOS</a></li><li><a href="#setup-alma">AlmaLinux 9 desktop</a></li><li><a href="#setup-wsl">AlmaLinux 9 in WSL 2</a></li></ul></noscript><div data-os="windows" id="setup-windows"><noscript><h2>Windows 11</h2></noscript><h3>1. Open the folder in PowerShell</h3>
+    <p>For a new download, right-click the ZIP in File Explorer, choose <strong>Extract All</strong> and select <strong>Extract</strong>. In File Explorer, open the Scenario 8 folder with <code>lab.py</code>. Click its address bar, type <code>powershell</code> and press Enter. PowerShell is the terminal where you run commands. Look for a prompt beginning with <code>PS</code>.</p><pre data-label="PowerShell"><code>Get-Location
+Get-ChildItem -Name
+py -3.14 --version</code></pre>
+    <p>Check the folder path, the four project files and Python 3.14.x. If the last command fails, install the <a href="https://www.python.org/downloads/windows/">Python install manager for Windows</a>. Open a new PowerShell in the project folder, run <code>pymanager install 3.14</code> and check the version again. Use the standard 64-bit build.</p><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="PowerShell"><code>py -3.14 -m venv .venv</code></pre><pre data-label="PowerShell"><code>.\.venv\Scripts\python.exe -m pip install -r requirements.txt</code></pre><pre data-label="PowerShell"><code>.\.venv\Scripts\python.exe -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.\.venv\Scripts\python.exe gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>In File Explorer, make sure <strong>View → Show → File name extensions</strong> is checked. Right-click <code>lab.py</code> and choose <strong>Open with → Notepad</strong> to edit plain text. Save changes with Ctrl+S.</p>
+        <p>When a step asks for a new Python file, start a blank document in Notepad. Use <strong>Save As</strong> in the same folder as <code>lab.py</code>. Select <strong>All files</strong> and UTF-8. Check the full name ends in <code>.py</code>. A file ending in <code>.py.txt</code> needs renaming.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div><div data-os="macos" id="setup-macos"><noscript><h2>macOS</h2></noscript><h3>1. Open your folder in Terminal</h3>
+    <p>For a new download, double-click the ZIP in Finder to expand it. Open Terminal with Spotlight. Type <code>cd</code> followed by a space, drag the folder containing <code>lab.py</code> from Finder into Terminal and press Return. Check your location and Python version.</p><pre data-label="Terminal"><code>pwd
+ls
+python3.14 --version</code></pre>
+    <p>Check the folder path, the four project files and Python 3.14.x. If needed, use a standard Python 3.14 universal installer from <a href="https://www.python.org/downloads/macos/">Python for macOS</a>. Run <strong>Install Certificates.command</strong> in the Python 3.14 Applications folder. Reopen Terminal, repeat the <code>cd</code> and drag step to return to your project, then repeat the checks.</p><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="Terminal"><code>python3.14 -m venv .venv</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip install -r requirements.txt</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.venv/bin/python gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>Open <code>lab.py</code> from the project folder in a plain-text code editor. Save new Python files beside it with the exact <code>.py</code> name and straight quotes. Check that the editor did not add <code>.txt</code>.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div><div data-os="alma" id="setup-alma"><noscript><h2>AlmaLinux 9 desktop</h2></noscript><h3>1. Open a Linux terminal</h3>
+    <p>For a new download, extract the ZIP using Files. Open the folder containing <code>lab.py</code>, right-click empty space and choose <strong>Open in Terminal</strong>. If that option is missing, open Terminal, type <code>cd</code> and a space, drag the project folder into the window and press Enter.</p><pre data-label="Terminal"><code>pwd
+ls
+cat /etc/almalinux-release
+python3.12 --version
+python3.12 -m pip --version</code></pre>
+        <p>Look for <code>lab.py</code> and <code>requirements.txt</code> in the same folder and check that the system is AlmaLinux 9. The last two commands check Python and its package installer, pip. If you see Python 3.12.x and a pip version for Python 3.12, skip the installation below.</p><details><summary>Only if a version check fails</summary><p>Ask your lab administrator for the missing packages or run the following with administrator permission.</p><pre data-label="Terminal"><code>sudo dnf install python3.12 python3.12-pip</code></pre><p>Repeat both version checks before you continue.</p></details><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="Terminal"><code>python3.12 -m venv .venv</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip install -r requirements.txt</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.venv/bin/python gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>Open <code>lab.py</code> from the project folder in a plain-text code editor. Save new Python files beside it with the exact <code>.py</code> name and straight quotes. Check that the editor did not add <code>.txt</code>.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div><div data-os="wsl" id="setup-wsl"><noscript><h2>AlmaLinux 9 in WSL 2</h2></noscript><h3>1. Work inside AlmaLinux</h3>
+    <p>For a new download, right-click the ZIP in File Explorer, choose <strong>Extract All</strong> and select <strong>Extract</strong>. In Windows, open PowerShell from the Start menu. Run this command to list the Linux systems installed in Windows Subsystem for Linux (WSL).</p><pre data-label="PowerShell"><code>wsl --list --verbose</code></pre>
+    <p>Find your AlmaLinux 9 row with VERSION 2. If absent, follow the <a href="https://learn.microsoft.com/en-us/windows/wsl/install">WSL installation guide</a> and <a href="https://wiki.almalinux.org/documentation/wsl.html">AlmaLinux WSL instructions</a> first. <strong>SIU-Alma9-Labs</strong> is an example. Replace it with the name in your NAME column before pressing Enter.</p><pre data-label="PowerShell"><code>wsl -d SIU-Alma9-Labs --cd ~</code></pre>
+    <p>From the Linux prompt run the next two lines. The second opens your Linux home folder in Windows File Explorer.</p><pre data-label="AlmaLinux shell"><code>cd ~
+explorer.exe .</code></pre>
+    <p>First time on this scenario? Create a folder called <strong>SIU-Agents-8</strong> in that window. Copy the contents of your extracted project folder into it, leaving any Windows <code>.venv</code> behind. If you already started this scenario in Linux, reopen your Linux folder and keep your edits. If you used another folder name, substitute it below.</p>
+    <p>Keep the Linux folder open in File Explorer. Close any Windows copy of <code>lab.py</code> in your editor. Return to the same AlmaLinux terminal and run this command there.</p><pre data-label="AlmaLinux shell"><code>cd &quot;$HOME/SIU-Agents-8&quot;</code></pre>
+    <p>Keep using that terminal. In the next check, <code>pwd</code> should show the project inside your Linux home folder. If it starts with <code>/mnt/c/</code>, you are still in the Windows copy.</p><pre data-label="Terminal"><code>pwd
+ls
+cat /etc/almalinux-release
+python3.12 --version
+python3.12 -m pip --version</code></pre>
+        <p>Look for <code>lab.py</code> and <code>requirements.txt</code> in the same folder and check that the system is AlmaLinux 9. The last two commands check Python and its package installer, pip. If you see Python 3.12.x and a pip version for Python 3.12, skip the installation below.</p><details><summary>Only if a version check fails</summary><p>Ask your lab administrator for the missing packages or run the following with administrator permission.</p><pre data-label="Terminal"><code>sudo dnf install python3.12 python3.12-pip</code></pre><p>Repeat both version checks before you continue.</p></details><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="Terminal"><code>python3.12 -m venv .venv</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip install -r requirements.txt</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.venv/bin/python gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>In File Explorer, make sure <strong>View → Show → File name extensions</strong> is checked. Right-click <code>lab.py</code> and choose <strong>Open with → Notepad</strong> to edit plain text. Save changes with Ctrl+S.</p>
+        <p>When a step asks for a new Python file, start a blank document in Notepad. Use <strong>Save As</strong> in the same folder as <code>lab.py</code>. Select <strong>All files</strong> and UTF-8. Check the full name ends in <code>.py</code>. A file ending in <code>.py.txt</code> needs renaming.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div></div><div class="note"><strong>How to follow the commands</strong>
+    <p>A <strong>terminal</strong> runs commands. A <strong>text editor</strong> changes the files. When a block says <strong>Python</strong>, put it in the file named above the block. An <strong>Example</strong> block shows the result to look for.</p>
+    <p>Run terminal commands from your project folder. Wait for the prompt to return before running the next command. Your first run contains a deliberate mistake. You’ll repair it in <code>lab.py</code>. Leave <code>solution.py</code> and <code>check_project.py</code> unchanged.</p></div><h2 tabindex="-1" id="first-run">Count the visits</h2><p>A classmate asks where advising is and when the library closes on Saturday. You need two answers. An advising specialist can find the office. A library specialist can check the hours. The <strong>supervisor</strong> is the function that decides who gets the next turn.</p>
+<p>Run the starter in your terminal.</p>
+<pre><code class="language-text">python lab.py
+</code></pre>
+<p>Expect four visits to advising, a warning beginning with <code>Visit limit reached</code> and repeated copies of the same answer. A1 is the advising record. R2, the library schedule, never appears. Keep this output so you can compare it with your repair.</p>
+<p>The browser starts with a rule that moves on to the library. To reproduce the Python mistake there, select <strong>Advising and hours</strong>, <strong>Repeated assignment</strong> and a budget of 4. Turn <strong>Stop repeats</strong> off and click <strong>Finish run</strong>. Four visits to advising still leave Saturday hours missing.</p>
+<h2>Decide who goes next</h2><p>In <code>lab.py</code>, find <code>next_role</code>. It receives two Python lists. <code>wanted</code> names the specialists the question needs. <code>done</code> records who has already worked on it. These lists are part of the program's <strong>state</strong>, the values that carry information from one step to the next.</p>
+<p>Imagine the first specialist just finished.</p>
+<pre><code class="language-text">wanted = [&quot;advising&quot;, &quot;library&quot;]
+done = [&quot;advising&quot;]
+</code></pre>
+<p>What does <code>wanted[0]</code> return? It still points to advising. The starter never consults <code>done</code>. When both specialists finish, the function should return <code>None</code> to signal that no more visits are needed.</p>
+<details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-1" data-step="1">← Step 1</a><a href="#browser-3" class="action" data-step="3">Step 3 · <span data-lesson>Define responsibilities</span> →</a></div></article><article data-page="3" data-browser="Define responsibilities" data-code="Follow a handoff"><div class="eyebrow">Scenario 8 · Multi-agent systems<span>Step 3 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Define responsibilities</span><span data-for="code">Follow a handoff</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">Specialists can use the same model with different instructions and tools. Here advising, library, technology support and campus information have separate jobs. A specialist can use a simple Python function that always gives the same output for the same input. Check which specialist actually provided each fact.</p><div class="task"><strong>Try it below</strong><p>Select Reset. Choose Technology and course, then Finish run. Identify the specialist and source for each half of the request.</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>IT supplies Birch Hall 210 [T1]. Campus supplies the course record showing that CS205 requires CS101 [C2]. Each fact comes from a different specialist.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 8 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p>A <strong>handoff</strong> is an assignment to a specialist. Try these one at a time. The <code>--case</code> option chooses a saved question.</p>
+<pre><code class="language-text">python lab.py --case support
+python lab.py --case course
+python lab.py --case unknown
+</code></pre>
+<p>The first two runs still repeat. Match <code>IT -&gt; location</code> with T1, the technology office, and <code>campus -&gt; CS205</code> with C2, the course entry. For parking, expect <code>I cannot verify that from this training directory.</code> No specialist covers it, so you should see no visit lines.</p>
+<p>In <code>crew.py</code>, find <code>def topics</code>. It builds <code>wanted</code> by matching words in the question. Which words select a specialist in the first two questions?</p>
+<p>Open <code>crew.py</code> and search for <code>def assemble</code>. Near the end of this function, LangGraph connects several small functions. Each function is a <strong>node</strong>. An <strong>edge</strong> says which node runs next. The supervisor chooses a specialist. A specialist looks up evidence, adds its name to <code>done</code> and returns control to the supervisor.</p>
+<p>Run <code>python lab.py --diagram</code> if you want to see the connections printed as text. Follow one arrow out of the supervisor and one back to it.</p>
+<details><summary>Read the project files and reference solution</summary><p>Open a filename to read its original contents. Edit <code>lab.py</code> in the extracted project. Follow the calls in the Python file named in this step and compare your work with <code>solution.py</code>.</p><details><summary>lab.py</summary><pre data-label="lab.py"><code>&quot;&quot;&quot;Edit the supervisor&#x27;s next decision.&quot;&quot;&quot;
+from dispatch import main
+
+
+def next_role(wanted, done):
+    # TODO. Return the first requested role that has not already served this turn.
+    if wanted:
+        return wanted[0]
+    return None
+
+
+if __name__ == &quot;__main__&quot;:
+    main(next_role)
+</code></pre></details><details><summary>solution.py</summary><pre data-label="solution.py"><code>&quot;&quot;&quot;Use the shared visit history to avoid duplicate handoffs.&quot;&quot;&quot;
+from dispatch import main
+
+
+def next_role(wanted, done):
+    for role in wanted:
+        if role not in done:
+            return role
+    return None
+
+
+if __name__ == &quot;__main__&quot;:
+    main(next_role)
+</code></pre></details><details><summary>campus.json</summary><pre data-label="campus.json"><code>[
+  {&quot;id&quot;:&quot;R1&quot;,&quot;text&quot;:&quot;Groups of at least two people can reserve a study room for up to four hours. The guide does not show live availability.&quot;},
+  {&quot;id&quot;:&quot;R2&quot;,&quot;text&quot;:&quot;Library hours on Monday are 8 am to 8 pm. Saturday hours are 10 am to 4 pm.&quot;},
+  {&quot;id&quot;:&quot;A1&quot;,&quot;text&quot;:&quot;Advising is in Cedar Hall 102.&quot;},
+  {&quot;id&quot;:&quot;T1&quot;,&quot;text&quot;:&quot;Technology support is in Birch Hall 210.&quot;},
+  {&quot;id&quot;:&quot;C1&quot;,&quot;text&quot;:&quot;CS101 has no prerequisites.&quot;},
+  {&quot;id&quot;:&quot;C2&quot;,&quot;text&quot;:&quot;CS205 requires CS101.&quot;}
+]
+</code></pre></details><details><summary>campus.py</summary><pre data-label="campus.py"><code>&quot;&quot;&quot;Tiny, fictional campus directory and an inspectable SQLite vector index.&quot;&quot;&quot;
+import json
+import math
+from pathlib import Path
+import re
+import sqlite3
+from typing import Literal
+
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_core.tools import tool
+
+ROWS = json.loads(Path(__file__).with_name(&quot;campus.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+RECORDS = {row[&quot;id&quot;]: row[&quot;text&quot;] for row in ROWS}
+
+
+def cite(code):
+    return f&quot;[{code}] {RECORDS[code]}&quot;
+
+
+@tool
+def library_hours(day: Literal[&quot;Monday&quot;, &quot;Saturday&quot;]) -&gt; str:
+    &quot;&quot;&quot;Look up the library&#x27;s regular hours for Monday or Saturday.&quot;&quot;&quot;
+    times = {&quot;Monday&quot;: &quot;8 am to 8 pm&quot;, &quot;Saturday&quot;: &quot;10 am to 4 pm&quot;}
+    return f&quot;[R2] Library on {day}: {times[day]}.&quot;
+
+
+@tool
+def find_building(service: Literal[&quot;advising&quot;, &quot;technology&quot;]) -&gt; str:
+    &quot;&quot;&quot;Find the fictional location of advising or technology support.&quot;&quot;&quot;
+    return cite({&quot;advising&quot;: &quot;A1&quot;, &quot;technology&quot;: &quot;T1&quot;}[service])
+
+
+@tool
+def course_info(code: Literal[&quot;CS101&quot;, &quot;CS205&quot;]) -&gt; str:
+    &quot;&quot;&quot;Look up the prerequisites for a course in the practice catalog.&quot;&quot;&quot;
+    return cite({&quot;CS101&quot;: &quot;C1&quot;, &quot;CS205&quot;: &quot;C2&quot;}[code])
+
+
+TOOLS = [library_hours, find_building, course_info]
+
+# Each row is one coordinate. Synonyms share a coordinate, so “book” can
+# retrieve “reserve”. Unknown words contribute zero. No trained model or API.
+CONCEPTS = (
+    &quot;room rooms study group groups reserve reservation reservations book booking space&quot;,
+    &quot;people person students size&quot;,
+    &quot;library libraries hours open opens closed closes closing&quot;,
+    &quot;monday mon&quot;, &quot;saturday sat&quot;,
+    &quot;advising advisor adviser cedar&quot;, &quot;technology support tech itdesk birch&quot;,
+    &quot;cs101&quot;, &quot;cs205&quot;, &quot;requires require prerequisite prerequisites prereq&quot;,
+    &quot;availability available vacant&quot;,
+)
+
+
+class CampusEmbeddings(Embeddings):
+    def embed_query(self, text):
+        words = set(re.findall(r&quot;[a-z0-9]+&quot;, text.lower()))
+        return [float(bool(words.intersection(group.split()))) for group in CONCEPTS]
+
+    def embed_documents(self, texts):
+        return [self.embed_query(text) for text in texts]
+
+
+def cosine(a, b):
+    dot = sum(x * y for x, y in zip(a, b, strict=True))
+    size = math.hypot(*a) * math.hypot(*b)
+    # A final floating-point rounding step can otherwise give 1.0000000000000002.
+    return max(-1.0, min(1.0, dot / size)) if size else 0.0
+
+
+def chunks(rows, width=54):
+    &quot;&quot;&quot;Pack complete sentences from one source into chunks, preserving its ID.&quot;&quot;&quot;
+    if width &lt; 1:
+        raise ValueError(&quot;Use a positive word limit.&quot;)
+    for row in rows:
+        pending = []
+        for sentence in re.split(r&quot;(?&lt;=\.)\s+&quot;, row[&quot;text&quot;]):
+            words = sentence.split()
+            if pending and len(pending) + len(words) &gt; width:
+                yield Document(page_content=&quot; &quot;.join(pending), metadata={&quot;id&quot;: row[&quot;id&quot;]})
+                pending = []
+            while len(words) &gt; width:
+                yield Document(page_content=&quot; &quot;.join(words[:width]), metadata={&quot;id&quot;: row[&quot;id&quot;]})
+                words = words[width:]
+            pending.extend(words)
+        if pending:
+            yield Document(page_content=&quot; &quot;.join(pending), metadata={&quot;id&quot;: row[&quot;id&quot;]})
+
+
+def retrieve(query: str, k: int = 2, *, width=54):
+    &quot;&quot;&quot;Build a six-source in-memory vector database and return positive matches.&quot;&quot;&quot;
+    if type(k) is not int or not 1 &lt;= k &lt;= 12:
+        raise ValueError(&quot;Choose 1–12 hits.&quot;)
+    docs = list(chunks(ROWS, width))
+    encoder = CampusEmbeddings()
+    target = encoder.embed_query(query)
+    vectors = encoder.embed_documents([doc.page_content for doc in docs])
+    db = sqlite3.connect(&quot;:memory:&quot;)
+    try:
+        db.execute(&quot;CREATE TABLE passages (id TEXT, body TEXT, vector TEXT)&quot;)
+        for doc, vector in zip(docs, vectors, strict=True):
+            db.execute(&quot;INSERT INTO passages VALUES (?, ?, ?)&quot;,
+                       (doc.metadata[&quot;id&quot;], doc.page_content, json.dumps(vector)))
+        db.create_function(&quot;similarity&quot;, 1, lambda packed: cosine(target, json.loads(packed)))
+        matches = db.execute(&quot;&quot;&quot;
+            SELECT id, body, similarity(vector) AS score FROM passages
+            WHERE similarity(vector) &gt; 0 ORDER BY score DESC, id, rowid LIMIT ?
+        &quot;&quot;&quot;, (k,)).fetchall()
+        return [{&quot;id&quot;: code, &quot;text&quot;: body, &quot;score&quot;: score} for code, body, score in matches]
+    finally:
+        db.close()
+</code></pre></details><details><summary>check_project.py</summary><pre data-label="check_project.py"><code>&quot;&quot;&quot;Check the handoff policy, limits and live fallback with a fake model.&quot;&quot;&quot;
+import argparse
+from crew import QUESTIONS, assemble, ask, LIMIT, UNKNOWN, SPECIALTIES
+
+
+class InvalidProposal:
+    def invoke(self, messages):
+        raise ValueError(&quot;Malformed tool choice&quot;)
+
+
+def check(student):
+    graph = assemble(student.next_role)
+    failures = []
+    for case, roles in [(&quot;split&quot;, [&quot;advising&quot;, &quot;library&quot;]), (&quot;support&quot;, [&quot;IT&quot;]),
+                        (&quot;all&quot;, list(SPECIALTIES)), (&quot;course&quot;, [&quot;campus&quot;]),
+                        (&quot;unknown&quot;, [])]:
+        report = ask(graph, QUESTIONS[case])
+        actual = [event[&quot;role&quot;] for event in report[&quot;history&quot;]]
+        if actual != roles or report[&quot;warning&quot;]:
+            failures.append(f&quot;{case} visited {actual}. Expected {roles}. Check done.&quot;)
+        if case == &quot;unknown&quot; and report[&quot;reply&quot;] != UNKNOWN:
+            failures.append(&quot;Ask for help on an unsupported topic.&quot;)
+    if student.next_role([&quot;IT&quot;, &quot;IT&quot;], [&quot;IT&quot;]) is not None:
+        failures.append(&quot;Return None when no new work remains.&quot;)
+    broken = assemble(lambda wanted, done: &quot;advising&quot;)
+    if ask(broken, QUESTIONS[&quot;split&quot;])[&quot;warning&quot;] != LIMIT:
+        failures.append(&quot;Keep the visit limit.&quot;)
+    fallback = assemble(student.next_role, InvalidProposal())
+    if &quot;[T1]&quot; not in ask(fallback, QUESTIONS[&quot;support&quot;])[&quot;reply&quot;]:
+        failures.append(&quot;Fall back to the local tool when a model choice fails.&quot;)
+    if failures:
+        raise SystemExit(&quot;\n&quot;.join(failures))
+    print(&quot;PASS | five routing cases, duplicates, visit limit and model fallback&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    cli = argparse.ArgumentParser()
+    cli.add_argument(&quot;--solution&quot;, action=&quot;store_true&quot;)
+    if cli.parse_args().solution:
+        import solution as student
+    else:
+        import lab as student
+    check(student)
+</code></pre></details><details><summary>crew.py</summary><pre data-label="crew.py"><code>&quot;&quot;&quot;A bounded LangGraph supervisor and four specialists. The directory is fictional.&quot;&quot;&quot;
+import gateway
+import re
+from typing import TypedDict
+from time import perf_counter
+
+from langchain_core.prompts import ChatPromptTemplate
+from langgraph.graph import StateGraph, START, END
+
+from campus import course_info, find_building, library_hours, retrieve
+
+QUESTIONS = {
+    &quot;split&quot;: &quot;Where is advising and when does the library close Saturday?&quot;,
+    &quot;support&quot;: &quot;Where is technology support?&quot;,
+    &quot;course&quot;: &quot;What does CS205 require?&quot;,
+    &quot;all&quot;: &quot;Find advising, Saturday library hours, IT support and the CS205 prerequisite.&quot;,
+    &quot;unknown&quot;: &quot;What is the cost of parking?&quot;,
+    &quot;room&quot;: &quot;What is the study room policy?&quot;,
+    &quot;now&quot;: &quot;Is a study room available right now?&quot;,
+}
+
+MAX_VISITS = 4
+SPECIALTIES = {
+    &quot;advising&quot;: &quot;Find the advising office.&quot;,
+    &quot;library&quot;: &quot;Check opening hours or look up the study room policy.&quot;,
+    &quot;IT&quot;: &quot;Locate the technology help desk.&quot;,
+    &quot;campus&quot;: &quot;Check course requirements in the campus catalog.&quot;,
+}
+# Each specialist can propose only its own named operations.
+OPS = {
+    &quot;advising&quot;: {&quot;location&quot;: &quot;find advising&quot;, &quot;clarify&quot;: &quot;ask for the service&quot;},
+    &quot;library&quot;: {&quot;Monday&quot;: &quot;Monday hours&quot;, &quot;Saturday&quot;: &quot;Saturday hours&quot;,
+                &quot;room&quot;: &quot;study room rules&quot;, &quot;clarify&quot;: &quot;ask which day&quot;},
+    &quot;IT&quot;: {&quot;location&quot;: &quot;find technology support&quot;, &quot;clarify&quot;: &quot;ask for the service&quot;},
+    &quot;campus&quot;: {&quot;CS101&quot;: &quot;CS101 entry&quot;, &quot;CS205&quot;: &quot;CS205 entry&quot;, &quot;clarify&quot;: &quot;ask which course&quot;},
+}
+LIMIT = &quot;Visit limit reached. Check the handoff history.&quot;
+UNKNOWN = &quot;I cannot verify that from this training directory.&quot;
+LIVE_UNKNOWN = &quot;I cannot verify live availability.&quot;
+
+
+def topics(question):
+    &quot;&quot;&quot;Simple, inspectable routing. Matches can overlap.&quot;&quot;&quot;
+    words = set(re.findall(r&quot;[A-Za-z0-9]+&quot;, question.casefold()))
+    wanted = []
+    if words &amp; {&quot;advising&quot;, &quot;advisor&quot;, &quot;adviser&quot;}:
+        wanted.append(&quot;advising&quot;)
+    if words &amp; {&quot;library&quot;, &quot;room&quot;, &quot;rooms&quot;}:
+        wanted.append(&quot;library&quot;)
+    if words &amp; {&quot;technology&quot;, &quot;support&quot;, &quot;tech&quot;, &quot;itdesk&quot;} or &quot;IT&quot; in question.split():
+        wanted.append(&quot;IT&quot;)
+    if words &amp; {&quot;course&quot;, &quot;prerequisite&quot;, &quot;prerequisites&quot;, &quot;cs101&quot;, &quot;cs205&quot;}:
+        wanted.append(&quot;campus&quot;)
+    return wanted
+
+
+def local_choice(role, question):
+    &quot;&quot;&quot;Offline tool-selection policy. A live proposal must agree before execution.&quot;&quot;&quot;
+    words = set(re.findall(r&quot;[a-z0-9]+&quot;, question.lower()))
+    if role in (&quot;advising&quot;, &quot;IT&quot;):
+        return &quot;location&quot;
+    if role == &quot;library&quot; and words &amp; {&quot;room&quot;, &quot;rooms&quot;}:
+        return &quot;room&quot;
+    options = (&quot;Monday&quot;, &quot;Saturday&quot;) if role == &quot;library&quot; else (&quot;CS101&quot;, &quot;CS205&quot;)
+    hits = [x for x in options if x.lower() in words]
+    return hits[0] if len(hits) == 1 else &quot;clarify&quot;
+
+
+def room_policy(question):
+    &quot;&quot;&quot;Keep just the room record. A hit does not prove current availability.&quot;&quot;&quot;
+    hits = retrieve(question, k=3)
+    hit = next((h for h in hits if h[&quot;id&quot;] == &quot;R1&quot;), None)
+    if not hit:
+        return UNKNOWN, []
+    if asks_availability(question):
+        return &quot;[R1] &quot; + LIVE_UNKNOWN, [hit[&quot;id&quot;]]
+    return &quot;[R1] &quot; + hit[&quot;text&quot;], [hit[&quot;id&quot;]]
+
+
+def asks_availability(question):
+    return bool(re.search(r&quot;\b(now|currently|available|availability|free|vacant|today|tonight)\b&quot;,
+                          question.lower()))
+
+
+def run_operation(role, choice, question, room_reader):
+    &quot;&quot;&quot;The model never supplies arbitrary code, recipients or shell commands.&quot;&quot;&quot;
+    if choice == &quot;clarify&quot;:
+        if role == &quot;library&quot;:
+            return &quot;Please specify one day (Monday or Saturday).&quot;, []
+        return &quot;Please specify one course (CS101 or CS205).&quot;, []
+    if role == &quot;advising&quot;:
+        fact = find_building.invoke({&quot;service&quot;: &quot;advising&quot;})
+    elif role == &quot;IT&quot;:
+        fact = find_building.invoke({&quot;service&quot;: &quot;technology&quot;})
+    elif role == &quot;campus&quot;:
+        fact = course_info.invoke({&quot;code&quot;: choice})
+    elif choice == &quot;room&quot;:
+        return room_reader(question)
+    else:
+        fact = library_hours.invoke({&quot;day&quot;: choice})
+    # Read source IDs from the evidence returned by the tool before composing a reply.
+    return fact, re.findall(r&quot;\[([A-Z]\d+)\]&quot;, fact)
+
+
+class Work(TypedDict):
+    question: str
+    wanted: list[str]
+    done: list[str]
+    answers: list[str]
+    history: list[dict]
+    route: str
+    warning: str
+
+
+def assemble(next_role, model=None, room_reader=room_policy):
+    plan = ChatPromptTemplate.from_messages([
+        (&quot;system&quot;, &quot;You are the {role} specialist. {mission} &quot;
+                   &quot;Pick exactly one key from {options}. Return only its key.&quot;),
+        (&quot;human&quot;, &quot;{question}&quot;),
+    ])
+
+    def supervisor(state):
+        selected = next_role(state[&quot;wanted&quot;], state[&quot;done&quot;])
+        if selected is None:
+            return {&quot;route&quot;: &quot;finish&quot;}
+        if selected not in SPECIALTIES or selected not in state[&quot;wanted&quot;]:
+            return {&quot;route&quot;: &quot;finish&quot;, &quot;warning&quot;: &quot;Unknown or unrequested specialist blocked.&quot;}
+        if len(state[&quot;done&quot;]) &gt;= MAX_VISITS:
+            return {&quot;route&quot;: &quot;finish&quot;, &quot;warning&quot;: LIMIT}
+        return {&quot;route&quot;: selected}
+
+    def specialist(role):
+        def work(state):
+            start = perf_counter()
+            question = state[&quot;question&quot;]
+            decision = local_choice(role, question)
+            method = &quot;local rule&quot;
+            # Limit model traffic even if a student introduces a loop.
+            if model is not None and role not in state[&quot;done&quot;]:
+                messages = plan.format_messages(role=role, mission=SPECIALTIES[role],
+                                                options=str(OPS[role]), question=question)
+                try:
+                    proposed = gateway.text(model, messages)
+                    if proposed in OPS[role] and proposed == decision:
+                        decision = proposed
+                        method = &quot;SIU proposal validated&quot;
+                    else:
+                        method = &quot;invalid proposal, used local rule&quot;
+                except Exception as err:
+                    method = gateway.failure(err) + &quot; Used local rule.&quot;
+            try:
+                answer, ids = run_operation(role, decision, question, room_reader)
+            except (ValueError, KeyError, RuntimeError):
+                answer, ids = &quot;Tool unavailable. Ask a staff member.&quot;, []
+            event = {&quot;role&quot;: role, &quot;sources&quot;: ids, &quot;operation&quot;: decision, &quot;selection&quot;: method,
+                     &quot;reply&quot;: answer, &quot;ms&quot;: round((perf_counter() - start) * 1000, 3)}
+            return {&quot;answers&quot;: state[&quot;answers&quot;] + [answer],
+                    &quot;done&quot;: state[&quot;done&quot;] + [role],
+                    &quot;history&quot;: state[&quot;history&quot;] + [event]}
+        return work
+
+    graph = StateGraph(Work)
+    graph.add_node(&quot;supervisor&quot;, supervisor)
+    graph.add_edge(START, &quot;supervisor&quot;)
+    routes = {&quot;finish&quot;: END}
+    for role in SPECIALTIES:
+        graph.add_node(role, specialist(role))
+        graph.add_edge(role, &quot;supervisor&quot;)
+        routes[role] = role
+    graph.add_conditional_edges(&quot;supervisor&quot;, lambda state: state[&quot;route&quot;], routes)
+    return graph.compile()
+
+
+def ask(graph, question):
+    result = graph.invoke({&quot;question&quot;: question, &quot;wanted&quot;: topics(question),
+                           &quot;answers&quot;: [], &quot;done&quot;: [], &quot;history&quot;: [], &quot;warning&quot;: &quot;&quot;},
+                          config={&quot;recursion_limit&quot;: 12})
+    reply = &quot; &quot;.join(result[&quot;answers&quot;]) or UNKNOWN
+    return {&quot;reply&quot;: reply, &quot;history&quot;: result[&quot;history&quot;],
+            &quot;retrieved&quot;: [sid for entry in result[&quot;history&quot;] for sid in entry[&quot;sources&quot;]], &quot;warning&quot;: result[&quot;warning&quot;]}
+
+
+def show(report):
+    for visit in report[&quot;history&quot;]:
+        print(f&quot;{visit[&#x27;role&#x27;]} -&gt; {visit[&#x27;operation&#x27;]} | {visit[&#x27;selection&#x27;]} | {visit[&#x27;ms&#x27;]} ms&quot;)
+    if report[&quot;warning&quot;]:
+        print(report[&quot;warning&quot;])
+    print(report[&quot;reply&quot;])
+</code></pre></details><details><summary>dispatch.py</summary><pre data-label="dispatch.py"><code>&quot;&quot;&quot;Try a compound question with four bounded specialists.&quot;&quot;&quot;
+import gateway
+import argparse
+from crew import QUESTIONS, assemble, ask, show
+
+
+def main(next_role):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&quot;--case&quot;, choices=QUESTIONS, default=&quot;split&quot;)
+    parser.add_argument(&quot;--live&quot;, action=&quot;store_true&quot;, help=&quot;One SIU choice per distinct specialist&quot;)
+    parser.add_argument(&quot;--diagram&quot;, action=&quot;store_true&quot;, help=&quot;Print the graph as Mermaid text&quot;)
+    args = parser.parse_args()
+    model = gateway.chat() if args.live else None
+    graph = assemble(next_role, model)
+    if args.diagram:
+        print(graph.get_graph().draw_mermaid())
+    question = QUESTIONS[args.case]
+    print(question)
+    show(ask(graph, question))
+</code></pre></details><details><summary>gateway.py</summary><pre data-label="gateway.py"><code>&quot;&quot;&quot;Shared SIU settings. Live examples call chat() only after an explicit --live.&quot;&quot;&quot;
+import os
+import sys
+import warnings
+from getpass import getpass, GetPassWarning
+
+# Only this Python process is affected. Never send a trace based on shell defaults.
+for name in (&quot;LANGSMITH_TRACING&quot;, &quot;LANGCHAIN_TRACING&quot;, &quot;LANGCHAIN_TRACING_V2&quot;,
+             &quot;LANGSMITH_TRACING_V2&quot;, &quot;LANGCHAIN_DEBUG&quot;):
+    os.environ[name] = &quot;false&quot;
+for name in (&quot;OPENAI_BASE_URL&quot;, &quot;OPENAI_API_BASE&quot;, &quot;OPENAI_ORG_ID&quot;,
+             &quot;OPENAI_ORGANIZATION&quot;, &quot;OPENAI_PROJECT_ID&quot;, &quot;OPENAI_PROXY&quot;,
+             &quot;OPENAI_LOG&quot;, &quot;LANGCHAIN_CALLBACKS_BACKGROUND&quot;):
+    os.environ.pop(name, None)
+
+MODEL = &quot;Qwen4-35B-A3B-128K&quot;
+BASE_URL = &quot;https://api.cs.siu.edu/v1&quot;
+
+
+def private_key():
+    &quot;&quot;&quot;Require a real terminal that can hide input. Never save the key.&quot;&quot;&quot;
+    if not sys.stdin.isatty():
+        raise SystemExit(&quot;Use an interactive terminal for a live request.&quot;)
+    with warnings.catch_warnings():
+        warnings.simplefilter(&quot;error&quot;, GetPassWarning)
+        try:
+            value = getpass(&quot;SIU API key (hidden): &quot;).strip()
+        except (GetPassWarning, EOFError):
+            raise SystemExit(&quot;No hidden prompt available. No request sent.&quot;) from None
+    if not value or not value.isascii() or any(c.isspace() for c in value):
+        raise SystemExit(&quot;Invalid key format. No request sent.&quot;)
+    return value
+
+
+def chat():
+    &quot;&quot;&quot;Use the OpenAI-compatible SIU endpoint with no automatic retries.&quot;&quot;&quot;
+    import httpx
+    from langchain_openai import ChatOpenAI
+    return ChatOpenAI(
+        base_url=BASE_URL, api_key=private_key(), model=MODEL,
+        temperature=0, reasoning_effort=&quot;low&quot;, max_tokens=1024,
+        use_responses_api=False, timeout=60, max_retries=0,
+        http_client=httpx.Client(timeout=60, follow_redirects=False, trust_env=False),
+    )
+
+
+def text(model, prompt):
+    message = model.invoke(prompt)
+    if message.response_metadata.get(&quot;finish_reason&quot;, &quot;stop&quot;) != &quot;stop&quot;:
+        raise ValueError(&quot;Incomplete response. Try the local example.&quot;)
+    if not isinstance(message.content, str) or not message.content.strip():
+        raise ValueError(&quot;Expected a nonempty text answer.&quot;)
+    return message.content.strip()
+
+
+def failure(error):
+    &quot;&quot;&quot;Use a small status message rather than printing private request details.&quot;&quot;&quot;
+    status = getattr(error, &quot;status_code&quot;, 0)
+    if status in (401, 403):
+        return &quot;Access denied. Check the private key and model access.&quot;
+    if status == 429:
+        return &quot;Rate limited. Stop here and try later.&quot;
+    if status in (400, 404, 422):
+        return &quot;Check the model name and supported options. Try the saved example.&quot;
+    return &quot;No usable reply. Check the expected format, campus or VPN access and model status.&quot;
+
+
+def run(demo):
+    import argparse
+    parser = argparse.ArgumentParser(description=demo.__doc__)
+    parser.add_argument(&quot;--live&quot;, action=&quot;store_true&quot;, help=&quot;Send the fictional example to SIU&quot;)
+    args = parser.parse_args()
+    if not args.live:
+        print(&quot;Local practice | simulated model replies | no network&quot;)
+        demo(None)
+        return
+    print(&quot;Live SIU gateway | requested model&quot;, MODEL, &quot;| send only the fictional lab data&quot;)
+    try:
+        demo(chat())
+    except Exception as error:
+        raise SystemExit(failure(error)) from None
+
+
+def discover(model):
+    &quot;&quot;&quot;Check installed packages, or use --live to list SIU models once.&quot;&quot;&quot;
+    if model is None:
+        from importlib.metadata import version
+        for name in (&quot;langchain&quot;, &quot;langchain-openai&quot;, &quot;langgraph&quot;, &quot;langsmith&quot;):
+            print(name, version(name))
+        print(&quot;Configured:&quot;, MODEL, &quot;at&quot;, BASE_URL)
+        print(&quot;Local settings only. This run did not check SIU access.&quot;)
+        return
+    page = model.root_client.models.list()
+    if MODEL not in {item.id for item in page.data}:
+        raise SystemExit(&quot;The requested model is missing from the SIU list. Continue with the local exercise.&quot;)
+    print(&quot;Listed by SIU:&quot;, MODEL)
+
+
+if __name__ == &quot;__main__&quot;:
+    run(discover)
+</code></pre></details></details><details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-2" data-step="2">← Step 2</a><a href="#browser-4" class="action" data-step="4">Step 4 · <span data-lesson>Set an execution budget</span> →</a></div></article><article data-page="4" data-browser="Set an execution budget" data-code="Skip completed work"><div class="eyebrow">Scenario 8 · Multi-agent systems<span>Step 4 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Set an execution budget</span><span data-for="code">Skip completed work</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">A handoff budget is the maximum number of visits to specialists. Each assignment uses one visit. The supervisor can run out of visits before finishing all the work. Check Unfinished to see which questions still need answers.</p><div class="task"><strong>Try it below</strong><p>Select Reset. Keep Advising and hours selected. Set Handoff budget to 1 and choose Finish run. Record Unfinished and Completed. Raise the budget to 2 and select Finish run again. Which specialist supplied the missing fact?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>With one visit, Advising returns the location and Unfinished still lists Saturday hours. With two visits, Library also supplies the hours. Completed changes from 1 of 2 to 2 of 2. Each specialist was visited once.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 8 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><div class="note"><strong>Think it through</strong><p>Inspect next_role and list the requested and completed roles after the first handoff. Trace the next choice. Change the selection rule so a completed role cannot starve another part of the question.</p></div><p>Return to <code>lab.py</code>. Replace the whole <code>next_role</code> function from its <code>def</code> line through <code>return None</code>. Keep the import above it and the <code>if __name__</code> block below it.</p>
+<pre><code class="language-python">def next_role(wanted, done):
+    for role in wanted:
+        if role not in done:
+            return role
+    return None
+</code></pre>
+<p>The loop stops at the first unfinished task. The final <code>return None</code> lines up with <code>for</code>. If you indent it inside the loop, the search can stop after seeing only the first completed task.</p>
+<p>Save and run <code>python lab.py</code> again. Look for one visit to advising and one to the library. The final reply should read as follows.</p>
+<pre><code class="language-text">[A1] Advising is in Cedar Hall 102. [R2] Library on Saturday: 10 am to 4 pm.
+</code></pre>
+<details><summary>Compare the complete reference after trying your edit</summary><pre data-label="solution.py"><code>&quot;&quot;&quot;Use the shared visit history to avoid duplicate handoffs.&quot;&quot;&quot;
+from dispatch import main
+
+
+def next_role(wanted, done):
+    for role in wanted:
+        if role not in done:
+            return role
+    return None
+
+
+if __name__ == &quot;__main__&quot;:
+    main(next_role)
+</code></pre></details><details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-3" data-step="3">← Step 3</a><a href="#browser-5" class="action" data-step="5">Step 5 · <span data-lesson>Detect a loop</span> →</a></div></article><article data-page="5" data-browser="Detect a loop" data-code="Check the limits"><div class="eyebrow">Scenario 8 · Multi-agent systems<span>Step 5 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Detect a loop</span><span data-for="code">Check the limits</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">A supervisor that always picks the first match may keep assigning completed work. Compare a repeated assignment with a new one. Watch which state fields change. A hard cap still matters if the repeat check is wrong.</p><div class="task"><strong>Try it below</strong><p>Select Reset. Keep Advising and hours and a Handoff budget of 4. Set Supervisor to Repeated assignment and turn off Stop repeats. Choose Finish run. How many visits were used? Which part is missing?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>With Stop repeats off, Repeated assignment sends all four visits to Advising. The budget ends the loop. Only one part is complete and Saturday hours are still missing. This reproduces the Python starter’s mistake.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 8 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><pre><code class="language-text">python lab.py --case all
+python lab.py --case room
+python lab.py --case now
+python check_project.py
+</code></pre>
+<p>The original two-part question should now work like <strong>Assign pending</strong> in the browser. Each specialist visits once. The <code>--case all</code> run needs four different specialists and should show A1, R2, T1 and C2. Both this run and the broken starter make four visits. Only the starter asks for a fifth. In <code>crew.py</code>, find <code>def supervisor</code>. It checks whether <code>next_role</code> has finished before enforcing the limit. Expect no <code>Visit limit reached</code> warning for <code>--case all</code>.</p>
+<p>Both room questions can find R1. The guide can explain a booking rule. It cannot show whether someone is using a room right now. Look for <code>I cannot verify live availability.</code> in the third result.</p>
+<p>The checker should print <code>PASS</code>. If a role is missing, temporarily add <code>print(wanted, done)</code> just below <code>def next_role</code> in <code>lab.py</code>. Indent it four spaces, save and run <code>python lab.py</code>. After advising finishes, does <code>done</code> contain <code>&quot;advising&quot;</code>? Compare with <code>solution.py</code> and run <code>python check_project.py --solution</code> if needed. Remove the temporary print line, save and rerun <code>python check_project.py</code> before continuing.</p>
+<details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-4" data-step="4">← Step 4</a><a href="#browser-6" class="action" data-step="6">Step 6 · <span data-lesson>Recover gracefully</span> →</a></div></article><article data-page="6" data-browser="Recover gracefully" data-code="Compare tool choices"><div class="eyebrow">Scenario 8 · Multi-agent systems<span>Step 6 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Recover gracefully</span><span data-for="code">Compare tool choices</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">Stop repeats blocks a second visit to a specialist. Assign pending picks an unfinished task next. Compare the number of visits with the number of questions answered. Changing a setting clears the previous result.</p><div class="task"><strong>Try it below</strong><p>Choose Advising and hours, a budget of 4 and Repeated assignment. After each run, record Handoffs and Completed before changing a setting.
+1. Turn Stop repeats on and click Finish run.
+2. Turn it off and click Finish run.
+3. Choose Assign pending and click Finish run again.</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>With Repeated assignment and Stop repeats on, one visit runs and the repeat is blocked. With Stop repeats off, four visits still finish only one part. Assign pending finishes both parts in two visits.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 8 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p><strong>Local comparison.</strong> Run <code>python lab.py</code> again. Look for <code>advising -&gt; location</code> and <code>library -&gt; Saturday</code>. Each line says <code>local rule</code> because Python chose the operation. Match the results to A1 and R2. If you are staying local, continue to Step 7.</p>
+<p>For the optional live comparison, <a href="https://forms.cloud.microsoft/r/z0SNBATP6j">request SIU access</a> and connect on campus or through the <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">SIU VPN</a>. Run this check by itself. Enter your SIU key only at the hidden terminal prompt. No characters appear as you type.</p>
+<pre><code class="language-text">python gateway.py --live
+</code></pre>
+<p>Look for <code>Listed by SIU: Qwen4-35B-A3B-128K</code>. The <code>Configured</code> and <code>Live SIU gateway</code> lines only name the requested model. If the listing is missing, use the local result. If it appears, run the next command separately. Enter your key again only at the hidden prompt and use the fictional examples.</p>
+<pre><code class="language-text">python lab.py --live
+</code></pre>
+<p>The second command asks each specialist to propose an operation. It makes up to two chat requests. Each includes the fictional question, the specialist’s job and its allowed choices. Look for <code>SIU proposal validated</code> when a choice agrees with the local rule. A fallback message means Python had to use its local rule instead. The tool still supplies the actual fact. Compare the two visits with your local run.</p>
+<details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-5" data-step="5">← Step 5</a><a href="#browser-7" class="action" data-step="7">Step 7 · <span data-lesson>Challenge the supervisor</span> →</a></div></article><article data-page="7" data-browser="Challenge the supervisor" data-code="Try a question of your own"><div class="eyebrow">Scenario 8 · Multi-agent systems<span>Step 7 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Challenge the supervisor</span><span data-for="code">Try a question of your own</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">Test one simple question, one combined question and one outside the directory. Record the minimum useful budget and one reason the supervisor might need to stop before spending it.</p><div class="task"><strong>Try it below</strong><p>Reset. Set Handoff budget to 1. Try Advising only and then Advising and hours. Choose Finish run after each change. Raise the budget by one if work remains and finish again. Record the smallest budget for each. Then select Parking cost and Finish run. Why are there zero visits?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your work with an example</summary><p>Advising alone takes one visit. Advising plus library hours takes two. For a parking price, none of the four specialists has evidence. Stopping before any handoff is a useful result.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 8 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p>Create a plain-text file called <code>challenge.py</code> next to <code>lab.py</code>. Paste and save the following code.</p>
+<pre><code class="language-python">from lab import next_role
+from crew import assemble, ask
+
+print(next_role([&quot;IT&quot;, &quot;IT&quot;], [&quot;IT&quot;]))
+graph = assemble(next_role)
+response = ask(graph, &quot;Where are advising and technology support?&quot;)
+print(response[&quot;retrieved&quot;])
+print(response[&quot;warning&quot;])
+</code></pre>
+<p>Run <code>python challenge.py</code>. The first line, <code>None</code>, means the supervisor has no more work when IT is already done. Expect <code>['A1', 'T1']</code> for the two-part question, then a blank line for the empty warning.</p>
+<p>In <code>challenge.py</code>, change only the quoted question in <code>response = ask(...)</code>. Keep the quotation marks. For each test, predict the records, save and rerun <code>python challenge.py</code>. Read the second output line. The first line still says <code>None</code>.</p>
+<ol>
+<li>Try <code>Where is technology support?</code> Expect <code>['T1']</code>.</li>
+<li>Try <code>Where is IT?</code> Expect <code>[]</code>. Find <code>&quot;IT&quot; in question.split()</code> in <code>crew.py</code>. Splitting at spaces leaves the question mark attached to <code>IT?</code>, so the rule misses the word. The record is still there.</li>
+<li>Try <code>What is the cost of parking?</code> Expect <code>[]</code> again. This time the directory has no matching record.</li>
+</ol>
+<p>Submit your original failure, the corrected sequence and one question the directory cannot answer. The capstone adds memory and human review to the team.</p>
+<details><summary>Optional extension</summary><p>Compare a single-task request with a split one. Add a check that a duplicated role cannot consume the entire budget or produce two copies of its evidence.</p></details></div><h2>What to take away</h2><p>You tracked completed work and bounded how many times a supervisor could assign it.</p><p>Next, you’ll combine the team with the approval and evaluation steps in the capstone.</p><p><a href="https://docs.langchain.com/oss/python/langchain/multi-agent">Read more about Multi-agent patterns</a> in the official documentation.</p><div class="pager"><a href="#browser-6" data-step="6">← Step 6</a><a class="action" href="../scenario-9/">Scenario 9 · Capstone →</a></div></article></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://www2.cs.siu.edu/~mbarkdoll/ai-labs/">All lab series</a><a href="../">AI agents series home</a>
+<a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="#top">Back to top ↑</a></footer></body></html>

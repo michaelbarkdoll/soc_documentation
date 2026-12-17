@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Pause, approve and resume · SIU AI Agents Labs</title>
+<link rel="stylesheet" href="../guide/site.css?v=dbde0f086c">
+<script defer src="../guide/guide.js?v=c36bb2b284"></script><link rel="stylesheet" href="../guide/sim.css?v=a92c1a2031"><script src="../guide/sim.js?v=03326e4939" defer></script><noscript><style>
+.shell{display:block}aside,.mobile,.pager,.path,.jump-start,.trail,article:not([data-page="2"]),[data-page="2"]>:not([data-for="code"]),[data-page="2"]>[data-for="code"]>:not(.setup){display:none!important}
+.setup pre,.setup code{white-space:pre-wrap;overflow-wrap:anywhere}.setup [data-os]{display:none}.setup [data-os]:target{display:block;scroll-margin-top:1rem}
+</style></noscript></head>
+<body id="top"><a class="skip" href="#main">Skip to lesson</a>
+<header tabindex="-1"><div class="banner"><b>SIU</b><span>School of Computing</span><a href="../">AI Agents Labs</a></div></header>
+<nav class="trail" aria-label="Breadcrumb"><ol><li><a href="https://www2.cs.siu.edu/~mbarkdoll/ai-labs/"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.4v-5.2H8.4V18H4V9.6l-1.4 1.3Z"/></svg><span>All lab series</span></a></li><li><a href="../"><span>AI agents series home</span></a></li><li><a href="#start" data-start>Scenario 5</a></li><li id="current" aria-current="page">Separate drafting from sending</li></ol></nav>
+<div class="shell"><aside><div class="eyebrow">Scenario 5</div><b>Memory and approval</b><nav aria-label="Student guide"><ol><li><a href="#start" data-step="1"><i>1</i> <span data-lesson>Separate drafting from sending</span></a></li><li><a href="#choose" data-step="2"><i>2</i> <span data-lesson>Find the right thread</span></a></li><li><a href="#choose" data-step="3"><i>3</i> <span data-lesson>Pause the workflow</span></a></li><li><a href="#choose" data-step="4"><i>4</i> <span data-lesson>Reject a proposal</span></a></li><li><a href="#choose" data-step="5"><i>5</i> <span data-lesson>Check policy first</span></a></li><li><a href="#choose" data-step="6"><i>6</i> <span data-lesson>Make a repeat harmless</span></a></li><li><a href="#choose" data-step="7"><i>7</i> <span data-lesson>Audit two conversations</span></a></li></ol></nav><div class="links"><strong>Project</strong><a data-change href="#choose">Choose your environment</a><a download href="SIU-Agents-5.zip">Download project ZIP</a><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts ↗</a></div><div class="links"><strong>Gateway resources</strong><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">AI Gateway Labs · Beginner</a><a href="https://forms.cloud.microsoft/r/z0SNBATP6j">Request API access</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status and load</a></div></aside>
+<main id="main" tabindex="-1"><details class="mobile"><summary><span id="count">Step 1 of 7</span> · Show steps</summary><nav aria-label="Quick navigation"><ol><li><a href="#start" data-step="1"><i>1</i> <span data-lesson>Separate drafting from sending</span></a></li><li><a href="#choose" data-step="2"><i>2</i> <span data-lesson>Find the right thread</span></a></li><li><a href="#choose" data-step="3"><i>3</i> <span data-lesson>Pause the workflow</span></a></li><li><a href="#choose" data-step="4"><i>4</i> <span data-lesson>Reject a proposal</span></a></li><li><a href="#choose" data-step="5"><i>5</i> <span data-lesson>Check policy first</span></a></li><li><a href="#choose" data-step="6"><i>6</i> <span data-lesson>Make a repeat harmless</span></a></li><li><a href="#choose" data-step="7"><i>7</i> <span data-lesson>Audit two conversations</span></a></li></ol></nav><div class="links"><strong>Project</strong><a data-change href="#choose">Choose your environment</a><a download href="SIU-Agents-5.zip">Download project ZIP</a><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts ↗</a></div></details>
+<article data-page="1" data-browser="Separate drafting from sending" data-code="Separate drafting from sending"><div class="eyebrow">Scenario 5 · Memory and approval<span>Step 1 of 7 · Shared introduction</span></div><h1 tabindex="-1">Pause, approve and resume</h1>
+            <p class="lead">Maya is ready to ask about a room. She pauses before confirming. Eli starts a different request on the same device. Each conversation is a thread. In the simulation, Thread A belongs to Maya and Thread B belongs to Eli. The assistant must keep the drafts separate and must not send Maya’s message when Eli clicks approve.</p><p><b>Your goal</b> · Hold a draft for approval and make sure a second click cannot send it twice.</p>
+            <p class="muted">Start with the example in your browser. The campus records are fictional. At the end of this step, choose browser practice or the Python project (2 hr 10 min plus setup).</p>
+            <div class="quiz" data-answer="A valid draft still needs a decision. Its checkpoint belongs to the conversation that created it." data-hint="Has a person made a decision yet?">
+    <div class="eyebrow">Make a prediction</div><h2>What should happen when a valid draft is prepared?</h2><button type="button" aria-pressed="false" data-right="0">Send immediately</button><button type="button" aria-pressed="false" data-right="0">Share it across all threads</button><button type="button" aria-pressed="false" data-right="1">Save it and wait</button><div role="status"></div>
+    <noscript>A valid draft still needs a decision. Its checkpoint belongs to the conversation that created it.</noscript></div><details><summary>What is a checkpoint?</summary><p>Think of saving a draft with a conversation label. A checkpoint records where the program paused and what it knew. The outbox lists only the messages the practice system has recorded as sent.</p></details><a data-selected hidden href="#choose"></a>
+            <div class="task"><strong>Try it below</strong><p>On Thread A, choose Prepare request. Read the saved proposal and outbox count. What still needs to happen before this simulated inquiry is sent?</p></div><div class="experiment"><section id="sim" data-scenario="5"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Thread A shows Waiting and the outbox shows 0 sent. The draft needs a person’s decision. Approve would send one simulated inquiry. Reject would end the request without sending it.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
+
+<p>For Python, choose your computer. On Windows, choose <strong>Windows 11</strong> for PowerShell. Choose <strong>AlmaLinux 9 in WSL 2</strong> if you run Linux inside Windows. To keep practicing in the simulator, choose <strong>Offline local Browser</strong>. You can switch later with <strong>Change environment</strong>.</p>
+<p data-resume hidden>Changing paths keeps the step number. The simulator and Python have different tasks. If you’re starting Python now, choose your computer, then open Step 2 and work forward. Browser changes do not edit the Python files.</p>
+<ul class="choices"><li><a data-choice="windows" href="#windows-2">Windows 11</a></li><li><a data-choice="wsl" href="#wsl-2">AlmaLinux 9 in WSL 2</a></li><li><a data-choice="alma" href="#alma-2">AlmaLinux 9 desktop</a></li><li><a data-choice="macos" href="#macos-2">macOS</a></li><li><a data-choice="browser" href="#browser-2">Offline local Browser</a></li></ul>
+<p class="muted">To reopen this lesson without internet access, <a download href="SIU-Agents-5.zip">download Scenario 5</a>, extract the ZIP and open <strong>START-HERE.html</strong>. Choosing the simulator alone does not save a copy.</p>
+            </article><article data-page="2" data-browser="Find the right thread" data-code="Set up and start"><div class="eyebrow">Scenario 5 · Memory and approval<span>Step 2 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Find the right thread</span><span data-for="code">Set up and start</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">A thread groups the steps of one conversation. A checkpointer stores snapshots of the work, called checkpoints, under a label such as A or B. That label is the thread ID. In a real app, also verify who owns the thread.</p><div class="task"><strong>Try it below</strong><p>Start with a waiting draft on Thread A. If needed, select Reset and Prepare request. Switch Conversation to Thread B, then back to A. Read Checkpoint and Proposal under saved state each time. Which thread holds the draft?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>On B, the saved state shows Empty and Proposal says None. New proposal is the menu for the next draft. Returning to A restores its waiting proposal. The browser keeps both threads as you switch. Reset or reloading the page clears both threads and the shared outbox.</p></details></div><div data-for="code"><div class="setup"><p class="lead">In this step you’ll set up Python and run the starter. You don’t need an API key. The starter has a mistake for you to find.</p>
+    <button class="jump-start" type="button">Already set up Scenario 5 with its terminal open? Skip to the exercise ↓</button>
+    <noscript><h1>Scenario 5 · Python setup</h1><p>Enable JavaScript and reload for the quiz, the simulator and step navigation. To work without JavaScript, use the extracted Python project. Select your computer below and type each command in order. After Check your project, open WALKTHROUGH.md in a text editor and continue with Step 2.</p></noscript>
+    <h2>Set up your project</h2><p>Already extracted Scenario 5? Keep working in that folder. Otherwise, download this ZIP and follow the instructions below.</p><p><a class="action" download href="SIU-Agents-5.zip">Download SIU-Agents-5.zip ↓</a></p>
+    <p>Every scenario has its own <code>lab.py</code>, <code>solution.py</code>, <code>check_project.py</code> and <code>requirements.txt</code>. Keep each project in its own folder. Use the folder where you see all four files together.</p>
+    <p>Run each command in order. Wait for the prompt to return before the next one. When available, <strong>Copy</strong> takes every line in a box.</p><noscript><h2>Choose your computer</h2><ul><li><a href="#setup-windows">Windows 11</a></li><li><a href="#setup-macos">macOS</a></li><li><a href="#setup-alma">AlmaLinux 9 desktop</a></li><li><a href="#setup-wsl">AlmaLinux 9 in WSL 2</a></li></ul></noscript><div data-os="windows" id="setup-windows"><noscript><h2>Windows 11</h2></noscript><h3>1. Open the folder in PowerShell</h3>
+    <p>For a new download, right-click the ZIP in File Explorer, choose <strong>Extract All</strong> and select <strong>Extract</strong>. In File Explorer, open the Scenario 5 folder with <code>lab.py</code>. Click its address bar, type <code>powershell</code> and press Enter. PowerShell is the terminal where you run commands. Look for a prompt beginning with <code>PS</code>.</p><pre data-label="PowerShell"><code>Get-Location
+Get-ChildItem -Name
+py -3.14 --version</code></pre>
+    <p>Check the folder path, the four project files and Python 3.14.x. If the last command fails, install the <a href="https://www.python.org/downloads/windows/">Python install manager for Windows</a>. Open a new PowerShell in the project folder, run <code>pymanager install 3.14</code> and check the version again. Use the standard 64-bit build.</p><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="PowerShell"><code>py -3.14 -m venv .venv</code></pre><pre data-label="PowerShell"><code>.\.venv\Scripts\python.exe -m pip install -r requirements.txt</code></pre><pre data-label="PowerShell"><code>.\.venv\Scripts\python.exe -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.\.venv\Scripts\python.exe gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>In File Explorer, make sure <strong>View → Show → File name extensions</strong> is checked. Right-click <code>lab.py</code> and choose <strong>Open with → Notepad</strong> to edit plain text. Save changes with Ctrl+S.</p>
+        <p>When a step asks for a new Python file, start a blank document in Notepad. Use <strong>Save As</strong> in the same folder as <code>lab.py</code>. Select <strong>All files</strong> and UTF-8. Check the full name ends in <code>.py</code>. A file ending in <code>.py.txt</code> needs renaming.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div><div data-os="macos" id="setup-macos"><noscript><h2>macOS</h2></noscript><h3>1. Open your folder in Terminal</h3>
+    <p>For a new download, double-click the ZIP in Finder to expand it. Open Terminal with Spotlight. Type <code>cd</code> followed by a space, drag the folder containing <code>lab.py</code> from Finder into Terminal and press Return. Check your location and Python version.</p><pre data-label="Terminal"><code>pwd
+ls
+python3.14 --version</code></pre>
+    <p>Check the folder path, the four project files and Python 3.14.x. If needed, use a standard Python 3.14 universal installer from <a href="https://www.python.org/downloads/macos/">Python for macOS</a>. Run <strong>Install Certificates.command</strong> in the Python 3.14 Applications folder. Reopen Terminal, repeat the <code>cd</code> and drag step to return to your project, then repeat the checks.</p><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="Terminal"><code>python3.14 -m venv .venv</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip install -r requirements.txt</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.venv/bin/python gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>Open <code>lab.py</code> from the project folder in a plain-text code editor. Save new Python files beside it with the exact <code>.py</code> name and straight quotes. Check that the editor did not add <code>.txt</code>.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div><div data-os="alma" id="setup-alma"><noscript><h2>AlmaLinux 9 desktop</h2></noscript><h3>1. Open a Linux terminal</h3>
+    <p>For a new download, extract the ZIP using Files. Open the folder containing <code>lab.py</code>, right-click empty space and choose <strong>Open in Terminal</strong>. If that option is missing, open Terminal, type <code>cd</code> and a space, drag the project folder into the window and press Enter.</p><pre data-label="Terminal"><code>pwd
+ls
+cat /etc/almalinux-release
+python3.12 --version
+python3.12 -m pip --version</code></pre>
+        <p>Look for <code>lab.py</code> and <code>requirements.txt</code> in the same folder and check that the system is AlmaLinux 9. The last two commands check Python and its package installer, pip. If you see Python 3.12.x and a pip version for Python 3.12, skip the installation below.</p><details><summary>Only if a version check fails</summary><p>Ask your lab administrator for the missing packages or run the following with administrator permission.</p><pre data-label="Terminal"><code>sudo dnf install python3.12 python3.12-pip</code></pre><p>Repeat both version checks before you continue.</p></details><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="Terminal"><code>python3.12 -m venv .venv</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip install -r requirements.txt</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.venv/bin/python gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>Open <code>lab.py</code> from the project folder in a plain-text code editor. Save new Python files beside it with the exact <code>.py</code> name and straight quotes. Check that the editor did not add <code>.txt</code>.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div><div data-os="wsl" id="setup-wsl"><noscript><h2>AlmaLinux 9 in WSL 2</h2></noscript><h3>1. Work inside AlmaLinux</h3>
+    <p>For a new download, right-click the ZIP in File Explorer, choose <strong>Extract All</strong> and select <strong>Extract</strong>. In Windows, open PowerShell from the Start menu. Run this command to list the Linux systems installed in Windows Subsystem for Linux (WSL).</p><pre data-label="PowerShell"><code>wsl --list --verbose</code></pre>
+    <p>Find your AlmaLinux 9 row with VERSION 2. If absent, follow the <a href="https://learn.microsoft.com/en-us/windows/wsl/install">WSL installation guide</a> and <a href="https://wiki.almalinux.org/documentation/wsl.html">AlmaLinux WSL instructions</a> first. <strong>SIU-Alma9-Labs</strong> is an example. Replace it with the name in your NAME column before pressing Enter.</p><pre data-label="PowerShell"><code>wsl -d SIU-Alma9-Labs --cd ~</code></pre>
+    <p>From the Linux prompt run the next two lines. The second opens your Linux home folder in Windows File Explorer.</p><pre data-label="AlmaLinux shell"><code>cd ~
+explorer.exe .</code></pre>
+    <p>First time on this scenario? Create a folder called <strong>SIU-Agents-5</strong> in that window. Copy the contents of your extracted project folder into it, leaving any Windows <code>.venv</code> behind. If you already started this scenario in Linux, reopen your Linux folder and keep your edits. If you used another folder name, substitute it below.</p>
+    <p>Keep the Linux folder open in File Explorer. Close any Windows copy of <code>lab.py</code> in your editor. Return to the same AlmaLinux terminal and run this command there.</p><pre data-label="AlmaLinux shell"><code>cd &quot;$HOME/SIU-Agents-5&quot;</code></pre>
+    <p>Keep using that terminal. In the next check, <code>pwd</code> should show the project inside your Linux home folder. If it starts with <code>/mnt/c/</code>, you are still in the Windows copy.</p><pre data-label="Terminal"><code>pwd
+ls
+cat /etc/almalinux-release
+python3.12 --version
+python3.12 -m pip --version</code></pre>
+        <p>Look for <code>lab.py</code> and <code>requirements.txt</code> in the same folder and check that the system is AlmaLinux 9. The last two commands check Python and its package installer, pip. If you see Python 3.12.x and a pip version for Python 3.12, skip the installation below.</p><details><summary>Only if a version check fails</summary><p>Ask your lab administrator for the missing packages or run the following with administrator permission.</p><pre data-label="Terminal"><code>sudo dnf install python3.12 python3.12-pip</code></pre><p>Repeat both version checks before you continue.</p></details><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="Terminal"><code>python3.12 -m venv .venv</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip install -r requirements.txt</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.venv/bin/python gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>In File Explorer, make sure <strong>View → Show → File name extensions</strong> is checked. Right-click <code>lab.py</code> and choose <strong>Open with → Notepad</strong> to edit plain text. Save changes with Ctrl+S.</p>
+        <p>When a step asks for a new Python file, start a blank document in Notepad. Use <strong>Save As</strong> in the same folder as <code>lab.py</code>. Select <strong>All files</strong> and UTF-8. Check the full name ends in <code>.py</code>. A file ending in <code>.py.txt</code> needs renaming.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div></div><div class="note"><strong>How to follow the commands</strong>
+    <p>A <strong>terminal</strong> runs commands. A <strong>text editor</strong> changes the files. When a block says <strong>Python</strong>, put it in the file named above the block. An <strong>Example</strong> block shows the result to look for.</p>
+    <p>Run terminal commands from your project folder. Wait for the prompt to return before running the next command. Your first run contains a deliberate mistake. You’ll repair it in <code>lab.py</code>. Leave <code>solution.py</code> and <code>check_project.py</code> unchanged.</p></div><h2 tabindex="-1" id="first-run">Follow two decisions</h2><p>A group wants to ask for a room. A person should read the draft and decide whether it can go into the outbox. In this exercise, the <strong>outbox</strong> is a list stored on your computer. No message is sent and no room is booked.</p>
+<p>Run the starter.</p>
+<pre><code class="language-text">python lab.py
+</code></pre>
+<p>This first run supplies both decisions automatically. You will enter your own choices in Step 6. Look near the end for these two lines.</p>
+<pre><code class="language-text">A next: ('review',) scripted choice: True
+A rejected outbox 0
+</code></pre>
+<p><code>True</code> represents an approval, yet the outbox is empty. Which function in <code>lab.py</code> decides what counts as approval?</p>
+<h2>Keep conversations separate</h2><p>Open <code>exercise.py</code> and find <code>def trial</code>. A <strong>thread ID</strong> labels the conversation you want to continue. <code>config(&quot;A&quot;)</code> and <code>config(&quot;B&quot;)</code> choose separate conversations in the same workflow.</p>
+<ul>
+<li>A asks for three hours for three people.</li>
+<li>B asks for two hours for two people.</li>
+<li>C asks for five hours. Check <code>def valid</code> to see why C must stop before review.</li>
+</ul>
+<p>In the output, A and B start as <code>waiting</code> and C starts as <code>blocked</code>. A <strong>checkpoint</strong> is a snapshot of the information the program needs to continue. LangGraph’s <code>InMemorySaver</code> keeps these snapshots by thread while <code>lab.py</code> runs. Closing the program ends that practice run. In Step 6 you will use a different program to save decisions between runs.</p>
+<details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-1" data-step="1">← Step 1</a><a href="#browser-3" class="action" data-step="3">Step 3 · <span data-lesson>Pause the workflow</span> →</a></div></article><article data-page="3" data-browser="Pause the workflow" data-code="Find the pause and restart"><div class="eyebrow">Scenario 5 · Memory and approval<span>Step 3 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Pause the workflow</span><span data-for="code">Find the pause and restart</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">An interrupt pauses the graph for review. In Python, a Command carries your decision back to the same thread. LangGraph restarts the interrupted node. Put the send after approval and check for duplicates each time it runs.</p><div class="task"><strong>Try it below</strong><p>On Thread A, look for Waiting. If you see a different status, select Reset and Prepare request. Record the draft ID and Outbox count. Choose Approve. What changed and which ID is still on the checkpoint?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Before approval, the saved checkpoint says Waiting and the outbox is empty. After approval, the same draft ID shows Approved. Sent on this thread and the outbox total both rise to 1.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 5 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p>In <code>exercise.py</code>, find <code>def review</code>. The function calls <code>interrupt</code> to show the draft and policy, then pauses for a decision. The line <code>('review',)</code> in the output names the function waiting to run again.</p>
+<p>Find <code>def resume</code> in <code>lab.py</code>. <code>Command(resume=choice)</code> carries a decision back to the selected thread. LangGraph starts the waiting function again. This time <code>interrupt</code> returns the choice.</p>
+<p>On resume, LangGraph restarts <code>review</code> from its first line. Code inside <code>review</code> before <code>interrupt</code> can therefore run twice. The earlier <code>prepare</code> node already finished drafting. A separate node, <code>simulate</code>, adds the draft to the outbox only after approval.</p>
+<details><summary>Read the project files and reference solution</summary><p>Open a filename to read its original contents. Edit <code>lab.py</code> in the extracted project. Follow the calls in the Python file named in this step and compare your work with <code>solution.py</code>.</p><details><summary>lab.py</summary><pre data-label="lab.py"><code>&quot;&quot;&quot;Your workspace | 5. Continue only after an explicit approval.&quot;&quot;&quot;
+from exercise import gateway, build_graph, trial
+from langgraph.types import Command
+
+
+def approved(value):
+    # TODO: make a real boolean True the only way to proceed.
+    return False
+
+
+def resume(app, config, choice):
+    return app.invoke(Command(resume=choice), config)
+
+
+def demo(model):
+    &quot;&quot;&quot;Run two scripted reviews and one invalid request, all fictional.&quot;&quot;&quot;
+    trial(build_graph(approved, model), resume)
+
+
+if __name__ == &quot;__main__&quot;:
+    gateway.run(demo)
+</code></pre></details><details><summary>solution.py</summary><pre data-label="solution.py"><code>&quot;&quot;&quot;Reference solution | 5. Continue only after an explicit approval.&quot;&quot;&quot;
+from exercise import gateway, build_graph, trial
+from langgraph.types import Command
+
+
+def approved(value):
+    return value is True
+
+
+def resume(app, config, choice):
+    return app.invoke(Command(resume=choice), config)
+
+
+def demo(model):
+    &quot;&quot;&quot;Run two scripted reviews and one invalid request, all fictional.&quot;&quot;&quot;
+    trial(build_graph(approved, model), resume)
+
+
+if __name__ == &quot;__main__&quot;:
+    gateway.run(demo)
+</code></pre></details><details><summary>campus.json</summary><pre data-label="campus.json"><code>[
+  {&quot;id&quot;:&quot;R1&quot;,&quot;text&quot;:&quot;Groups of at least two people can reserve a study room for up to four hours. The guide does not show live availability.&quot;},
+  {&quot;id&quot;:&quot;R2&quot;,&quot;text&quot;:&quot;Library hours on Monday are 8 am to 8 pm. Saturday hours are 10 am to 4 pm.&quot;},
+  {&quot;id&quot;:&quot;A1&quot;,&quot;text&quot;:&quot;Advising is in Cedar Hall 102.&quot;},
+  {&quot;id&quot;:&quot;T1&quot;,&quot;text&quot;:&quot;Technology support is in Birch Hall 210.&quot;},
+  {&quot;id&quot;:&quot;C1&quot;,&quot;text&quot;:&quot;CS101 has no prerequisites.&quot;},
+  {&quot;id&quot;:&quot;C2&quot;,&quot;text&quot;:&quot;CS205 requires CS101.&quot;}
+]
+</code></pre></details><details><summary>campus.py</summary><pre data-label="campus.py"><code>&quot;&quot;&quot;Tiny, fictional campus directory and an inspectable SQLite vector index.&quot;&quot;&quot;
+import json
+import math
+from pathlib import Path
+import re
+import sqlite3
+from typing import Literal
+
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_core.tools import tool
+
+ROWS = json.loads(Path(__file__).with_name(&quot;campus.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+RECORDS = {row[&quot;id&quot;]: row[&quot;text&quot;] for row in ROWS}
+
+
+def cite(code):
+    return f&quot;[{code}] {RECORDS[code]}&quot;
+
+
+@tool
+def library_hours(day: Literal[&quot;Monday&quot;, &quot;Saturday&quot;]) -&gt; str:
+    &quot;&quot;&quot;Look up the library&#x27;s regular hours for Monday or Saturday.&quot;&quot;&quot;
+    times = {&quot;Monday&quot;: &quot;8 am to 8 pm&quot;, &quot;Saturday&quot;: &quot;10 am to 4 pm&quot;}
+    return f&quot;[R2] Library on {day}: {times[day]}.&quot;
+
+
+@tool
+def find_building(service: Literal[&quot;advising&quot;, &quot;technology&quot;]) -&gt; str:
+    &quot;&quot;&quot;Find the fictional location of advising or technology support.&quot;&quot;&quot;
+    return cite({&quot;advising&quot;: &quot;A1&quot;, &quot;technology&quot;: &quot;T1&quot;}[service])
+
+
+@tool
+def course_info(code: Literal[&quot;CS101&quot;, &quot;CS205&quot;]) -&gt; str:
+    &quot;&quot;&quot;Look up the prerequisites for a course in the practice catalog.&quot;&quot;&quot;
+    return cite({&quot;CS101&quot;: &quot;C1&quot;, &quot;CS205&quot;: &quot;C2&quot;}[code])
+
+
+TOOLS = [library_hours, find_building, course_info]
+
+# Each row is one coordinate. Synonyms share a coordinate, so “book” can
+# retrieve “reserve”. Unknown words contribute zero. No trained model or API.
+CONCEPTS = (
+    &quot;room rooms study group groups reserve reservation reservations book booking space&quot;,
+    &quot;people person students size&quot;,
+    &quot;library libraries hours open opens closed closes closing&quot;,
+    &quot;monday mon&quot;, &quot;saturday sat&quot;,
+    &quot;advising advisor adviser cedar&quot;, &quot;technology support tech itdesk birch&quot;,
+    &quot;cs101&quot;, &quot;cs205&quot;, &quot;requires require prerequisite prerequisites prereq&quot;,
+    &quot;availability available vacant&quot;,
+)
+
+
+class CampusEmbeddings(Embeddings):
+    def embed_query(self, text):
+        words = set(re.findall(r&quot;[a-z0-9]+&quot;, text.lower()))
+        return [float(bool(words.intersection(group.split()))) for group in CONCEPTS]
+
+    def embed_documents(self, texts):
+        return [self.embed_query(text) for text in texts]
+
+
+def cosine(a, b):
+    dot = sum(x * y for x, y in zip(a, b, strict=True))
+    size = math.hypot(*a) * math.hypot(*b)
+    # A final floating-point rounding step can otherwise give 1.0000000000000002.
+    return max(-1.0, min(1.0, dot / size)) if size else 0.0
+
+
+def chunks(rows, width=54):
+    &quot;&quot;&quot;Pack complete sentences from one source into chunks, preserving its ID.&quot;&quot;&quot;
+    if width &lt; 1:
+        raise ValueError(&quot;Use a positive word limit.&quot;)
+    for row in rows:
+        pending = []
+        for sentence in re.split(r&quot;(?&lt;=\.)\s+&quot;, row[&quot;text&quot;]):
+            words = sentence.split()
+            if pending and len(pending) + len(words) &gt; width:
+                yield Document(page_content=&quot; &quot;.join(pending), metadata={&quot;id&quot;: row[&quot;id&quot;]})
+                pending = []
+            while len(words) &gt; width:
+                yield Document(page_content=&quot; &quot;.join(words[:width]), metadata={&quot;id&quot;: row[&quot;id&quot;]})
+                words = words[width:]
+            pending.extend(words)
+        if pending:
+            yield Document(page_content=&quot; &quot;.join(pending), metadata={&quot;id&quot;: row[&quot;id&quot;]})
+
+
+def retrieve(query: str, k: int = 2, *, width=54):
+    &quot;&quot;&quot;Build a six-source in-memory vector database and return positive matches.&quot;&quot;&quot;
+    if type(k) is not int or not 1 &lt;= k &lt;= 12:
+        raise ValueError(&quot;Choose 1–12 hits.&quot;)
+    docs = list(chunks(ROWS, width))
+    encoder = CampusEmbeddings()
+    target = encoder.embed_query(query)
+    vectors = encoder.embed_documents([doc.page_content for doc in docs])
+    db = sqlite3.connect(&quot;:memory:&quot;)
+    try:
+        db.execute(&quot;CREATE TABLE passages (id TEXT, body TEXT, vector TEXT)&quot;)
+        for doc, vector in zip(docs, vectors, strict=True):
+            db.execute(&quot;INSERT INTO passages VALUES (?, ?, ?)&quot;,
+                       (doc.metadata[&quot;id&quot;], doc.page_content, json.dumps(vector)))
+        db.create_function(&quot;similarity&quot;, 1, lambda packed: cosine(target, json.loads(packed)))
+        matches = db.execute(&quot;&quot;&quot;
+            SELECT id, body, similarity(vector) AS score FROM passages
+            WHERE similarity(vector) &gt; 0 ORDER BY score DESC, id, rowid LIMIT ?
+        &quot;&quot;&quot;, (k,)).fetchall()
+        return [{&quot;id&quot;: code, &quot;text&quot;: body, &quot;score&quot;: score} for code, body, score in matches]
+    finally:
+        db.close()
+</code></pre></details><details><summary>check_project.py</summary><pre data-label="check_project.py"><code>&quot;&quot;&quot;Check your edits locally, or choose the reference with --solution.&quot;&quot;&quot;
+import argparse
+import importlib
+
+parser = argparse.ArgumentParser()
+parser.add_argument(&quot;--solution&quot;, action=&quot;store_true&quot;)
+args = parser.parse_args()
+student = importlib.import_module(&quot;solution&quot; if args.solution else &quot;lab&quot;)
+from exercise import *  # Same fixtures as the lesson. No gateway request.
+
+failures = []
+
+
+def check(condition, label):
+    print(&quot;PASS&quot; if condition else &quot;REVISIT&quot;, &quot;-&quot;, label)
+    if not condition:
+        failures.append(label)
+
+
+app = build_graph(student.approved)
+for label, hours in [(&quot;A&quot;, 3), (&quot;B&quot;, 2)]:
+    state = app.invoke({&quot;people&quot;: 3, &quot;hours&quot;: hours}, config(label))
+    check(bool(state.get(&quot;__interrupt__&quot;)) and not state[&quot;outbox&quot;], &quot;Paused before any effect on &quot; + label)
+check(app.get_state(config(&quot;A&quot;)).values[&quot;hours&quot;] == 3, &quot;Thread A kept its request&quot;)
+blocked = app.invoke({&quot;people&quot;: 2, &quot;hours&quot;: 5}, config(&quot;C&quot;))
+check(blocked[&quot;status&quot;] == &quot;blocked&quot; and not blocked[&quot;outbox&quot;], &quot;Policy before approval&quot;)
+check(not student.resume(app, config(&quot;B&quot;), False)[&quot;outbox&quot;], &quot;Rejection&quot;)
+done = student.resume(app, config(&quot;A&quot;), True)
+check(done[&quot;status&quot;] == &quot;simulated&quot; and len(done[&quot;outbox&quot;]) == 1, &quot;Approval&quot;)
+check(not app.get_state(config(&quot;A&quot;)).next, &quot;Completed thread has no waiting node&quot;)
+check(not any(student.approved(v) for v in [&quot;False&quot;, &quot;yes&quot;, 1, [], None]), &quot;No truthy shortcuts&quot;)
+check(not valid(1, 2) and not valid(3, -1), &quot;Invalid proposal&quot;)
+
+if failures:
+    raise SystemExit(&quot;Follow WALKTHROUGH.md and run the checks again.&quot;)
+print(&quot;All checks passed for&quot;, student.__name__ + &quot;.&quot;)
+</code></pre></details><details><summary>exercise.py</summary><pre data-label="exercise.py"><code>&quot;&quot;&quot;Only draft text can come from the model. No calendar or email is connected.&quot;&quot;&quot;
+import gateway
+from campus import cite
+from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import interrupt
+
+
+class State(TypedDict, total=False):
+    people: int
+    hours: int
+    proposal: str
+    status: str
+    outbox: list[str]
+
+
+def config(thread):
+    return {&quot;configurable&quot;: {&quot;thread_id&quot;: thread}, &quot;recursion_limit&quot;: 8}
+
+
+def valid(people, hours):
+    return type(people) is int and people &gt;= 2 and type(hours) is int and 1 &lt;= hours &lt;= 4
+
+
+def build_graph(approved, model=None):
+    def prepare(state):
+        people, hours = state[&quot;people&quot;], state[&quot;hours&quot;]
+        if not valid(people, hours):
+            return {&quot;status&quot;: &quot;blocked&quot;, &quot;outbox&quot;: [], &quot;proposal&quot;: &quot;&quot;}
+        proposal = f&quot;May {people} people request a room for {hours} hours?&quot;
+        # One live call for the first sample only. Drafting stays outside review.
+        if model is not None and (people, hours) == (3, 3):
+            prompt = (&quot;Repeat the following request exactly without added text. &quot;
+                      &quot;Do not promise a booking. &quot; + proposal)
+            candidate = gateway.text(model, prompt)
+            print(&quot;Exact draft match:&quot;, candidate == proposal)
+            if candidate == proposal:
+                proposal = candidate
+            else:
+                print(&quot;Using the local template for review.&quot;)
+        return {&quot;proposal&quot;: proposal, &quot;status&quot;: &quot;waiting&quot;, &quot;outbox&quot;: []}
+
+    def review(state):
+        # LangGraph restarts this node on resume. No external effects before interrupt.
+        value = interrupt({&quot;draft&quot;: state[&quot;proposal&quot;], &quot;policy&quot;: cite(&quot;R1&quot;)})
+        return {&quot;status&quot;: &quot;approved&quot; if approved(value) else &quot;rejected&quot;}
+
+    def simulate(state):
+        return {&quot;outbox&quot;: [state[&quot;proposal&quot;]], &quot;status&quot;: &quot;simulated&quot;}
+
+    graph = StateGraph(State)
+    graph.add_node(&quot;prepare&quot;, prepare)
+    graph.add_node(&quot;review&quot;, review)
+    graph.add_node(&quot;simulate&quot;, simulate)
+    graph.add_edge(START, &quot;prepare&quot;)
+    graph.add_conditional_edges(&quot;prepare&quot;, lambda s: &quot;review&quot; if s[&quot;status&quot;] == &quot;waiting&quot; else END,
+                                [&quot;review&quot;, END])
+    graph.add_conditional_edges(&quot;review&quot;, lambda s: &quot;simulate&quot; if s[&quot;status&quot;] == &quot;approved&quot; else END,
+                                [&quot;simulate&quot;, END])
+    graph.add_edge(&quot;simulate&quot;, END)
+    return graph.compile(checkpointer=InMemorySaver())
+
+
+def trial(app, resume):
+    # Scripted choices show both paths without requiring keyboard input.
+    for thread, people, hours in [(&quot;A&quot;, 3, 3), (&quot;B&quot;, 2, 2), (&quot;C&quot;, 3, 5)]:
+        state = app.invoke({&quot;people&quot;: people, &quot;hours&quot;: hours}, config(thread))
+        print(thread, state[&quot;status&quot;], state[&quot;proposal&quot;], &quot;outbox&quot;, len(state[&quot;outbox&quot;]))
+    for thread, choice in [(&quot;B&quot;, False), (&quot;A&quot;, True)]:
+        saved = app.get_state(config(thread))
+        print(thread, &quot;next:&quot;, saved.next, &quot;scripted choice:&quot;, choice)
+        state = resume(app, config(thread), choice)
+        print(thread, state[&quot;status&quot;], &quot;outbox&quot;, len(state[&quot;outbox&quot;]))
+</code></pre></details><details><summary>gateway.py</summary><pre data-label="gateway.py"><code>&quot;&quot;&quot;Shared SIU settings. Live examples call chat() only after an explicit --live.&quot;&quot;&quot;
+import os
+import sys
+import warnings
+from getpass import getpass, GetPassWarning
+
+# Only this Python process is affected. Never send a trace based on shell defaults.
+for name in (&quot;LANGSMITH_TRACING&quot;, &quot;LANGCHAIN_TRACING&quot;, &quot;LANGCHAIN_TRACING_V2&quot;,
+             &quot;LANGSMITH_TRACING_V2&quot;, &quot;LANGCHAIN_DEBUG&quot;):
+    os.environ[name] = &quot;false&quot;
+for name in (&quot;OPENAI_BASE_URL&quot;, &quot;OPENAI_API_BASE&quot;, &quot;OPENAI_ORG_ID&quot;,
+             &quot;OPENAI_ORGANIZATION&quot;, &quot;OPENAI_PROJECT_ID&quot;, &quot;OPENAI_PROXY&quot;,
+             &quot;OPENAI_LOG&quot;, &quot;LANGCHAIN_CALLBACKS_BACKGROUND&quot;):
+    os.environ.pop(name, None)
+
+MODEL = &quot;Qwen4-35B-A3B-128K&quot;
+BASE_URL = &quot;https://api.cs.siu.edu/v1&quot;
+
+
+def private_key():
+    &quot;&quot;&quot;Require a real terminal that can hide input. Never save the key.&quot;&quot;&quot;
+    if not sys.stdin.isatty():
+        raise SystemExit(&quot;Use an interactive terminal for a live request.&quot;)
+    with warnings.catch_warnings():
+        warnings.simplefilter(&quot;error&quot;, GetPassWarning)
+        try:
+            value = getpass(&quot;SIU API key (hidden): &quot;).strip()
+        except (GetPassWarning, EOFError):
+            raise SystemExit(&quot;No hidden prompt available. No request sent.&quot;) from None
+    if not value or not value.isascii() or any(c.isspace() for c in value):
+        raise SystemExit(&quot;Invalid key format. No request sent.&quot;)
+    return value
+
+
+def chat():
+    &quot;&quot;&quot;Use the OpenAI-compatible SIU endpoint with no automatic retries.&quot;&quot;&quot;
+    import httpx
+    from langchain_openai import ChatOpenAI
+    return ChatOpenAI(
+        base_url=BASE_URL, api_key=private_key(), model=MODEL,
+        temperature=0, reasoning_effort=&quot;low&quot;, max_tokens=1024,
+        use_responses_api=False, timeout=60, max_retries=0,
+        http_client=httpx.Client(timeout=60, follow_redirects=False, trust_env=False),
+    )
+
+
+def text(model, prompt):
+    message = model.invoke(prompt)
+    if message.response_metadata.get(&quot;finish_reason&quot;, &quot;stop&quot;) != &quot;stop&quot;:
+        raise ValueError(&quot;Incomplete response. Try the local example.&quot;)
+    if not isinstance(message.content, str) or not message.content.strip():
+        raise ValueError(&quot;Expected a nonempty text answer.&quot;)
+    return message.content.strip()
+
+
+def failure(error):
+    &quot;&quot;&quot;Use a small status message rather than printing private request details.&quot;&quot;&quot;
+    status = getattr(error, &quot;status_code&quot;, 0)
+    if status in (401, 403):
+        return &quot;Access denied. Check the private key and model access.&quot;
+    if status == 429:
+        return &quot;Rate limited. Stop here and try later.&quot;
+    if status in (400, 404, 422):
+        return &quot;Check the model name and supported options. Try the saved example.&quot;
+    return &quot;No usable reply. Check the expected format, campus or VPN access and model status.&quot;
+
+
+def run(demo):
+    import argparse
+    parser = argparse.ArgumentParser(description=demo.__doc__)
+    parser.add_argument(&quot;--live&quot;, action=&quot;store_true&quot;, help=&quot;Send the fictional example to SIU&quot;)
+    args = parser.parse_args()
+    if not args.live:
+        print(&quot;Local practice | simulated model replies | no network&quot;)
+        demo(None)
+        return
+    print(&quot;Live SIU gateway | requested model&quot;, MODEL, &quot;| send only the fictional lab data&quot;)
+    try:
+        demo(chat())
+    except Exception as error:
+        raise SystemExit(failure(error)) from None
+
+
+def discover(model):
+    &quot;&quot;&quot;Check installed packages, or use --live to list SIU models once.&quot;&quot;&quot;
+    if model is None:
+        from importlib.metadata import version
+        for name in (&quot;langchain&quot;, &quot;langchain-openai&quot;, &quot;langgraph&quot;, &quot;langsmith&quot;):
+            print(name, version(name))
+        print(&quot;Configured:&quot;, MODEL, &quot;at&quot;, BASE_URL)
+        print(&quot;Local settings only. This run did not check SIU access.&quot;)
+        return
+    page = model.root_client.models.list()
+    if MODEL not in {item.id for item in page.data}:
+        raise SystemExit(&quot;The requested model is missing from the SIU list. Continue with the local exercise.&quot;)
+    print(&quot;Listed by SIU:&quot;, MODEL)
+
+
+if __name__ == &quot;__main__&quot;:
+    run(discover)
+</code></pre></details><details><summary>review.py</summary><pre data-label="review.py"><code>&quot;&quot;&quot;Human review with a persistent, fictional, local-only request queue.&quot;&quot;&quot;
+import argparse
+import sqlite3
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument(&quot;--solution&quot;, action=&quot;store_true&quot;, help=&quot;Use the supplied reference rule&quot;)
+parser.add_argument(&quot;action&quot;, choices=[&quot;save&quot;, &quot;review&quot;, &quot;show&quot;])
+parser.add_argument(&quot;thread&quot;, choices=[&quot;A&quot;, &quot;B&quot;])
+args = parser.parse_args()
+if args.solution:
+    import solution as student
+else:
+    import lab as student
+from exercise import build_graph, config
+
+# The database persists request fields, not serialized Python objects. Rebuild
+# a fresh graph on review. No approval or old graph state is trusted on restart.
+path = Path(__file__).with_name(&quot;review-practice.sqlite&quot;)
+db = sqlite3.connect(path)
+try:
+    db.execute(&quot;CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, people INTEGER, &quot;
+               &quot;hours INTEGER, status TEXT, outbox TEXT)&quot;)
+    thread = args.thread
+    if args.action == &quot;save&quot;:
+        people, hours = (3, 3) if thread == &quot;A&quot; else (2, 2)
+        with db:
+            db.execute(&quot;INSERT OR IGNORE INTO requests VALUES (?, ?, ?, &#x27;waiting&#x27;, &#x27;&#x27;)&quot;,
+                       (thread, people, hours))
+    row = db.execute(&quot;SELECT people, hours, status, outbox FROM requests WHERE id=?&quot;, (thread,)).fetchone()
+    if row is None:
+        raise SystemExit(&quot;Save this thread first.&quot;)
+    people, hours, status, item = row
+    print(&quot;Stored:&quot;, thread, people, &quot;people&quot;, hours, &quot;hours&quot;, status, &quot;| Outbox:&quot;, item or &quot;empty&quot;)
+    if args.action == &quot;review&quot; and status == &quot;waiting&quot;:
+        app = build_graph(student.approved)
+        cfg = config(thread)
+        state = app.invoke({&quot;people&quot;: people, &quot;hours&quot;: hours}, cfg)
+        if &quot;__interrupt__&quot; not in state:
+            raise SystemExit(&quot;Policy check failed.&quot;)
+        task = state[&quot;__interrupt__&quot;][0].value
+        print(task[&quot;policy&quot;])
+        print(task[&quot;draft&quot;])
+        choice = input(&quot;Type APPROVE to simulate this message. Anything else rejects it: &quot;)
+        done = student.resume(app, cfg, choice == &quot;APPROVE&quot;)
+        item = next(iter(done[&quot;outbox&quot;]), &quot;&quot;)
+        with db:
+            change = db.execute(&quot;UPDATE requests SET status=?, outbox=? WHERE id=? AND &quot;
+                                &quot;status=&#x27;waiting&#x27; AND people=? AND hours=?&quot;,
+                                (done[&quot;status&quot;], item, thread, people, hours))
+        if change.rowcount != 1:
+            raise SystemExit(&quot;Another review changed the request. Check the saved result.&quot;)
+        print(&quot;Stored:&quot;, done[&quot;status&quot;], &quot;| Outbox:&quot;, item or &quot;empty&quot;)
+finally:
+    db.close()
+</code></pre></details></details><details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-2" data-step="2">← Step 2</a><a href="#browser-4" class="action" data-step="4">Step 4 · <span data-lesson>Reject a proposal</span> →</a></div></article><article data-page="4" data-browser="Reject a proposal" data-code="Accept an explicit approval"><div class="eyebrow">Scenario 5 · Memory and approval<span>Step 4 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Reject a proposal</span><span data-for="code">Accept an explicit approval</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">A rejection is a completed decision. It needs a clear ending, just as approval does. Store the decision on the correct thread and leave the other conversation alone.</p><div class="task"><strong>Try it below</strong><p>Choose Thread B and 2 people · 1 hour. Select Prepare request, then Reject. Check the outbox. Switch back to Thread A. If it is Empty, choose 3 people · 3 hours and select Prepare request. If it says Waiting, select Approve. Compare the two threads.</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>A rejected request produces no new message. The prior approved thread still has its own outcome. A single shared approved flag would get this wrong.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 5 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><div class="note"><strong>Think it through</strong><p>Find where the graph interrupts and where it performs the simulated action. Mark any code that might run twice after a resume. Follow the thread ID across both calls.</p></div><p>In <code>lab.py</code>, replace the lines from <code>def approved</code> through its indented <code>return False</code>, including the <code>TODO</code> comment. Keep <code>def resume</code> below it. Save your edit.</p>
+<pre><code class="language-python">def approved(value):
+    return value is True
+</code></pre>
+<p>Python's boolean values are <code>True</code> and <code>False</code>. Only the actual value <code>True</code> should approve a draft. The text <code>&quot;False&quot;</code> is a nonempty string, so <code>if value</code> would mistakenly accept it. Even <code>1 == True</code> evaluates to true. Using <code>is True</code> rules out both mistakes.</p>
+<details><summary>Compare the complete reference after trying your edit</summary><pre data-label="solution.py"><code>&quot;&quot;&quot;Reference solution | 5. Continue only after an explicit approval.&quot;&quot;&quot;
+from exercise import gateway, build_graph, trial
+from langgraph.types import Command
+
+
+def approved(value):
+    return value is True
+
+
+def resume(app, config, choice):
+    return app.invoke(Command(resume=choice), config)
+
+
+def demo(model):
+    &quot;&quot;&quot;Run two scripted reviews and one invalid request, all fictional.&quot;&quot;&quot;
+    trial(build_graph(approved, model), resume)
+
+
+if __name__ == &quot;__main__&quot;:
+    gateway.run(demo)
+</code></pre></details><details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-3" data-step="3">← Step 3</a><a href="#browser-5" class="action" data-step="5">Step 5 · <span data-lesson>Check policy first</span> →</a></div></article><article data-page="5" data-browser="Check policy first" data-code="Verify the two outcomes"><div class="eyebrow">Scenario 5 · Memory and approval<span>Step 5 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Check policy first</span><span data-for="code">Verify the two outcomes</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">Human review adds judgment after validation. A request outside the room guide should stop before reaching the reviewer. Record the reason so a student can fix the original proposal.</p><div class="task"><strong>Try it below</strong><p>Select Reset. Choose 2 people · 5 hours, then Prepare request. Read the policy check. Try Approve. What stops the inquiry from entering the outbox?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Five hours exceeds the four-hour limit. Approving an invalid request cannot make it comply with the policy. Ask for a shorter duration.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 5 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><pre><code class="language-text">python lab.py
+python check_project.py
+</code></pre>
+<p>The example resumes B first and A second. Find both results.</p>
+<pre><code class="language-text">B rejected outbox 0
+A simulated outbox 1
+</code></pre>
+<p>Wait for <code>All checks passed for lab.</code> before saving decisions in Step 6. If both are rejected, check that you saved the file and <code>True</code> has no quotation marks. If a test mentions “truthy shortcuts,” compare your condition with Step 4. Run <code>python check_project.py --solution</code> to test the supplied reference.</p>
+<details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-4" data-step="4">← Step 4</a><a href="#browser-6" class="action" data-step="6">Step 6 · <span data-lesson>Make a repeat harmless</span> →</a></div></article><article data-page="6" data-browser="Make a repeat harmless" data-code="Make your own decisions"><div class="eyebrow">Scenario 5 · Memory and approval<span>Step 6 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Make a repeat harmless</span><span data-for="code">Make your own decisions</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">An idempotent action can be repeated without a second effect. One approach gives a proposal a unique ID and records completed IDs. A disabled button helps, but a real service must check the ID when processing the action too.</p><div class="task"><strong>Try it below</strong><p>Select Reset. On Thread A, choose Prepare request. Click Approve twice on that draft and note the total after each click. Then choose Thread B and 2 people · 1 hour. Click Prepare request and Reject. Compare the thread count with the total.</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>The first approval on A raises the total from 0 to 1. The second leaves it at 1 because the draft already has a decision. After rejecting B, Sent on this thread shows 0 for B. The shared outbox still shows 1.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 5 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p><strong>Local review for everyone</strong></p>
+<p>Run these commands one at a time. They start a separate local exercise. <code>review.py</code> saves the request details and status in <code>review-practice.sqlite</code> in your project folder. The scripted decisions from <code>lab.py</code> stay separate. When you review a waiting request, the helper builds a new graph from the stored details.</p>
+<pre><code class="language-text">python review.py save A
+python review.py save B
+</code></pre>
+<p>Check that both lines say <code>waiting</code>. If one already says <code>rejected</code> or <code>simulated</code>, you made a decision in an earlier run. Running <code>save</code> again keeps it. To start over, extract the original ZIP into a new folder, repeat setup and apply the Step 4 edit there.</p>
+<p>Review B first. Read the draft. When the prompt mentions <code>APPROVE</code>, type <code>REJECT</code> and press Enter. You should see <code>Stored: rejected | Outbox: empty</code>.</p>
+<pre><code class="language-text">python review.py review B
+</code></pre>
+<p>Now review A. Check for three people and three hours. At the prompt, type <code>APPROVE</code> in uppercase and press Enter. In <code>review.py</code>, the comparison <code>choice == &quot;APPROVE&quot;</code> turns that exact text into <code>True</code> for your function. Any other entry rejects the draft. Look for <code>Stored: simulated</code> and one draft.</p>
+<pre><code class="language-text">python review.py review A
+</code></pre>
+<p>Check each saved result. If you see <code>Save this thread first.</code>, run the <code>save</code> command above for that letter and then review it.</p>
+<pre><code class="language-text">python review.py show A
+python review.py show B
+</code></pre>
+<p>Expect A to show <code>simulated</code> and its draft. B should show <code>rejected</code> and an empty outbox. Each command starts a new Python process. The database keeps the decisions even after the program exits.</p>
+<p>The browser shows a total for both threads. Resetting or reloading the page clears them. In Python, each <code>show</code> command displays one saved thread. For local practice, continue to Step 7.</p>
+<p><strong>Optional live draft</strong></p>
+<p>Check whether the model can reproduce A’s fictional draft exactly. The demonstration uses scripted decisions and leaves your saved reviews unchanged.</p>
+<p>For the optional live comparison, <a href="https://forms.cloud.microsoft/r/z0SNBATP6j">request SIU access</a> and connect on campus or through the <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">SIU VPN</a>. Run this check by itself. Enter your SIU key only at the hidden terminal prompt. No characters appear as you type.</p>
+<pre><code class="language-text">python gateway.py --live
+</code></pre>
+<p>Look for <code>Listed by SIU: Qwen4-35B-A3B-128K</code>. The <code>Configured</code> and <code>Live SIU gateway</code> lines only name the requested model. If the listing is missing, use the local result. If it appears, run the next command separately. Enter your key again only at the hidden prompt and use the fictional examples.</p>
+<pre><code class="language-text">python lab.py --live
+</code></pre>
+<p>Find <code>Exact draft match</code> in the output. If it says <code>False</code>, the program uses the original draft for review.</p>
+<details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-5" data-step="5">← Step 5</a><a href="#browser-7" class="action" data-step="7">Step 7 · <span data-lesson>Audit two conversations</span> →</a></div></article><article data-page="7" data-browser="Audit two conversations" data-code="Try approving twice"><div class="eyebrow">Scenario 5 · Memory and approval<span>Step 7 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Audit two conversations</span><span data-for="code">Try approving twice</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">Record each thread’s decision and sent count, then compare the combined outbox total. The browser keeps both threads until Reset or reload. Python’s lab.py runs temporary examples. Its separate review.py saves decisions in a database in the project folder and shows one thread’s outbox at a time.</p><div class="task"><strong>Try it below</strong><p>Reset. Prepare a three-hour proposal on A and a one-hour proposal on B. Decide on B first, then A. Approve one and reject the other. Check each thread and the total sent.</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your work with an example</summary><p>I prepared A for three hours and B for one hour. I rejected B first and then approved A. A shows 1 sent and B shows 0. The combined outbox shows 1. These browser decisions last until I select Reset or reload the page.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 5 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p>Run <code>python review.py review A</code> again. Expect the same <code>simulated</code> status and one draft without a new approval prompt. The helper accepts a decision only for a waiting request.</p>
+<p>Explain how you know the records stayed separate and why C never reached review. For an extra test, follow the fresh-folder instructions in Step 6 and try the opposite decisions. Next you will trace the steps behind an incorrect reply.</p>
+<details><summary>Optional extension</summary><p>Design an approve-then-retry test and a reject test with distinct IDs. Include the final count in each expected result and describe how you would keep it correct after a restart.</p></details></div><h2>What to take away</h2><p>You kept conversations separate, paused for a person and checked that a repeated decision had no extra effect.</p><p>Next, you’ll read a record of each step to explain a wrong answer.</p><p><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Read more about Interrupts</a> in the official documentation.</p><div class="pager"><a href="#browser-6" data-step="6">← Step 6</a><a class="action" href="../scenario-6/">Scenario 6 · Observability →</a></div></article></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://www2.cs.siu.edu/~mbarkdoll/ai-labs/">All lab series</a><a href="../">AI agents series home</a>
+<a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="#top">Back to top ↑</a></footer></body></html>

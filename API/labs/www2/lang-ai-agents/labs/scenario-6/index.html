@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Debug an agent with LangSmith · SIU AI Agents Labs</title>
+<link rel="stylesheet" href="../guide/site.css?v=dbde0f086c">
+<script defer src="../guide/guide.js?v=c36bb2b284"></script><link rel="stylesheet" href="../guide/sim.css?v=a92c1a2031"><script src="../guide/sim.js?v=03326e4939" defer></script><noscript><style>
+.shell{display:block}aside,.mobile,.pager,.path,.jump-start,.trail,article:not([data-page="2"]),[data-page="2"]>:not([data-for="code"]),[data-page="2"]>[data-for="code"]>:not(.setup){display:none!important}
+.setup pre,.setup code{white-space:pre-wrap;overflow-wrap:anywhere}.setup [data-os]{display:none}.setup [data-os]:target{display:block;scroll-margin-top:1rem}
+</style></noscript></head>
+<body id="top"><a class="skip" href="#main">Skip to lesson</a>
+<header tabindex="-1"><div class="banner"><b>SIU</b><span>School of Computing</span><a href="../">AI Agents Labs</a></div></header>
+<nav class="trail" aria-label="Breadcrumb"><ol><li><a href="https://www2.cs.siu.edu/~mbarkdoll/ai-labs/"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.4v-5.2H8.4V18H4V9.6l-1.4 1.3Z"/></svg><span>All lab series</span></a></li><li><a href="../"><span>AI agents series home</span></a></li><li><a href="#start" data-start>Scenario 6</a></li><li id="current" aria-current="page">Start with the symptom</li></ol></nav>
+<div class="shell"><aside><div class="eyebrow">Scenario 6</div><b>Observability</b><nav aria-label="Student guide"><ol><li><a href="#start" data-step="1"><i>1</i> <span data-lesson>Start with the symptom</span></a></li><li><a href="#choose" data-step="2"><i>2</i> <span data-lesson>Open the parent run</span></a></li><li><a href="#choose" data-step="3"><i>3</i> <span data-lesson>Inspect the handoff</span></a></li><li><a href="#choose" data-step="4"><i>4</i> <span data-lesson>Make one repair</span></a></li><li><a href="#choose" data-step="5"><i>5</i> <span data-lesson>Read a slow trace</span></a></li><li><a href="#choose" data-step="6"><i>6</i> <span data-lesson>Avoid double counting</span></a></li><li><a href="#choose" data-step="7"><i>7</i> <span data-lesson>Write a bug report</span></a></li></ol></nav><div class="links"><strong>Project</strong><a data-change href="#choose">Choose your environment</a><a download href="SIU-Agents-6.zip">Download project ZIP</a><a href="https://docs.langchain.com/langsmith/observability">LangSmith observability ↗</a></div><div class="links"><strong>Gateway resources</strong><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">AI Gateway Labs · Beginner</a><a href="https://forms.cloud.microsoft/r/z0SNBATP6j">Request API access</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status and load</a></div></aside>
+<main id="main" tabindex="-1"><details class="mobile"><summary><span id="count">Step 1 of 7</span> · Show steps</summary><nav aria-label="Quick navigation"><ol><li><a href="#start" data-step="1"><i>1</i> <span data-lesson>Start with the symptom</span></a></li><li><a href="#choose" data-step="2"><i>2</i> <span data-lesson>Open the parent run</span></a></li><li><a href="#choose" data-step="3"><i>3</i> <span data-lesson>Inspect the handoff</span></a></li><li><a href="#choose" data-step="4"><i>4</i> <span data-lesson>Make one repair</span></a></li><li><a href="#choose" data-step="5"><i>5</i> <span data-lesson>Read a slow trace</span></a></li><li><a href="#choose" data-step="6"><i>6</i> <span data-lesson>Avoid double counting</span></a></li><li><a href="#choose" data-step="7"><i>7</i> <span data-lesson>Write a bug report</span></a></li></ol></nav><div class="links"><strong>Project</strong><a data-change href="#choose">Choose your environment</a><a download href="SIU-Agents-6.zip">Download project ZIP</a><a href="https://docs.langchain.com/langsmith/observability">LangSmith observability ↗</a></div></details>
+<article data-page="1" data-browser="Start with the symptom" data-code="Start with the symptom"><div class="eyebrow">Scenario 6 · Observability<span>Step 1 of 7 · Shared introduction</span></div><h1 tabindex="-1">Debug an agent with LangSmith</h1>
+            <p class="lead">A student sees an answer that looks perfectly reasonable for Monday. Their message says Saturday. An execution trace records the steps that led to that answer. Your job is to find the earliest step where the day changes.</p><p><b>Your goal</b> · Find the first step where Saturday changed to Monday and check that your repair worked.</p>
+            <p class="muted">Start with the example in your browser. The campus records are fictional. At the end of this step, choose browser practice or the Python project (2 hr 5 min plus setup).</p>
+            <div class="quiz" data-answer="A correct lookup can return the wrong day’s hours if it was given the wrong day." data-hint="Which argument decided the day?">
+    <div class="eyebrow">Make a prediction</div><h2>What should you inspect before editing the hours table?</h2><button type="button" aria-pressed="false" data-right="1">The day passed to the lookup</button><button type="button" aria-pressed="false" data-right="0">The font size</button><button type="button" aria-pressed="false" data-right="0">The final answer length</button><div role="status"></div>
+    <noscript>A correct lookup can return the wrong day’s hours if it was given the wrong day.</noscript></div><details><summary>How do I read a trace?</summary><p>A trace is a record of one request from beginning to end. Each smaller step is a span. Compare the question with the first span’s input, then check what that span passes to the next one.</p></details><a data-selected hidden href="#choose"></a>
+            <div class="task"><strong>Try it below</strong><p>Read the Saturday question and the final reply. A span is a recorded step. Which span would you inspect first to explain the mismatch?</p></div><div class="experiment"><section id="sim" data-scenario="6"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Under Inspect span, select Plan. Its input says Saturday and its output says day = &quot;Monday&quot;. That is the first incorrect step. Lookup then finds the right hours for the wrong day.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
+
+<p>For Python, choose your computer. On Windows, choose <strong>Windows 11</strong> for PowerShell. Choose <strong>AlmaLinux 9 in WSL 2</strong> if you run Linux inside Windows. To keep practicing in the simulator, choose <strong>Offline local Browser</strong>. You can switch later with <strong>Change environment</strong>.</p>
+<p data-resume hidden>Changing paths keeps the step number. The simulator and Python have different tasks. If you’re starting Python now, choose your computer, then open Step 2 and work forward. Browser changes do not edit the Python files.</p>
+<ul class="choices"><li><a data-choice="windows" href="#windows-2">Windows 11</a></li><li><a data-choice="wsl" href="#wsl-2">AlmaLinux 9 in WSL 2</a></li><li><a data-choice="alma" href="#alma-2">AlmaLinux 9 desktop</a></li><li><a data-choice="macos" href="#macos-2">macOS</a></li><li><a data-choice="browser" href="#browser-2">Offline local Browser</a></li></ul>
+<p class="muted">To reopen this lesson without internet access, <a download href="SIU-Agents-6.zip">download Scenario 6</a>, extract the ZIP and open <strong>START-HERE.html</strong>. Choosing the simulator alone does not save a copy.</p>
+            </article><article data-page="2" data-browser="Open the parent run" data-code="Set up and start"><div class="eyebrow">Scenario 6 · Observability<span>Step 2 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Open the parent run</span><span data-for="code">Set up and start</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">A run is one recorded operation. A trace links an overall request to smaller child runs, also called spans. Each span can contain inputs, outputs, timing and metadata. A LangSmith RunTree links these records in Python. You can inspect a local tree without sending data elsewhere.</p><div class="task"><strong>Try it below</strong><p>Select Reset. Under Inspect span, compare Request with Plan. Read Input and Output in each. Which day does Plan pass to the next step?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Request starts with Saturday. Plan takes that same input but outputs day = &quot;Monday&quot;. This is the first wrong step. In the Python trace, Plan is called Read question, Lookup is library_hours and Reply is Draft reply.</p></details></div><div data-for="code"><div class="setup"><p class="lead">In this step you’ll set up Python and run the starter. You don’t need an API key. The starter has a mistake for you to find.</p>
+    <button class="jump-start" type="button">Already set up Scenario 6 with its terminal open? Skip to the exercise ↓</button>
+    <noscript><h1>Scenario 6 · Python setup</h1><p>Enable JavaScript and reload for the quiz, the simulator and step navigation. To work without JavaScript, use the extracted Python project. Select your computer below and type each command in order. After Check your project, open WALKTHROUGH.md in a text editor and continue with Step 2.</p></noscript>
+    <h2>Set up your project</h2><p>Already extracted Scenario 6? Keep working in that folder. Otherwise, download this ZIP and follow the instructions below.</p><p><a class="action" download href="SIU-Agents-6.zip">Download SIU-Agents-6.zip ↓</a></p>
+    <p>Every scenario has its own <code>lab.py</code>, <code>solution.py</code>, <code>check_project.py</code> and <code>requirements.txt</code>. Keep each project in its own folder. Use the folder where you see all four files together.</p>
+    <p>Run each command in order. Wait for the prompt to return before the next one. When available, <strong>Copy</strong> takes every line in a box.</p><noscript><h2>Choose your computer</h2><ul><li><a href="#setup-windows">Windows 11</a></li><li><a href="#setup-macos">macOS</a></li><li><a href="#setup-alma">AlmaLinux 9 desktop</a></li><li><a href="#setup-wsl">AlmaLinux 9 in WSL 2</a></li></ul></noscript><div data-os="windows" id="setup-windows"><noscript><h2>Windows 11</h2></noscript><h3>1. Open the folder in PowerShell</h3>
+    <p>For a new download, right-click the ZIP in File Explorer, choose <strong>Extract All</strong> and select <strong>Extract</strong>. In File Explorer, open the Scenario 6 folder with <code>lab.py</code>. Click its address bar, type <code>powershell</code> and press Enter. PowerShell is the terminal where you run commands. Look for a prompt beginning with <code>PS</code>.</p><pre data-label="PowerShell"><code>Get-Location
+Get-ChildItem -Name
+py -3.14 --version</code></pre>
+    <p>Check the folder path, the four project files and Python 3.14.x. If the last command fails, install the <a href="https://www.python.org/downloads/windows/">Python install manager for Windows</a>. Open a new PowerShell in the project folder, run <code>pymanager install 3.14</code> and check the version again. Use the standard 64-bit build.</p><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="PowerShell"><code>py -3.14 -m venv .venv</code></pre><pre data-label="PowerShell"><code>.\.venv\Scripts\python.exe -m pip install -r requirements.txt</code></pre><pre data-label="PowerShell"><code>.\.venv\Scripts\python.exe -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.\.venv\Scripts\python.exe gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>In File Explorer, make sure <strong>View → Show → File name extensions</strong> is checked. Right-click <code>lab.py</code> and choose <strong>Open with → Notepad</strong> to edit plain text. Save changes with Ctrl+S.</p>
+        <p>When a step asks for a new Python file, start a blank document in Notepad. Use <strong>Save As</strong> in the same folder as <code>lab.py</code>. Select <strong>All files</strong> and UTF-8. Check the full name ends in <code>.py</code>. A file ending in <code>.py.txt</code> needs renaming.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div><div data-os="macos" id="setup-macos"><noscript><h2>macOS</h2></noscript><h3>1. Open your folder in Terminal</h3>
+    <p>For a new download, double-click the ZIP in Finder to expand it. Open Terminal with Spotlight. Type <code>cd</code> followed by a space, drag the folder containing <code>lab.py</code> from Finder into Terminal and press Return. Check your location and Python version.</p><pre data-label="Terminal"><code>pwd
+ls
+python3.14 --version</code></pre>
+    <p>Check the folder path, the four project files and Python 3.14.x. If needed, use a standard Python 3.14 universal installer from <a href="https://www.python.org/downloads/macos/">Python for macOS</a>. Run <strong>Install Certificates.command</strong> in the Python 3.14 Applications folder. Reopen Terminal, repeat the <code>cd</code> and drag step to return to your project, then repeat the checks.</p><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="Terminal"><code>python3.14 -m venv .venv</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip install -r requirements.txt</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.venv/bin/python gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>Open <code>lab.py</code> from the project folder in a plain-text code editor. Save new Python files beside it with the exact <code>.py</code> name and straight quotes. Check that the editor did not add <code>.txt</code>.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div><div data-os="alma" id="setup-alma"><noscript><h2>AlmaLinux 9 desktop</h2></noscript><h3>1. Open a Linux terminal</h3>
+    <p>For a new download, extract the ZIP using Files. Open the folder containing <code>lab.py</code>, right-click empty space and choose <strong>Open in Terminal</strong>. If that option is missing, open Terminal, type <code>cd</code> and a space, drag the project folder into the window and press Enter.</p><pre data-label="Terminal"><code>pwd
+ls
+cat /etc/almalinux-release
+python3.12 --version
+python3.12 -m pip --version</code></pre>
+        <p>Look for <code>lab.py</code> and <code>requirements.txt</code> in the same folder and check that the system is AlmaLinux 9. The last two commands check Python and its package installer, pip. If you see Python 3.12.x and a pip version for Python 3.12, skip the installation below.</p><details><summary>Only if a version check fails</summary><p>Ask your lab administrator for the missing packages or run the following with administrator permission.</p><pre data-label="Terminal"><code>sudo dnf install python3.12 python3.12-pip</code></pre><p>Repeat both version checks before you continue.</p></details><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="Terminal"><code>python3.12 -m venv .venv</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip install -r requirements.txt</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.venv/bin/python gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>Open <code>lab.py</code> from the project folder in a plain-text code editor. Save new Python files beside it with the exact <code>.py</code> name and straight quotes. Check that the editor did not add <code>.txt</code>.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div><div data-os="wsl" id="setup-wsl"><noscript><h2>AlmaLinux 9 in WSL 2</h2></noscript><h3>1. Work inside AlmaLinux</h3>
+    <p>For a new download, right-click the ZIP in File Explorer, choose <strong>Extract All</strong> and select <strong>Extract</strong>. In Windows, open PowerShell from the Start menu. Run this command to list the Linux systems installed in Windows Subsystem for Linux (WSL).</p><pre data-label="PowerShell"><code>wsl --list --verbose</code></pre>
+    <p>Find your AlmaLinux 9 row with VERSION 2. If absent, follow the <a href="https://learn.microsoft.com/en-us/windows/wsl/install">WSL installation guide</a> and <a href="https://wiki.almalinux.org/documentation/wsl.html">AlmaLinux WSL instructions</a> first. <strong>SIU-Alma9-Labs</strong> is an example. Replace it with the name in your NAME column before pressing Enter.</p><pre data-label="PowerShell"><code>wsl -d SIU-Alma9-Labs --cd ~</code></pre>
+    <p>From the Linux prompt run the next two lines. The second opens your Linux home folder in Windows File Explorer.</p><pre data-label="AlmaLinux shell"><code>cd ~
+explorer.exe .</code></pre>
+    <p>First time on this scenario? Create a folder called <strong>SIU-Agents-6</strong> in that window. Copy the contents of your extracted project folder into it, leaving any Windows <code>.venv</code> behind. If you already started this scenario in Linux, reopen your Linux folder and keep your edits. If you used another folder name, substitute it below.</p>
+    <p>Keep the Linux folder open in File Explorer. Close any Windows copy of <code>lab.py</code> in your editor. Return to the same AlmaLinux terminal and run this command there.</p><pre data-label="AlmaLinux shell"><code>cd &quot;$HOME/SIU-Agents-6&quot;</code></pre>
+    <p>Keep using that terminal. In the next check, <code>pwd</code> should show the project inside your Linux home folder. If it starts with <code>/mnt/c/</code>, you are still in the Windows copy.</p><pre data-label="Terminal"><code>pwd
+ls
+cat /etc/almalinux-release
+python3.12 --version
+python3.12 -m pip --version</code></pre>
+        <p>Look for <code>lab.py</code> and <code>requirements.txt</code> in the same folder and check that the system is AlmaLinux 9. The last two commands check Python and its package installer, pip. If you see Python 3.12.x and a pip version for Python 3.12, skip the installation below.</p><details><summary>Only if a version check fails</summary><p>Ask your lab administrator for the missing packages or run the following with administrator permission.</p><pre data-label="Terminal"><code>sudo dnf install python3.12 python3.12-pip</code></pre><p>Repeat both version checks before you continue.</p></details><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="Terminal"><code>python3.12 -m venv .venv</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip install -r requirements.txt</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.venv/bin/python gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>In File Explorer, make sure <strong>View → Show → File name extensions</strong> is checked. Right-click <code>lab.py</code> and choose <strong>Open with → Notepad</strong> to edit plain text. Save changes with Ctrl+S.</p>
+        <p>When a step asks for a new Python file, start a blank document in Notepad. Use <strong>Save As</strong> in the same folder as <code>lab.py</code>. Select <strong>All files</strong> and UTF-8. Check the full name ends in <code>.py</code>. A file ending in <code>.py.txt</code> needs renaming.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div></div><div class="note"><strong>How to follow the commands</strong>
+    <p>A <strong>terminal</strong> runs commands. A <strong>text editor</strong> changes the files. When a block says <strong>Python</strong>, put it in the file named above the block. An <strong>Example</strong> block shows the result to look for.</p>
+    <p>Run terminal commands from your project folder. Wait for the prompt to return before running the next command. Your first run contains a deliberate mistake. You’ll repair it in <code>lab.py</code>. Leave <code>solution.py</code> and <code>check_project.py</code> unchanged.</p></div><h2 tabindex="-1" id="first-run">Reproduce the Saturday bug</h2><p>In this fictional directory, the library closes at 4 pm on Saturday and 8 pm on Monday. A classmate asks about Saturday but gets the Monday time. Did the assistant look up the wrong day or lose the answer afterward?</p>
+<p>Run this in your project terminal. It uses a scripted reply, so everyone can reproduce the same mistake without a key.</p>
+<pre><code class="language-text">python lab.py
+</code></pre>
+<p>Look near the bottom for <code>&quot;answer&quot;: &quot;[R2] It closes at 8 pm.&quot;</code>. R2 is the ID of the library schedule. A real source can still be used incorrectly.</p>
+<h2>Follow the question through the program</h2><p>The terminal prints a <strong>trace</strong>, a record of one trip through the program. On the line starting with <code>Local trace saved</code>, copy the filename into your notes under <strong>Starter</strong>. Open that file in your project’s <code>reports</code> folder using a text editor. It uses JSON, a format that looks much like Python lists and dictionaries. Each run saves a different file.</p>
+<p>At the top, <code>&quot;mode&quot;: &quot;fixture&quot;</code> means this run uses a scripted example. Find the list called <code>steps</code>. Compare each entry’s <code>inputs</code> (what went in) with its <code>outputs</code> (what came back). A step labeled <code>llm</code> stands for a large language model call. Here Python supplies the draft locally.</p>
+<ol>
+<li><strong>Read question</strong> receives Saturday. Its output says <code>Monday</code>.</li>
+<li><strong>library_hours</strong> receives Monday. It correctly returns <code>8 am to 8 pm</code> for that day.</li>
+<li><strong>Draft reply</strong> receives a prompt, the instructions sent to the answer writer. Can you find the tool's hours in it?</li>
+</ol>
+<p>The browser calls these three steps Plan, Lookup and Reply. In <code>observer.py</code>, <code>RunTree</code> represents the whole request. Each <code>create_child</code> starts a smaller operation, called a child run. Its <code>end</code> call records the result. You can follow this LangSmith trace locally.</p>
+<details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-1" data-step="1">← Step 1</a><a href="#browser-3" class="action" data-step="3">Step 3 · <span data-lesson>Inspect the handoff</span> →</a></div></article><article data-page="3" data-browser="Inspect the handoff" data-code="Change only the day selection"><div class="eyebrow">Scenario 6 · Observability<span>Step 3 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Inspect the handoff</span><span data-for="code">Change only the day selection</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">Read a child’s input and output side by side. Did it do what it was asked? Compare the lookup result with the prompt supplied to the final response. A missing passage at that boundary can produce an unsupported reply even after a correct lookup.</p><div class="task"><strong>Try it below</strong><p>Choose Wrong day with Include tool result on. Inspect Lookup and then Reply. Did the tool return the right hours for the day it received?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>A Monday lookup returning 8 pm matches R2. It was asked the wrong question. Passing evidence to the reply is a separate obligation.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 6 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p>Open <code>lab.py</code>. Replace everything from <code>def choose_day</code> through its indented <code>return &quot;Monday&quot;</code>. Keep the import above it and the next function below it.</p>
+<pre><code class="language-python">def choose_day(question):
+    days = []
+    for day in (&quot;Monday&quot;, &quot;Saturday&quot;):
+        if day.lower() in question.lower():
+            days.append(day)
+    if len(days) == 1:
+        return days[0]
+    return None
+</code></pre>
+<p>The loop collects all supported days in the question. Lowercasing both strings makes <code>SATURDAY</code> work too. Exactly one match gives the tool a clear choice. Returning <code>None</code> tells the caller to ask for clarification.</p>
+<p>Save and run <code>python lab.py</code> again. Record the new filename as <strong>Day fixed</strong>. In that report, the lookup should say <code>10 am to 4 pm</code> but the final answer still says <code>8 pm</code>. Look under <code>Draft reply</code>. What information is missing from <code>prompt</code>?</p>
+<details><summary>Read the project files and reference solution</summary><p>Open a filename to read its original contents. Edit <code>lab.py</code> in the extracted project. Follow the calls in the Python file named in this step and compare your work with <code>solution.py</code>.</p><details><summary>lab.py</summary><pre data-label="lab.py"><code>&quot;&quot;&quot;Repair two choices. Keep traces local while you work.&quot;&quot;&quot;
+from observer import main
+
+
+def choose_day(question):
+    # TODO 1. Pass through a supported day. Return None if absent or ambiguous.
+    return &quot;Monday&quot;
+
+
+def make_prompt(question, evidence):
+    # TODO 2. Include the original question AND the tool result.
+    return &quot;Answer from memory. &quot; + question
+
+
+if __name__ == &quot;__main__&quot;:
+    main(choose_day, make_prompt)
+</code></pre></details><details><summary>solution.py</summary><pre data-label="solution.py"><code>&quot;&quot;&quot;Reference implementation. An ambiguous day needs clarification.&quot;&quot;&quot;
+from observer import main
+
+
+def choose_day(question):
+    days = [d for d in (&quot;Monday&quot;, &quot;Saturday&quot;) if d.lower() in question.lower()]
+    if len(days) == 1:
+        return days[0]
+    return None
+
+
+def make_prompt(question, evidence):
+    return (f&quot;Question: {question}\nEvidence: {evidence}\n&quot;
+            &quot;Use only this evidence and include [R2].&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main(choose_day, make_prompt)
+</code></pre></details><details><summary>campus.json</summary><pre data-label="campus.json"><code>[
+  {&quot;id&quot;:&quot;R1&quot;,&quot;text&quot;:&quot;Groups of at least two people can reserve a study room for up to four hours. The guide does not show live availability.&quot;},
+  {&quot;id&quot;:&quot;R2&quot;,&quot;text&quot;:&quot;Library hours on Monday are 8 am to 8 pm. Saturday hours are 10 am to 4 pm.&quot;},
+  {&quot;id&quot;:&quot;A1&quot;,&quot;text&quot;:&quot;Advising is in Cedar Hall 102.&quot;},
+  {&quot;id&quot;:&quot;T1&quot;,&quot;text&quot;:&quot;Technology support is in Birch Hall 210.&quot;},
+  {&quot;id&quot;:&quot;C1&quot;,&quot;text&quot;:&quot;CS101 has no prerequisites.&quot;},
+  {&quot;id&quot;:&quot;C2&quot;,&quot;text&quot;:&quot;CS205 requires CS101.&quot;}
+]
+</code></pre></details><details><summary>campus.py</summary><pre data-label="campus.py"><code>&quot;&quot;&quot;Tiny, fictional campus directory and an inspectable SQLite vector index.&quot;&quot;&quot;
+import json
+import math
+from pathlib import Path
+import re
+import sqlite3
+from typing import Literal
+
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_core.tools import tool
+
+ROWS = json.loads(Path(__file__).with_name(&quot;campus.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+RECORDS = {row[&quot;id&quot;]: row[&quot;text&quot;] for row in ROWS}
+
+
+def cite(code):
+    return f&quot;[{code}] {RECORDS[code]}&quot;
+
+
+@tool
+def library_hours(day: Literal[&quot;Monday&quot;, &quot;Saturday&quot;]) -&gt; str:
+    &quot;&quot;&quot;Look up the library&#x27;s regular hours for Monday or Saturday.&quot;&quot;&quot;
+    times = {&quot;Monday&quot;: &quot;8 am to 8 pm&quot;, &quot;Saturday&quot;: &quot;10 am to 4 pm&quot;}
+    return f&quot;[R2] Library on {day}: {times[day]}.&quot;
+
+
+@tool
+def find_building(service: Literal[&quot;advising&quot;, &quot;technology&quot;]) -&gt; str:
+    &quot;&quot;&quot;Find the fictional location of advising or technology support.&quot;&quot;&quot;
+    return cite({&quot;advising&quot;: &quot;A1&quot;, &quot;technology&quot;: &quot;T1&quot;}[service])
+
+
+@tool
+def course_info(code: Literal[&quot;CS101&quot;, &quot;CS205&quot;]) -&gt; str:
+    &quot;&quot;&quot;Look up the prerequisites for a course in the practice catalog.&quot;&quot;&quot;
+    return cite({&quot;CS101&quot;: &quot;C1&quot;, &quot;CS205&quot;: &quot;C2&quot;}[code])
+
+
+TOOLS = [library_hours, find_building, course_info]
+
+# Each row is one coordinate. Synonyms share a coordinate, so “book” can
+# retrieve “reserve”. Unknown words contribute zero. No trained model or API.
+CONCEPTS = (
+    &quot;room rooms study group groups reserve reservation reservations book booking space&quot;,
+    &quot;people person students size&quot;,
+    &quot;library libraries hours open opens closed closes closing&quot;,
+    &quot;monday mon&quot;, &quot;saturday sat&quot;,
+    &quot;advising advisor adviser cedar&quot;, &quot;technology support tech itdesk birch&quot;,
+    &quot;cs101&quot;, &quot;cs205&quot;, &quot;requires require prerequisite prerequisites prereq&quot;,
+    &quot;availability available vacant&quot;,
+)
+
+
+class CampusEmbeddings(Embeddings):
+    def embed_query(self, text):
+        words = set(re.findall(r&quot;[a-z0-9]+&quot;, text.lower()))
+        return [float(bool(words.intersection(group.split()))) for group in CONCEPTS]
+
+    def embed_documents(self, texts):
+        return [self.embed_query(text) for text in texts]
+
+
+def cosine(a, b):
+    dot = sum(x * y for x, y in zip(a, b, strict=True))
+    size = math.hypot(*a) * math.hypot(*b)
+    # A final floating-point rounding step can otherwise give 1.0000000000000002.
+    return max(-1.0, min(1.0, dot / size)) if size else 0.0
+
+
+def chunks(rows, width=54):
+    &quot;&quot;&quot;Pack complete sentences from one source into chunks, preserving its ID.&quot;&quot;&quot;
+    if width &lt; 1:
+        raise ValueError(&quot;Use a positive word limit.&quot;)
+    for row in rows:
+        pending = []
+        for sentence in re.split(r&quot;(?&lt;=\.)\s+&quot;, row[&quot;text&quot;]):
+            words = sentence.split()
+            if pending and len(pending) + len(words) &gt; width:
+                yield Document(page_content=&quot; &quot;.join(pending), metadata={&quot;id&quot;: row[&quot;id&quot;]})
+                pending = []
+            while len(words) &gt; width:
+                yield Document(page_content=&quot; &quot;.join(words[:width]), metadata={&quot;id&quot;: row[&quot;id&quot;]})
+                words = words[width:]
+            pending.extend(words)
+        if pending:
+            yield Document(page_content=&quot; &quot;.join(pending), metadata={&quot;id&quot;: row[&quot;id&quot;]})
+
+
+def retrieve(query: str, k: int = 2, *, width=54):
+    &quot;&quot;&quot;Build a six-source in-memory vector database and return positive matches.&quot;&quot;&quot;
+    if type(k) is not int or not 1 &lt;= k &lt;= 12:
+        raise ValueError(&quot;Choose 1–12 hits.&quot;)
+    docs = list(chunks(ROWS, width))
+    encoder = CampusEmbeddings()
+    target = encoder.embed_query(query)
+    vectors = encoder.embed_documents([doc.page_content for doc in docs])
+    db = sqlite3.connect(&quot;:memory:&quot;)
+    try:
+        db.execute(&quot;CREATE TABLE passages (id TEXT, body TEXT, vector TEXT)&quot;)
+        for doc, vector in zip(docs, vectors, strict=True):
+            db.execute(&quot;INSERT INTO passages VALUES (?, ?, ?)&quot;,
+                       (doc.metadata[&quot;id&quot;], doc.page_content, json.dumps(vector)))
+        db.create_function(&quot;similarity&quot;, 1, lambda packed: cosine(target, json.loads(packed)))
+        matches = db.execute(&quot;&quot;&quot;
+            SELECT id, body, similarity(vector) AS score FROM passages
+            WHERE similarity(vector) &gt; 0 ORDER BY score DESC, id, rowid LIMIT ?
+        &quot;&quot;&quot;, (k,)).fetchall()
+        return [{&quot;id&quot;: code, &quot;text&quot;: body, &quot;score&quot;: score} for code, body, score in matches]
+    finally:
+        db.close()
+</code></pre></details><details><summary>check_project.py</summary><pre data-label="check_project.py"><code>&quot;&quot;&quot;Run checks without gateway or LangSmith credentials.&quot;&quot;&quot;
+import argparse
+from observer import CASES, trace
+
+
+def check(student):
+    failures = []
+    for case, day, closing in [(&quot;saturday&quot;, &quot;Saturday&quot;, &quot;4 pm&quot;), (&quot;monday&quot;, &quot;Monday&quot;, &quot;8 pm&quot;),
+                                (&quot;unclear&quot;, None, None), (&quot;both&quot;, None, None)]:
+        report = trace(CASES[case], student.choose_day, student.make_prompt)
+        steps = report[&quot;steps&quot;]
+        if steps[0][&quot;outputs&quot;][&quot;day&quot;] != day:
+            failures.append(f&quot;{case} needs day {day}. Inspect the routing step.&quot;)
+        elif not day and len(steps) != 1:
+            failures.append(&quot;Ask for a specific day before calling the tool.&quot;)
+        elif day:
+            prompt = steps[2][&quot;inputs&quot;][&quot;prompt&quot;]
+            if steps[1][&quot;outputs&quot;][&quot;result&quot;] not in prompt or CASES[case] not in prompt:
+                failures.append(f&quot;{case} lost context before Draft reply.&quot;)
+            elif closing not in report[&quot;answer&quot;].lower() or &quot;[R2]&quot; not in report[&quot;answer&quot;]:
+                failures.append(f&quot;{case} needs {closing} and [R2].&quot;)
+    if failures:
+        raise SystemExit(&quot;\n&quot;.join(failures))
+    print(&quot;PASS | 4 trace cases, tool input, evidence and clarification&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    cli = argparse.ArgumentParser()
+    cli.add_argument(&quot;--solution&quot;, action=&quot;store_true&quot;)
+    if cli.parse_args().solution:
+        import solution as student
+    else:
+        import lab as student
+    check(student)
+</code></pre></details><details><summary>gateway.py</summary><pre data-label="gateway.py"><code>&quot;&quot;&quot;Shared SIU settings. Live examples call chat() only after an explicit --live.&quot;&quot;&quot;
+import os
+import sys
+import warnings
+from getpass import getpass, GetPassWarning
+
+# Only this Python process is affected. Never send a trace based on shell defaults.
+for name in (&quot;LANGSMITH_TRACING&quot;, &quot;LANGCHAIN_TRACING&quot;, &quot;LANGCHAIN_TRACING_V2&quot;,
+             &quot;LANGSMITH_TRACING_V2&quot;, &quot;LANGCHAIN_DEBUG&quot;):
+    os.environ[name] = &quot;false&quot;
+for name in (&quot;OPENAI_BASE_URL&quot;, &quot;OPENAI_API_BASE&quot;, &quot;OPENAI_ORG_ID&quot;,
+             &quot;OPENAI_ORGANIZATION&quot;, &quot;OPENAI_PROJECT_ID&quot;, &quot;OPENAI_PROXY&quot;,
+             &quot;OPENAI_LOG&quot;, &quot;LANGCHAIN_CALLBACKS_BACKGROUND&quot;):
+    os.environ.pop(name, None)
+
+MODEL = &quot;Qwen4-35B-A3B-128K&quot;
+BASE_URL = &quot;https://api.cs.siu.edu/v1&quot;
+
+
+def private_key():
+    &quot;&quot;&quot;Require a real terminal that can hide input. Never save the key.&quot;&quot;&quot;
+    if not sys.stdin.isatty():
+        raise SystemExit(&quot;Use an interactive terminal for a live request.&quot;)
+    with warnings.catch_warnings():
+        warnings.simplefilter(&quot;error&quot;, GetPassWarning)
+        try:
+            value = getpass(&quot;SIU API key (hidden): &quot;).strip()
+        except (GetPassWarning, EOFError):
+            raise SystemExit(&quot;No hidden prompt available. No request sent.&quot;) from None
+    if not value or not value.isascii() or any(c.isspace() for c in value):
+        raise SystemExit(&quot;Invalid key format. No request sent.&quot;)
+    return value
+
+
+def chat():
+    &quot;&quot;&quot;Use the OpenAI-compatible SIU endpoint with no automatic retries.&quot;&quot;&quot;
+    import httpx
+    from langchain_openai import ChatOpenAI
+    return ChatOpenAI(
+        base_url=BASE_URL, api_key=private_key(), model=MODEL,
+        temperature=0, reasoning_effort=&quot;low&quot;, max_tokens=1024,
+        use_responses_api=False, timeout=60, max_retries=0,
+        http_client=httpx.Client(timeout=60, follow_redirects=False, trust_env=False),
+    )
+
+
+def text(model, prompt):
+    message = model.invoke(prompt)
+    if message.response_metadata.get(&quot;finish_reason&quot;, &quot;stop&quot;) != &quot;stop&quot;:
+        raise ValueError(&quot;Incomplete response. Try the local example.&quot;)
+    if not isinstance(message.content, str) or not message.content.strip():
+        raise ValueError(&quot;Expected a nonempty text answer.&quot;)
+    return message.content.strip()
+
+
+def failure(error):
+    &quot;&quot;&quot;Use a small status message rather than printing private request details.&quot;&quot;&quot;
+    status = getattr(error, &quot;status_code&quot;, 0)
+    if status in (401, 403):
+        return &quot;Access denied. Check the private key and model access.&quot;
+    if status == 429:
+        return &quot;Rate limited. Stop here and try later.&quot;
+    if status in (400, 404, 422):
+        return &quot;Check the model name and supported options. Try the saved example.&quot;
+    return &quot;No usable reply. Check the expected format, campus or VPN access and model status.&quot;
+
+
+def run(demo):
+    import argparse
+    parser = argparse.ArgumentParser(description=demo.__doc__)
+    parser.add_argument(&quot;--live&quot;, action=&quot;store_true&quot;, help=&quot;Send the fictional example to SIU&quot;)
+    args = parser.parse_args()
+    if not args.live:
+        print(&quot;Local practice | simulated model replies | no network&quot;)
+        demo(None)
+        return
+    print(&quot;Live SIU gateway | requested model&quot;, MODEL, &quot;| send only the fictional lab data&quot;)
+    try:
+        demo(chat())
+    except Exception as error:
+        raise SystemExit(failure(error)) from None
+
+
+def discover(model):
+    &quot;&quot;&quot;Check installed packages, or use --live to list SIU models once.&quot;&quot;&quot;
+    if model is None:
+        from importlib.metadata import version
+        for name in (&quot;langchain&quot;, &quot;langchain-openai&quot;, &quot;langgraph&quot;, &quot;langsmith&quot;):
+            print(name, version(name))
+        print(&quot;Configured:&quot;, MODEL, &quot;at&quot;, BASE_URL)
+        print(&quot;Local settings only. This run did not check SIU access.&quot;)
+        return
+    page = model.root_client.models.list()
+    if MODEL not in {item.id for item in page.data}:
+        raise SystemExit(&quot;The requested model is missing from the SIU list. Continue with the local exercise.&quot;)
+    print(&quot;Listed by SIU:&quot;, MODEL)
+
+
+if __name__ == &quot;__main__&quot;:
+    run(discover)
+</code></pre></details><details><summary>hosted_demo.py</summary><pre data-label="hosted_demo.py"><code>&quot;&quot;&quot;Optional LangSmith Cloud exercise. Share a fixed, fictional trace only.&quot;&quot;&quot;
+import gateway
+import getpass
+import os
+import sys
+import warnings
+from datetime import datetime, timezone
+
+
+def main():
+    if not sys.stdin.isatty():
+        raise SystemExit(&quot;Use a private interactive terminal. No data sent.&quot;)
+    print(&quot;Optional LangSmith Cloud exercise. This is separate from SIU.&quot;)
+    print(&quot;US endpoint https://api.smith.langchain.com | project campus-training&quot;)
+    print(&quot;One synthetic run: Saturday / library_hours / closes at 4 pm.&quot;)
+    print(&quot;The service also receives timestamps, SDK/runtime metadata and connection data.&quot;)
+    print(&quot;Do not use a personal record, a campus document or a gateway key.&quot;)
+    if input(&quot;Type SHARE to send this fixed example, or press Enter to cancel: &quot;) != &quot;SHARE&quot;:
+        print(&quot;Cancelled.&quot;)
+        return
+    # Ignore inherited tracing, endpoint and project settings.
+    for name in list(os.environ):
+        if name.upper().startswith((&quot;LANGSMITH_&quot;, &quot;LANGCHAIN_&quot;)):
+            del os.environ[name]
+    from langsmith import Client
+    with warnings.catch_warnings():
+        warnings.simplefilter(&quot;error&quot;, getpass.GetPassWarning)
+        key = getpass.getpass(&quot;LangSmith API key (hidden, never use your SIU key): &quot;).strip()
+    if not key:
+        raise SystemExit(&quot;No key provided. Cancelled.&quot;)
+    start = datetime.now(timezone.utc)
+    try:
+        client = Client(api_url=&quot;https://api.smith.langchain.com&quot;, api_key=key,
+                        auto_batch_tracing=False, omit_traced_runtime_info=True)
+        try:
+            client.create_run(name=&quot;Synthetic Saturday&quot;, run_type=&quot;tool&quot;,
+                              project_name=&quot;campus-training&quot;, inputs={&quot;day&quot;: &quot;Saturday&quot;},
+                              outputs={&quot;library_hours&quot;: &quot;closes at 4 pm&quot;},
+                              start_time=start, end_time=datetime.now(timezone.utc))
+        finally:
+            client.close()
+    except Exception:
+        raise SystemExit(&quot;Could not confirm upload. Check your LangSmith workspace and key.&quot;) from None
+    print(&quot;Open campus-training in your LangSmith workspace. Look for Synthetic Saturday.&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></details><details><summary>observer.py</summary><pre data-label="observer.py"><code>&quot;&quot;&quot;Inspect a real, local RunTree. No trace is posted from this module.&quot;&quot;&quot;
+import gateway
+import argparse
+import json
+from pathlib import Path
+from uuid import uuid4
+
+from langsmith.run_trees import RunTree
+from campus import library_hours
+
+CASES = {
+    &quot;saturday&quot;: &quot;When does the library close Saturday?&quot;,
+    &quot;monday&quot;: &quot;When does the library close Monday?&quot;,
+    &quot;unclear&quot;: &quot;When does the library close?&quot;,
+    &quot;both&quot;: &quot;Is library closing time the same on Saturday and Monday?&quot;,
+}
+
+
+def elapsed(run):
+    return round((run.end_time - run.start_time).total_seconds() * 1000, 3)
+
+
+def trace(question, choose_day, make_prompt, model=None):
+    mode = &quot;SIU&quot; if model is not None else &quot;fixture&quot;
+    root = RunTree(name=&quot;Study plan&quot;, run_type=&quot;chain&quot;,
+                   inputs={&quot;question&quot;: question, &quot;mode&quot;: mode})
+    route = root.create_child(name=&quot;Read question&quot;, run_type=&quot;chain&quot;,
+                              inputs={&quot;question&quot;: question})
+    day = choose_day(question)
+    route.end(outputs={&quot;day&quot;: day})
+    answer = &quot;Please specify Monday or Saturday.&quot;
+    if day in (&quot;Monday&quot;, &quot;Saturday&quot;):
+        tool = root.create_child(name=&quot;library_hours&quot;, run_type=&quot;tool&quot;, inputs={&quot;day&quot;: day})
+        fact = library_hours.invoke({&quot;day&quot;: day})
+        tool.end(outputs={&quot;result&quot;: fact})
+        prompt = make_prompt(question, fact)
+        call = root.create_child(name=&quot;Draft reply&quot;, run_type=&quot;llm&quot;, inputs={&quot;prompt&quot;: prompt})
+        usage = None
+        status = mode
+        if model is None:
+            # Teaching fixture. A missing fact triggers a deliberately unreliable reply.
+            answer = fact if fact in prompt else &quot;[R2] It closes at 8 pm.&quot;
+        else:
+            try:
+                response = model.invoke(prompt)
+                answer = response.text
+                usage = response.usage_metadata
+            except Exception:
+                status = &quot;gateway unavailable&quot;
+                answer = &quot;No live answer. Rerun without --live to use the fixture.&quot;
+        call.end(outputs={&quot;draft&quot;: answer, &quot;usage&quot;: usage, &quot;status&quot;: status})
+    root.end(outputs={&quot;answer&quot;: answer})
+    return {&quot;trace&quot;: str(root.id), &quot;inputs&quot;: root.inputs,
+            &quot;steps&quot;: [{&quot;name&quot;: r.name, &quot;type&quot;: r.run_type, &quot;inputs&quot;: r.inputs,
+                       &quot;outputs&quot;: r.outputs, &quot;ms&quot;: elapsed(r)} for r in root.child_runs],
+            &quot;answer&quot;: answer, &quot;ms&quot;: elapsed(root)}
+
+
+def main(choose_day, make_prompt):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&quot;--case&quot;, choices=CASES, default=&quot;saturday&quot;)
+    parser.add_argument(&quot;--live&quot;, action=&quot;store_true&quot;, help=&quot;Use one SIU draft instead of the fixture&quot;)
+    args = parser.parse_args()
+    q = CASES[args.case]
+    model = gateway.chat() if args.live else None
+    report = trace(q, choose_day, make_prompt, model)
+    dest = Path(__file__).parent / &quot;reports&quot;
+    dest.mkdir(exist_ok=True)
+    file = dest / f&quot;{args.case}-{uuid4().hex[:10]}.json&quot;
+    text = json.dumps(report, indent=2)
+    with file.open(&quot;x&quot;, encoding=&quot;utf-8&quot;) as out:
+        out.write(text)
+    print(text)
+    print(&quot;Local trace saved to reports/&quot; + file.name)
+    print(&quot;ms = elapsed milliseconds. A null usage field means no token count was reported.&quot;)
+</code></pre></details></details><details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-2" data-step="2">← Step 2</a><a href="#browser-4" class="action" data-step="4">Step 4 · <span data-lesson>Make one repair</span> →</a></div></article><article data-page="4" data-browser="Make one repair" data-code="Give the answer writer the lookup result"><div class="eyebrow">Scenario 6 · Observability<span>Step 4 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Make one repair</span><span data-for="code">Give the answer writer the lookup result</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">Change one setting at a time and keep the question fixed. The simulator shows one trace at a time. Its run number identifies the example. In your notes, add a row for each test with the run name, checkbox setting, evidence in Input, closing time and citation.</p><div class="task"><strong>Try it below</strong><p>Choose Correct day and inspect Reply with Include tool result on. For each setting, record the evidence in Input, the closing time in Output and the citation.
+1. Switch to Wrong day, then back to Correct day.
+2. Turn Include tool result off. What replaces the evidence?
+3. Turn it back on. Which part of the reply stayed the same even when the time was wrong?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>With Correct day and Reply selected, turning Include tool result off leaves [missing] in Input. The reply still cites R2 but says 8 pm. Turn it on again. The evidence now shows Saturday’s 10 am to 4 pm schedule and supports the 4 pm reply.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 6 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><div class="note"><strong>Think it through</strong><p>Inspect the day in the local plan and the source in the final prompt. Change one at a time. Keep the original output to show whether correcting the first issue was sufficient.</p></div><p>The local example deliberately produces a bad draft when the prompt omits the result. In <code>observer.py</code>, find <code>make_prompt(question, fact)</code>. The tool result <code>fact</code> becomes <code>evidence</code> in your function.</p>
+<p>In <code>lab.py</code>, select from <code>def make_prompt</code> through <code>return &quot;Answer from memory. &quot; + question</code>. Replace those lines with the code below and save. Keep your <code>choose_day</code> repair above and the <code>if __name__</code> block below.</p>
+<pre><code class="language-python">def make_prompt(question, evidence):
+    return (f&quot;Question: {question}\nEvidence: {evidence}\n&quot;
+            &quot;Use only this evidence and include [R2].&quot;)
+</code></pre>
+<p>The braces insert the two values. Each <code>\n</code> starts a new line in the prompt. In the saved JSON file, the editor shows the characters <code>\n</code> where those breaks occur. Run Saturday first.</p>
+<pre><code class="language-text">python lab.py
+</code></pre>
+<p>On the line beginning <code>Local trace saved to reports/saturday-</code>, copy the entire filename into your notes as <strong>Both fixes</strong>. Expect <code>[R2] Library on Saturday: 10 am to 4 pm.</code> If the answer still says 8 pm, open that Saturday file in your project’s <code>reports</code> folder. Under <code>Draft reply</code> → <code>inputs</code> → <code>prompt</code>, look for the question and the Saturday result. Check that your function includes <code>{evidence}</code>.</p>
+<p>Now test three other saved questions. Run one line at a time.</p>
+<pre><code class="language-text">python lab.py --case monday
+python lab.py --case unclear
+python lab.py --case both
+</code></pre>
+<p>Monday should still close at 8 pm. The last two cases mention no day or both days. Each should say <code>Please specify Monday or Saturday.</code> These two reports have only <code>Read question</code>. The program skips the lookup and the draft, so neither report contains a <code>prompt</code>.</p>
+<details><summary>Compare the complete reference after trying your edit</summary><pre data-label="solution.py"><code>&quot;&quot;&quot;Reference implementation. An ambiguous day needs clarification.&quot;&quot;&quot;
+from observer import main
+
+
+def choose_day(question):
+    days = [d for d in (&quot;Monday&quot;, &quot;Saturday&quot;) if d.lower() in question.lower()]
+    if len(days) == 1:
+        return days[0]
+    return None
+
+
+def make_prompt(question, evidence):
+    return (f&quot;Question: {question}\nEvidence: {evidence}\n&quot;
+            &quot;Use only this evidence and include [R2].&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main(choose_day, make_prompt)
+</code></pre></details><details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-3" data-step="3">← Step 3</a><a href="#browser-5" class="action" data-step="5">Step 5 · <span data-lesson>Read a slow trace</span> →</a></div></article><article data-page="5" data-browser="Read a slow trace" data-code="Check the repair and measure time"><div class="eyebrow">Scenario 6 · Observability<span>Step 5 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Read a slow trace</span><span data-for="code">Check the repair and measure time</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">Latency means elapsed time. A token is one piece of text processed by a model. A slow function may wait on data while consuming no model tokens. Use the start and end of each bar to locate the delay.</p><div class="task"><strong>Try it below</strong><p>Choose Slow lookup with Include tool result on. Find the widest bar below Request. Compare the token counts under Lookup and Reply. Does the slowest step use the most tokens?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Lookup takes 1,110 ms and uses zero model tokens. Reply takes 280 ms and shows 36 input plus 9 output tokens, or 45 total. These are sample values. The local Python reply is scripted. Its usage value is null, meaning no count was reported.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 6 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><pre><code class="language-text">python check_project.py
+</code></pre>
+<p>Look for <code>PASS | 4 trace cases</code>. A wrong day points to <code>choose_day</code>. A message about lost context points to <code>make_prompt</code>. Test the reference separately with <code>python check_project.py --solution</code>. In <code>solution.py</code> a shorter expression builds the same list of days as your loop. Compare the results for the four questions.</p>
+<p>Open the Saturday file you labeled <strong>Both fixes</strong>. The last <code>ms</code> value is the time for the whole request in milliseconds. A thousand milliseconds make one second. The three child times are already part of the total. Compare the <code>ms</code> values in the three entries under <code>steps</code>. Which child took longest?</p>
+<p>A <strong>token</strong> is a piece of text a model processes. The local draft uses no model, so <code>usage</code> is <code>null</code>, meaning no count was reported. You have measured your own program's speed so far.</p>
+<details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-4" data-step="4">← Step 4</a><a href="#browser-6" class="action" data-step="6">Step 6 · <span data-lesson>Avoid double counting</span> →</a></div></article><article data-page="6" data-browser="Avoid double counting" data-code="Compare the draft with the lookup"><div class="eyebrow">Scenario 6 · Observability<span>Step 6 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Avoid double counting</span><span data-for="code">Compare the draft with the lookup</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">The parent interval contains its children. If one child takes 40 milliseconds inside a 60 millisecond request, the full elapsed time is still 60. Overlapping children can even add up to more than their parent.</p><div class="task"><strong>Try it below</strong><p>Choose Slow lookup. Add the times for Plan, Lookup and Reply. Compare your sum with Request. Why would adding Request again count the same time twice?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>In Slow lookup, Plan, Lookup and Reply run in sequence. These three smaller steps are the children. Their times add up to 30 + 1,110 + 280 = 1,420 ms. Request already covers them. Adding Request again would give an incorrect 2,840 ms.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 6 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p><strong>Local comparison.</strong> In your <strong>Both fixes</strong> report, compare the Saturday time in <code>library_hours</code> with the answer in <code>Draft reply</code>. They should agree. Label your timing as local. You can continue to Step 7 without either optional activity.</p>
+<p>For the optional live comparison, <a href="https://forms.cloud.microsoft/r/z0SNBATP6j">request SIU access</a> and connect on campus or through the <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">SIU VPN</a>. Run this check by itself. Enter your SIU key only at the hidden terminal prompt. No characters appear as you type.</p>
+<pre><code class="language-text">python gateway.py --live
+</code></pre>
+<p>Look for <code>Listed by SIU: Qwen4-35B-A3B-128K</code>. The <code>Configured</code> and <code>Live SIU gateway</code> lines only name the requested model. If the listing is missing, use the local result. If it appears, run the next command separately. Enter your key again only at the hidden prompt and use the fictional examples.</p>
+<pre><code class="language-text">python lab.py --live
+</code></pre>
+<p>The second command sends the fixed Saturday question and your prompt to SIU. Check the returned hours and citation against the lookup. Look for <code>input_tokens</code> and <code>output_tokens</code> under <code>usage</code> if reported. If the service is unavailable, use your saved local report.</p>
+<p><strong>Optional LangSmith Cloud activity</strong></p>
+<p>This separate activity requires permission to use a US-hosted LangSmith training workspace. You can skip it. Sign in at <a href="https://smith.langchain.com/">https://smith.langchain.com/</a> and create a LangSmith API key in the workspace settings.</p>
+<p>Read <code>hosted_demo.py</code>. It sends only a fixed Saturday example with the project and tool names, day, closing time, timestamps and routine connection information. Others in the workspace may see it. The program never reads your saved trace files.</p>
+<pre><code class="language-text">python hosted_demo.py
+</code></pre>
+<p>Press Enter to cancel. To proceed, type <code>SHARE</code> and enter <strong>only your LangSmith key</strong> at the hidden prompt. Never use your SIU key here. Open the <code>campus-training</code> project and find <code>Synthetic Saturday</code>. Compare its single tool run with your local three-step trace. Follow workspace retention rules and revoke temporary keys afterward.</p>
+<details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-5" data-step="5">← Step 5</a><a href="#browser-7" class="action" data-step="7">Step 7 · <span data-lesson>Write a bug report</span> →</a></div></article><article data-page="7" data-browser="Write a bug report" data-code="Show how you found both bugs"><div class="eyebrow">Scenario 6 · Observability<span>Step 7 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Write a bug report</span><span data-for="code">Show how you found both bugs</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">Give a teammate a short reproduction recipe, observed result, expected result and first incorrect span. Include an independent test for slow service so a faster wrong answer cannot pass.</p><div class="task"><strong>Try it below</strong><p>Reset. Inspect Plan in Wrong day. Compare the time for Lookup in Correct day and Slow lookup. For each problem, record how to reproduce it, the first relevant span, what happened, what you expected and a test for the repair.</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your work with an example</summary><p>With Wrong day selected, Plan turned Saturday into Monday. The reply said 8 pm instead of 4 pm. I would test both days after the repair. In Slow lookup the answer is right, but Lookup takes 1,110 ms versus 90 ms in Correct day. I would time Lookup again and verify that Saturday still closes at 4 pm [R2].</p></details></div><div data-for="code"><p class="muted">Use your Scenario 6 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p>Use the three Saturday files labeled <strong>Starter</strong>, <strong>Day fixed</strong> and <strong>Both fixes</strong>. Show a teammate the original question, the first wrong day, the lookup after the first edit and the corrected reply. Give the total processing time in milliseconds from <strong>Both fixes</strong>. Which test would catch a program that always selects Saturday? In <strong>Starter</strong> and <strong>Day fixed</strong>, the draft gives the same closing hour. Which earlier step changed? Explain what you would miss by checking only the closing hour. Next you will compare whole sets of replies.</p>
+<details><summary>Optional extension</summary><p>Run the repaired exercise on Monday and an unclear day as well. Write a regression test that would catch a program that always chooses Saturday.</p></details></div><h2>What to take away</h2><p>You found where a bad value first appeared and separated that problem from a slow step.</p><p>Next, you’ll turn a mistake into a repeatable test for future versions.</p><p><a href="https://docs.langchain.com/langsmith/observability">Read more about LangSmith observability</a> in the official documentation.</p><div class="pager"><a href="#browser-6" data-step="6">← Step 6</a><a class="action" href="../scenario-7/">Scenario 7 · Evaluation →</a></div></article></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://www2.cs.siu.edu/~mbarkdoll/ai-labs/">All lab series</a><a href="../">AI agents series home</a>
+<a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="#top">Back to top ↑</a></footer></body></html>

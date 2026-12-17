@@ -4,7 +4,7 @@ Documentation for School of Computing services and labs.
 
 ## SIU AI API
 
-**[AI Gateway Labs](API/labs/README.md)** has eight hands-on scenarios. Start by [asking Qwen4 to explain Python code](https://www2.cs.siu.edu/~mbarkdoll/labs/scenario-0/), then build a help-desk workflow, investigate a broken game and test a campus assistant. Each scenario includes a [project ZIP and source files](API/labs/README.md#choose-a-scenario).
+**[Explore all four AI Gateway lab series](https://www2.cs.siu.edu/~mbarkdoll/ai-labs/)** or [browse the lab files and downloads on GitHub](API/labs/README.md). Choose from 38 scenarios covering the SIU AI API Gateway, n8n automation, AI agents and MLOps. New to the gateway? Try [asking Qwen4 to explain a Python loop](https://www2.cs.siu.edu/~mbarkdoll/labs/scenario-0/) and check its answer against what Python prints.
 
 - [SIU AI API user guide](API/README.md) — connect to the gateway, send a first request and set up your application.
 - [Qwen4 reasoning settings](API/README.md#24-choose-a-qwen4-reasoning-effort) — choose `low`, `high` or `xhigh`.

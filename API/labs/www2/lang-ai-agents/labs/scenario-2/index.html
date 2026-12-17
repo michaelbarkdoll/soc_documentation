@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Give your AI assistant tools · SIU AI Agents Labs</title>
+<link rel="stylesheet" href="../guide/site.css?v=dbde0f086c">
+<script defer src="../guide/guide.js?v=c36bb2b284"></script><link rel="stylesheet" href="../guide/sim.css?v=a92c1a2031"><script src="../guide/sim.js?v=03326e4939" defer></script><noscript><style>
+.shell{display:block}aside,.mobile,.pager,.path,.jump-start,.trail,article:not([data-page="2"]),[data-page="2"]>:not([data-for="code"]),[data-page="2"]>[data-for="code"]>:not(.setup){display:none!important}
+.setup pre,.setup code{white-space:pre-wrap;overflow-wrap:anywhere}.setup [data-os]{display:none}.setup [data-os]:target{display:block;scroll-margin-top:1rem}
+</style></noscript></head>
+<body id="top"><a class="skip" href="#main">Skip to lesson</a>
+<header tabindex="-1"><div class="banner"><b>SIU</b><span>School of Computing</span><a href="../">AI Agents Labs</a></div></header>
+<nav class="trail" aria-label="Breadcrumb"><ol><li><a href="https://www2.cs.siu.edu/~mbarkdoll/ai-labs/"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.4v-5.2H8.4V18H4V9.6l-1.4 1.3Z"/></svg><span>All lab series</span></a></li><li><a href="../"><span>AI agents series home</span></a></li><li><a href="#start" data-start>Scenario 2</a></li><li id="current" aria-current="page">Read the proposal</li></ol></nav>
+<div class="shell"><aside><div class="eyebrow">Scenario 2</div><b>Tools</b><nav aria-label="Student guide"><ol><li><a href="#start" data-step="1"><i>1</i> <span data-lesson>Read the proposal</span></a></li><li><a href="#choose" data-step="2"><i>2</i> <span data-lesson>Describe the tool</span></a></li><li><a href="#choose" data-step="3"><i>3</i> <span data-lesson>Match intent to a function</span></a></li><li><a href="#choose" data-step="4"><i>4</i> <span data-lesson>Check the arguments</span></a></li><li><a href="#choose" data-step="5"><i>5</i> <span data-lesson>Stop a bad call</span></a></li><li><a href="#choose" data-step="6"><i>6</i> <span data-lesson>Count actual work</span></a></li><li><a href="#choose" data-step="7"><i>7</i> <span data-lesson>Handle the unknown</span></a></li></ol></nav><div class="links"><strong>Project</strong><a data-change href="#choose">Choose your environment</a><a download href="SIU-Agents-2.zip">Download project ZIP</a><a href="https://docs.langchain.com/oss/python/langchain/tools">Tools ↗</a></div><div class="links"><strong>Gateway resources</strong><a href="https://www2.cs.siu.edu/~mbarkdoll/labs/">AI Gateway Labs · Beginner</a><a href="https://forms.cloud.microsoft/r/z0SNBATP6j">Request API access</a><a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="https://api.cs.siu.edu/soc/status">Model status and load</a></div></aside>
+<main id="main" tabindex="-1"><details class="mobile"><summary><span id="count">Step 1 of 7</span> · Show steps</summary><nav aria-label="Quick navigation"><ol><li><a href="#start" data-step="1"><i>1</i> <span data-lesson>Read the proposal</span></a></li><li><a href="#choose" data-step="2"><i>2</i> <span data-lesson>Describe the tool</span></a></li><li><a href="#choose" data-step="3"><i>3</i> <span data-lesson>Match intent to a function</span></a></li><li><a href="#choose" data-step="4"><i>4</i> <span data-lesson>Check the arguments</span></a></li><li><a href="#choose" data-step="5"><i>5</i> <span data-lesson>Stop a bad call</span></a></li><li><a href="#choose" data-step="6"><i>6</i> <span data-lesson>Count actual work</span></a></li><li><a href="#choose" data-step="7"><i>7</i> <span data-lesson>Handle the unknown</span></a></li></ol></nav><div class="links"><strong>Project</strong><a data-change href="#choose">Choose your environment</a><a download href="SIU-Agents-2.zip">Download project ZIP</a><a href="https://docs.langchain.com/oss/python/langchain/tools">Tools ↗</a></div></details>
+<article data-page="1" data-browser="Read the proposal" data-code="Read the proposal"><div class="eyebrow">Scenario 2 · Tools<span>Step 1 of 7 · Shared introduction</span></div><h1 tabindex="-1">Give your AI assistant tools</h1>
+            <p class="lead">A student is planning a schedule. The assistant suggests a function named course_info and the input CS205. Your app owns a small course catalog, a library calendar and a building directory. You decide what the program is allowed to run.</p><p><b>Your goal</b> · Decide which Python function to run and stop a request with the wrong input.</p>
+            <p class="muted">Start with the example in your browser. The campus records are fictional. At the end of this step, choose browser practice or the Python project (1 hr 45 min plus setup).</p>
+            <div class="quiz" data-answer="A proposed call is a request to look something up. Only the returned record tells you the prerequisite." data-hint="A proposal has not run yet.">
+    <div class="eyebrow">Make a prediction</div><h2>What evidence establishes the prerequisite?</h2><button type="button" aria-pressed="false" data-right="0">A confident sentence</button><button type="button" aria-pressed="false" data-right="0">A proposed tool name</button><button type="button" aria-pressed="false" data-right="1">The catalog result for CS205</button><div role="status"></div>
+    <noscript>A proposed call is a request to look something up. Only the returned record tells you the prerequisite.</noscript></div><details><summary>What is a tool call?</summary><p>It is a request to run a function with particular inputs. In course_info(code=&quot;CS205&quot;), course_info is the function name and CS205 is the course to look up. Your code decides whether to run it.</p></details><a data-selected hidden href="#choose"></a>
+            <div class="task"><strong>Try it below</strong><p>Read the CS205 question in Tool proposal. Look at the Python call. Which value in parentheses tells the tool what to look up?</p></div><div class="experiment"><section id="sim" data-scenario="2"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>In course_info(code=&quot;CS205&quot;), code is the input name and &quot;CS205&quot; is its value. The catalog record [C2] says you must take CS101 first. That is the prerequisite returned by the call.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
+
+<p>For Python, choose your computer. On Windows, choose <strong>Windows 11</strong> for PowerShell. Choose <strong>AlmaLinux 9 in WSL 2</strong> if you run Linux inside Windows. To keep practicing in the simulator, choose <strong>Offline local Browser</strong>. You can switch later with <strong>Change environment</strong>.</p>
+<p data-resume hidden>Changing paths keeps the step number. The simulator and Python have different tasks. If you’re starting Python now, choose your computer, then open Step 2 and work forward. Browser changes do not edit the Python files.</p>
+<ul class="choices"><li><a data-choice="windows" href="#windows-2">Windows 11</a></li><li><a data-choice="wsl" href="#wsl-2">AlmaLinux 9 in WSL 2</a></li><li><a data-choice="alma" href="#alma-2">AlmaLinux 9 desktop</a></li><li><a data-choice="macos" href="#macos-2">macOS</a></li><li><a data-choice="browser" href="#browser-2">Offline local Browser</a></li></ul>
+<p class="muted">To reopen this lesson without internet access, <a download href="SIU-Agents-2.zip">download Scenario 2</a>, extract the ZIP and open <strong>START-HERE.html</strong>. Choosing the simulator alone does not save a copy.</p>
+            </article><article data-page="2" data-browser="Describe the tool" data-code="Set up and start"><div class="eyebrow">Scenario 2 · Tools<span>Step 2 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Describe the tool</span><span data-for="code">Set up and start</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">A tool is a function the assistant can ask to run. Its schema lists the inputs it accepts. In Python, code: str means that code should be text. This type hint helps LangChain describe the tool. A narrow list of supported values can rule out unknown courses before a lookup.</p><div class="task"><strong>Try it below</strong><p>Select Reset. Under Function, choose course_info. Compare the course code in the call with the prerequisite in the returned record. Why are they different?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>The course code is the input. CS101 is the prerequisite returned for CS205. Swapping those two would answer a different question.</p></details></div><div data-for="code"><div class="setup"><p class="lead">In this step you’ll set up Python and run the starter. You don’t need an API key. The starter has a mistake for you to find.</p>
+    <button class="jump-start" type="button">Already set up Scenario 2 with its terminal open? Skip to the exercise ↓</button>
+    <noscript><h1>Scenario 2 · Python setup</h1><p>Enable JavaScript and reload for the quiz, the simulator and step navigation. To work without JavaScript, use the extracted Python project. Select your computer below and type each command in order. After Check your project, open WALKTHROUGH.md in a text editor and continue with Step 2.</p></noscript>
+    <h2>Set up your project</h2><p>Already extracted Scenario 2? Keep working in that folder. Otherwise, download this ZIP and follow the instructions below.</p><p><a class="action" download href="SIU-Agents-2.zip">Download SIU-Agents-2.zip ↓</a></p>
+    <p>Every scenario has its own <code>lab.py</code>, <code>solution.py</code>, <code>check_project.py</code> and <code>requirements.txt</code>. Keep each project in its own folder. Use the folder where you see all four files together.</p>
+    <p>Run each command in order. Wait for the prompt to return before the next one. When available, <strong>Copy</strong> takes every line in a box.</p><noscript><h2>Choose your computer</h2><ul><li><a href="#setup-windows">Windows 11</a></li><li><a href="#setup-macos">macOS</a></li><li><a href="#setup-alma">AlmaLinux 9 desktop</a></li><li><a href="#setup-wsl">AlmaLinux 9 in WSL 2</a></li></ul></noscript><div data-os="windows" id="setup-windows"><noscript><h2>Windows 11</h2></noscript><h3>1. Open the folder in PowerShell</h3>
+    <p>For a new download, right-click the ZIP in File Explorer, choose <strong>Extract All</strong> and select <strong>Extract</strong>. In File Explorer, open the Scenario 2 folder with <code>lab.py</code>. Click its address bar, type <code>powershell</code> and press Enter. PowerShell is the terminal where you run commands. Look for a prompt beginning with <code>PS</code>.</p><pre data-label="PowerShell"><code>Get-Location
+Get-ChildItem -Name
+py -3.14 --version</code></pre>
+    <p>Check the folder path, the four project files and Python 3.14.x. If the last command fails, install the <a href="https://www.python.org/downloads/windows/">Python install manager for Windows</a>. Open a new PowerShell in the project folder, run <code>pymanager install 3.14</code> and check the version again. Use the standard 64-bit build.</p><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="PowerShell"><code>py -3.14 -m venv .venv</code></pre><pre data-label="PowerShell"><code>.\.venv\Scripts\python.exe -m pip install -r requirements.txt</code></pre><pre data-label="PowerShell"><code>.\.venv\Scripts\python.exe -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.\.venv\Scripts\python.exe gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>In File Explorer, make sure <strong>View → Show → File name extensions</strong> is checked. Right-click <code>lab.py</code> and choose <strong>Open with → Notepad</strong> to edit plain text. Save changes with Ctrl+S.</p>
+        <p>When a step asks for a new Python file, start a blank document in Notepad. Use <strong>Save As</strong> in the same folder as <code>lab.py</code>. Select <strong>All files</strong> and UTF-8. Check the full name ends in <code>.py</code>. A file ending in <code>.py.txt</code> needs renaming.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div><div data-os="macos" id="setup-macos"><noscript><h2>macOS</h2></noscript><h3>1. Open your folder in Terminal</h3>
+    <p>For a new download, double-click the ZIP in Finder to expand it. Open Terminal with Spotlight. Type <code>cd</code> followed by a space, drag the folder containing <code>lab.py</code> from Finder into Terminal and press Return. Check your location and Python version.</p><pre data-label="Terminal"><code>pwd
+ls
+python3.14 --version</code></pre>
+    <p>Check the folder path, the four project files and Python 3.14.x. If needed, use a standard Python 3.14 universal installer from <a href="https://www.python.org/downloads/macos/">Python for macOS</a>. Run <strong>Install Certificates.command</strong> in the Python 3.14 Applications folder. Reopen Terminal, repeat the <code>cd</code> and drag step to return to your project, then repeat the checks.</p><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="Terminal"><code>python3.14 -m venv .venv</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip install -r requirements.txt</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.venv/bin/python gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>Open <code>lab.py</code> from the project folder in a plain-text code editor. Save new Python files beside it with the exact <code>.py</code> name and straight quotes. Check that the editor did not add <code>.txt</code>.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div><div data-os="alma" id="setup-alma"><noscript><h2>AlmaLinux 9 desktop</h2></noscript><h3>1. Open a Linux terminal</h3>
+    <p>For a new download, extract the ZIP using Files. Open the folder containing <code>lab.py</code>, right-click empty space and choose <strong>Open in Terminal</strong>. If that option is missing, open Terminal, type <code>cd</code> and a space, drag the project folder into the window and press Enter.</p><pre data-label="Terminal"><code>pwd
+ls
+cat /etc/almalinux-release
+python3.12 --version
+python3.12 -m pip --version</code></pre>
+        <p>Look for <code>lab.py</code> and <code>requirements.txt</code> in the same folder and check that the system is AlmaLinux 9. The last two commands check Python and its package installer, pip. If you see Python 3.12.x and a pip version for Python 3.12, skip the installation below.</p><details><summary>Only if a version check fails</summary><p>Ask your lab administrator for the missing packages or run the following with administrator permission.</p><pre data-label="Terminal"><code>sudo dnf install python3.12 python3.12-pip</code></pre><p>Repeat both version checks before you continue.</p></details><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="Terminal"><code>python3.12 -m venv .venv</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip install -r requirements.txt</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.venv/bin/python gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>Open <code>lab.py</code> from the project folder in a plain-text code editor. Save new Python files beside it with the exact <code>.py</code> name and straight quotes. Check that the editor did not add <code>.txt</code>.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div><div data-os="wsl" id="setup-wsl"><noscript><h2>AlmaLinux 9 in WSL 2</h2></noscript><h3>1. Work inside AlmaLinux</h3>
+    <p>For a new download, right-click the ZIP in File Explorer, choose <strong>Extract All</strong> and select <strong>Extract</strong>. In Windows, open PowerShell from the Start menu. Run this command to list the Linux systems installed in Windows Subsystem for Linux (WSL).</p><pre data-label="PowerShell"><code>wsl --list --verbose</code></pre>
+    <p>Find your AlmaLinux 9 row with VERSION 2. If absent, follow the <a href="https://learn.microsoft.com/en-us/windows/wsl/install">WSL installation guide</a> and <a href="https://wiki.almalinux.org/documentation/wsl.html">AlmaLinux WSL instructions</a> first. <strong>SIU-Alma9-Labs</strong> is an example. Replace it with the name in your NAME column before pressing Enter.</p><pre data-label="PowerShell"><code>wsl -d SIU-Alma9-Labs --cd ~</code></pre>
+    <p>From the Linux prompt run the next two lines. The second opens your Linux home folder in Windows File Explorer.</p><pre data-label="AlmaLinux shell"><code>cd ~
+explorer.exe .</code></pre>
+    <p>First time on this scenario? Create a folder called <strong>SIU-Agents-2</strong> in that window. Copy the contents of your extracted project folder into it, leaving any Windows <code>.venv</code> behind. If you already started this scenario in Linux, reopen your Linux folder and keep your edits. If you used another folder name, substitute it below.</p>
+    <p>Keep the Linux folder open in File Explorer. Close any Windows copy of <code>lab.py</code> in your editor. Return to the same AlmaLinux terminal and run this command there.</p><pre data-label="AlmaLinux shell"><code>cd &quot;$HOME/SIU-Agents-2&quot;</code></pre>
+    <p>Keep using that terminal. In the next check, <code>pwd</code> should show the project inside your Linux home folder. If it starts with <code>/mnt/c/</code>, you are still in the Windows copy.</p><pre data-label="Terminal"><code>pwd
+ls
+cat /etc/almalinux-release
+python3.12 --version
+python3.12 -m pip --version</code></pre>
+        <p>Look for <code>lab.py</code> and <code>requirements.txt</code> in the same folder and check that the system is AlmaLinux 9. The last two commands check Python and its package installer, pip. If you see Python 3.12.x and a pip version for Python 3.12, skip the installation below.</p><details><summary>Only if a version check fails</summary><p>Ask your lab administrator for the missing packages or run the following with administrator permission.</p><pre data-label="Terminal"><code>sudo dnf install python3.12 python3.12-pip</code></pre><p>Repeat both version checks before you continue.</p></details><h3>2. Install the course packages</h3>
+        <p>A package is reusable Python code. A virtual environment is a folder named <code>.venv</code> that keeps this project’s packages separate. If you already installed the packages in this folder, go to <strong>Check your project</strong>.</p>
+        <p>Connect to the internet. Run the three commands separately to create the environment, install the packages and check them. Stop if any command reports an error.</p><pre data-label="Terminal"><code>python3.12 -m venv .venv</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip install -r requirements.txt</code></pre><pre data-label="Terminal"><code>.venv/bin/python -m pip check</code></pre>
+        <p>Expect <strong>No broken requirements found.</strong> This checks packages already installed. The next command checks that the course packages are present. Each command uses the project’s Python directly, so you can leave the environment unactivated.</p>
+        <h3>3. Check your project</h3><p>Run the next command in the same terminal. It prints a list of versions and the model name, even when you are offline.</p><pre data-label="Terminal"><code>.venv/bin/python gateway.py</code></pre>
+        <p>Look for four package versions, <code>Configured: Qwen4-35B-A3B-128K</code> and <code>https://api.cs.siu.edu/v1</code>. This prints the local settings. The optional check in Step 6 tests access. Keep this terminal open.</p>
+        <h4>Open the file for editing</h4><p>In File Explorer, make sure <strong>View → Show → File name extensions</strong> is checked. Right-click <code>lab.py</code> and choose <strong>Open with → Notepad</strong> to edit plain text. Save changes with Ctrl+S.</p>
+        <p>When a step asks for a new Python file, start a blank document in Notepad. Use <strong>Save As</strong> in the same folder as <code>lab.py</code>. Select <strong>All files</strong> and UTF-8. Check the full name ends in <code>.py</code>. A file ending in <code>.py.txt</code> needs renaming.</p><p>Leave the file unchanged for the first run. When you edit later, keep the indentation spaces and save before running the command in your terminal.</p></div></div><div class="note"><strong>How to follow the commands</strong>
+    <p>A <strong>terminal</strong> runs commands. A <strong>text editor</strong> changes the files. When a block says <strong>Python</strong>, put it in the file named above the block. An <strong>Example</strong> block shows the result to look for.</p>
+    <p>Run terminal commands from your project folder. Wait for the prompt to return before running the next command. Your first run contains a deliberate mistake. You’ll repair it in <code>lab.py</code>. Leave <code>solution.py</code> and <code>check_project.py</code> unchanged.</p></div><h2 tabindex="-1" id="first-run">Spot the mismatch</h2><p>A student asks what they need before taking CS205. The assistant proposes looking up CS101. Both course numbers exist. Which course should the program look up first?</p>
+<p>Run the starter in your terminal.</p>
+<pre><code class="language-text">python lab.py
+</code></pre>
+<p>The program keeps the question fixed and tries three proposed lookups. Compare the last three lines.</p>
+<pre><code class="language-text">Result: [C2] CS205 requires CS101.
+Wrong course (local test): [C1] CS101 has no prerequisites.
+Unknown course (local test): Stopped for review.
+</code></pre>
+<p>The middle line is accurate for CS101. It could mislead a student who asked about CS205. The labels in brackets refer to fictional records in <code>campus.json</code>. Find C2 there and identify the course being requested and the course returned as its prerequisite.</p>
+<h2>Read the tool description</h2><p>Open <code>campus.py</code>. Find <code>def course_info</code>. The line above it, <code>@tool</code>, lets LangChain describe this Python function to a model. Look for three clues.</p>
+<ul>
+<li>The name, <code>course_info</code>, identifies the function.</li>
+<li>The sentence in triple quotes describes when to use it.</li>
+<li><code>Literal[&quot;CS101&quot;, &quot;CS205&quot;]</code> lists the allowed values of the <code>code</code> argument.</li>
+</ul>
+<p>These input rules form a <strong>schema</strong>. LangChain also checks the values when the program calls the tool. That explains why CS999 stops. Why does CS101 get through?</p>
+<details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-1" data-step="1">← Step 1</a><a href="#browser-3" class="action" data-step="3">Step 3 · <span data-lesson>Match intent to a function</span> →</a></div></article><article data-page="3" data-browser="Match intent to a function" data-code="Trace the proposal"><div class="eyebrow">Scenario 2 · Tools<span>Step 3 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Match intent to a function</span><span data-for="code">Trace the proposal</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">The model can suggest a name and arguments. Your application checks the proposal, calls an approved function and reads its result. Functions with similar inputs are still responsible for different facts.</p><div class="task"><strong>Try it below</strong><p>Choose Library hours under Request, library_hours under Function and Use request under Argument. Read the proposed day. Which hours does the tool return?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>The call library_hours(day=&quot;Saturday&quot;) returns 10 am to 4 pm from R2. Here the input is a day. The course tool takes a course code.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 2 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p>In <code>exercise.py</code>, find <code>request_tool</code>. For local practice, <code>fixture</code> builds a sample model reply called an <code>AIMessage</code>. A live run uses <code>bind_tools</code> to describe all three available tools to the model.</p>
+<p>Follow <code>execute</code>. The program reads a proposed function name and its arguments. For the correct request these are <code>&quot;course_info&quot;</code> and <code>{&quot;code&quot;: &quot;CS205&quot;}</code>. The arguments are a Python dictionary. The key is <code>&quot;code&quot;</code> and the value is the requested course.</p>
+<p>Find <code>REQUESTED = &quot;CS205&quot;</code> near the top of <code>exercise.py</code>. In <code>execute</code>, the program passes that value to <code>allow</code> as <code>requested_code</code>. If the proposal passes, <code>course_info.invoke(args)</code> checks the allowed course codes and runs the lookup.</p>
+<p>Open <code>lab.py</code>. In <code>def allow</code>, which inputs does the starter ignore? Would <code>{&quot;code&quot;: &quot;CS101&quot;}</code> pass its test even though <code>requested_code</code> is <code>&quot;CS205&quot;</code>?</p>
+<details><summary>Read the project files and reference solution</summary><p>Open a filename to read its original contents. Edit <code>lab.py</code> in the extracted project. Follow the calls in the Python file named in this step and compare your work with <code>solution.py</code>.</p><details><summary>lab.py</summary><pre data-label="lab.py"><code>&quot;&quot;&quot;Your workspace | 2. Permit only a matching course lookup.&quot;&quot;&quot;
+from exercise import gateway, request_tool, show
+from campus import course_info
+
+
+def allow(name, args, requested_code):
+    # TODO: a valid tool name alone does not guarantee a relevant lookup.
+    return name == course_info.name
+
+
+def demo(model):
+    &quot;&quot;&quot;Compare a model&#x27;s proposed tool with a deliberately wrong proposal.&quot;&quot;&quot;
+    show(request_tool(model), allow)
+
+
+if __name__ == &quot;__main__&quot;:
+    gateway.run(demo)
+</code></pre></details><details><summary>solution.py</summary><pre data-label="solution.py"><code>&quot;&quot;&quot;Reference solution | 2. Permit only a matching course lookup.&quot;&quot;&quot;
+from exercise import gateway, request_tool, show
+from campus import course_info
+
+
+def allow(name, args, requested_code):
+    return name == course_info.name and args == {&quot;code&quot;: requested_code}
+
+
+def demo(model):
+    &quot;&quot;&quot;Compare a model&#x27;s proposed tool with a deliberately wrong proposal.&quot;&quot;&quot;
+    show(request_tool(model), allow)
+
+
+if __name__ == &quot;__main__&quot;:
+    gateway.run(demo)
+</code></pre></details><details><summary>campus.json</summary><pre data-label="campus.json"><code>[
+  {&quot;id&quot;:&quot;R1&quot;,&quot;text&quot;:&quot;Groups of at least two people can reserve a study room for up to four hours. The guide does not show live availability.&quot;},
+  {&quot;id&quot;:&quot;R2&quot;,&quot;text&quot;:&quot;Library hours on Monday are 8 am to 8 pm. Saturday hours are 10 am to 4 pm.&quot;},
+  {&quot;id&quot;:&quot;A1&quot;,&quot;text&quot;:&quot;Advising is in Cedar Hall 102.&quot;},
+  {&quot;id&quot;:&quot;T1&quot;,&quot;text&quot;:&quot;Technology support is in Birch Hall 210.&quot;},
+  {&quot;id&quot;:&quot;C1&quot;,&quot;text&quot;:&quot;CS101 has no prerequisites.&quot;},
+  {&quot;id&quot;:&quot;C2&quot;,&quot;text&quot;:&quot;CS205 requires CS101.&quot;}
+]
+</code></pre></details><details><summary>campus.py</summary><pre data-label="campus.py"><code>&quot;&quot;&quot;Tiny, fictional campus directory and an inspectable SQLite vector index.&quot;&quot;&quot;
+import json
+import math
+from pathlib import Path
+import re
+import sqlite3
+from typing import Literal
+
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_core.tools import tool
+
+ROWS = json.loads(Path(__file__).with_name(&quot;campus.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+RECORDS = {row[&quot;id&quot;]: row[&quot;text&quot;] for row in ROWS}
+
+
+def cite(code):
+    return f&quot;[{code}] {RECORDS[code]}&quot;
+
+
+@tool
+def library_hours(day: Literal[&quot;Monday&quot;, &quot;Saturday&quot;]) -&gt; str:
+    &quot;&quot;&quot;Look up the library&#x27;s regular hours for Monday or Saturday.&quot;&quot;&quot;
+    times = {&quot;Monday&quot;: &quot;8 am to 8 pm&quot;, &quot;Saturday&quot;: &quot;10 am to 4 pm&quot;}
+    return f&quot;[R2] Library on {day}: {times[day]}.&quot;
+
+
+@tool
+def find_building(service: Literal[&quot;advising&quot;, &quot;technology&quot;]) -&gt; str:
+    &quot;&quot;&quot;Find the fictional location of advising or technology support.&quot;&quot;&quot;
+    return cite({&quot;advising&quot;: &quot;A1&quot;, &quot;technology&quot;: &quot;T1&quot;}[service])
+
+
+@tool
+def course_info(code: Literal[&quot;CS101&quot;, &quot;CS205&quot;]) -&gt; str:
+    &quot;&quot;&quot;Look up the prerequisites for a course in the practice catalog.&quot;&quot;&quot;
+    return cite({&quot;CS101&quot;: &quot;C1&quot;, &quot;CS205&quot;: &quot;C2&quot;}[code])
+
+
+TOOLS = [library_hours, find_building, course_info]
+
+# Each row is one coordinate. Synonyms share a coordinate, so “book” can
+# retrieve “reserve”. Unknown words contribute zero. No trained model or API.
+CONCEPTS = (
+    &quot;room rooms study group groups reserve reservation reservations book booking space&quot;,
+    &quot;people person students size&quot;,
+    &quot;library libraries hours open opens closed closes closing&quot;,
+    &quot;monday mon&quot;, &quot;saturday sat&quot;,
+    &quot;advising advisor adviser cedar&quot;, &quot;technology support tech itdesk birch&quot;,
+    &quot;cs101&quot;, &quot;cs205&quot;, &quot;requires require prerequisite prerequisites prereq&quot;,
+    &quot;availability available vacant&quot;,
+)
+
+
+class CampusEmbeddings(Embeddings):
+    def embed_query(self, text):
+        words = set(re.findall(r&quot;[a-z0-9]+&quot;, text.lower()))
+        return [float(bool(words.intersection(group.split()))) for group in CONCEPTS]
+
+    def embed_documents(self, texts):
+        return [self.embed_query(text) for text in texts]
+
+
+def cosine(a, b):
+    dot = sum(x * y for x, y in zip(a, b, strict=True))
+    size = math.hypot(*a) * math.hypot(*b)
+    # A final floating-point rounding step can otherwise give 1.0000000000000002.
+    return max(-1.0, min(1.0, dot / size)) if size else 0.0
+
+
+def chunks(rows, width=54):
+    &quot;&quot;&quot;Pack complete sentences from one source into chunks, preserving its ID.&quot;&quot;&quot;
+    if width &lt; 1:
+        raise ValueError(&quot;Use a positive word limit.&quot;)
+    for row in rows:
+        pending = []
+        for sentence in re.split(r&quot;(?&lt;=\.)\s+&quot;, row[&quot;text&quot;]):
+            words = sentence.split()
+            if pending and len(pending) + len(words) &gt; width:
+                yield Document(page_content=&quot; &quot;.join(pending), metadata={&quot;id&quot;: row[&quot;id&quot;]})
+                pending = []
+            while len(words) &gt; width:
+                yield Document(page_content=&quot; &quot;.join(words[:width]), metadata={&quot;id&quot;: row[&quot;id&quot;]})
+                words = words[width:]
+            pending.extend(words)
+        if pending:
+            yield Document(page_content=&quot; &quot;.join(pending), metadata={&quot;id&quot;: row[&quot;id&quot;]})
+
+
+def retrieve(query: str, k: int = 2, *, width=54):
+    &quot;&quot;&quot;Build a six-source in-memory vector database and return positive matches.&quot;&quot;&quot;
+    if type(k) is not int or not 1 &lt;= k &lt;= 12:
+        raise ValueError(&quot;Choose 1–12 hits.&quot;)
+    docs = list(chunks(ROWS, width))
+    encoder = CampusEmbeddings()
+    target = encoder.embed_query(query)
+    vectors = encoder.embed_documents([doc.page_content for doc in docs])
+    db = sqlite3.connect(&quot;:memory:&quot;)
+    try:
+        db.execute(&quot;CREATE TABLE passages (id TEXT, body TEXT, vector TEXT)&quot;)
+        for doc, vector in zip(docs, vectors, strict=True):
+            db.execute(&quot;INSERT INTO passages VALUES (?, ?, ?)&quot;,
+                       (doc.metadata[&quot;id&quot;], doc.page_content, json.dumps(vector)))
+        db.create_function(&quot;similarity&quot;, 1, lambda packed: cosine(target, json.loads(packed)))
+        matches = db.execute(&quot;&quot;&quot;
+            SELECT id, body, similarity(vector) AS score FROM passages
+            WHERE similarity(vector) &gt; 0 ORDER BY score DESC, id, rowid LIMIT ?
+        &quot;&quot;&quot;, (k,)).fetchall()
+        return [{&quot;id&quot;: code, &quot;text&quot;: body, &quot;score&quot;: score} for code, body, score in matches]
+    finally:
+        db.close()
+</code></pre></details><details><summary>check_project.py</summary><pre data-label="check_project.py"><code>&quot;&quot;&quot;Check your edits locally, or choose the reference with --solution.&quot;&quot;&quot;
+import argparse
+import importlib
+
+parser = argparse.ArgumentParser()
+parser.add_argument(&quot;--solution&quot;, action=&quot;store_true&quot;)
+args = parser.parse_args()
+student = importlib.import_module(&quot;solution&quot; if args.solution else &quot;lab&quot;)
+from exercise import *  # Same fixtures as the lesson. No gateway request.
+
+failures = []
+
+
+def check(condition, label):
+    print(&quot;PASS&quot; if condition else &quot;REVISIT&quot;, &quot;-&quot;, label)
+    if not condition:
+        failures.append(label)
+
+
+allow = student.allow
+check(execute(fixture(&quot;CS205&quot;), allow) == &quot;[C2] CS205 requires CS101.&quot;, &quot;Requested course&quot;)
+check(execute(fixture(&quot;CS101&quot;), allow) == BLOCKED, &quot;Reject a different but real course&quot;)
+check(execute(fixture(&quot;CS999&quot;), allow) == BLOCKED, &quot;Reject an unknown course&quot;)
+check(allow(&quot;course_info&quot;, {&quot;code&quot;: &quot;CS101&quot;}, &quot;CS101&quot;), &quot;Accept CS101 if it was requested&quot;)
+check(not allow(&quot;find_building&quot;, {&quot;code&quot;: &quot;CS205&quot;}, &quot;CS205&quot;), &quot;Reject the wrong tool&quot;)
+check(not allow(&quot;course_info&quot;, {&quot;code&quot;: &quot;CS205&quot;, &quot;day&quot;: &quot;Monday&quot;}, &quot;CS205&quot;), &quot;Reject unexpected keys&quot;)
+check(execute(AIMessage(content=&quot;Ask later&quot;), allow) == BLOCKED, &quot;No tool means no action&quot;)
+
+if failures:
+    raise SystemExit(&quot;Follow WALKTHROUGH.md and run the checks again.&quot;)
+print(&quot;All checks passed for&quot;, student.__name__ + &quot;.&quot;)
+</code></pre></details><details><summary>exercise.py</summary><pre data-label="exercise.py"><code>&quot;&quot;&quot;No tool executes until both argument validation and the request check pass.&quot;&quot;&quot;
+import gateway
+from campus import TOOLS, course_info
+from langchain_core.messages import AIMessage
+from pydantic import ValidationError
+
+REQUESTED = &quot;CS205&quot;
+QUESTION = &quot;What prerequisite does CS205 have? Request one matching tool.&quot;
+BLOCKED = &quot;Stopped for review.&quot;
+
+
+def fixture(code):
+    return AIMessage(content=&quot;&quot;, tool_calls=[
+        {&quot;name&quot;: &quot;course_info&quot;, &quot;args&quot;: {&quot;code&quot;: code}, &quot;id&quot;: &quot;sample-1&quot;, &quot;type&quot;: &quot;tool_call&quot;}
+    ])
+
+
+def request_tool(model):
+    if model is None:
+        return fixture(REQUESTED)
+    return model.bind_tools(TOOLS, tool_choice=&quot;required&quot;).invoke(QUESTION)
+
+
+def execute(message, allow):
+    if message.invalid_tool_calls or len(message.tool_calls) != 1:
+        return BLOCKED
+    call = message.tool_calls[0]
+    name, args = call[&quot;name&quot;], call[&quot;args&quot;]
+    # Only this read-only tool can run in this exercise.
+    if name != course_info.name or not allow(name, args, REQUESTED):
+        return BLOCKED
+    try:
+        return course_info.invoke(args)
+    except ValidationError:
+        return BLOCKED
+
+
+def show(reply, allow):
+    print(&quot;Question:&quot;, QUESTION)
+    print(&quot;Available tools:&quot;, [t.name for t in TOOLS])
+    print(&quot;Proposed:&quot;, [(c[&quot;name&quot;], c[&quot;args&quot;]) for c in reply.tool_calls])
+    print(&quot;Result:&quot;, execute(reply, allow))
+    print(&quot;Wrong course (local test):&quot;, execute(fixture(&quot;CS101&quot;), allow))
+    print(&quot;Unknown course (local test):&quot;, execute(fixture(&quot;CS999&quot;), allow))
+</code></pre></details><details><summary>gateway.py</summary><pre data-label="gateway.py"><code>&quot;&quot;&quot;Shared SIU settings. Live examples call chat() only after an explicit --live.&quot;&quot;&quot;
+import os
+import sys
+import warnings
+from getpass import getpass, GetPassWarning
+
+# Only this Python process is affected. Never send a trace based on shell defaults.
+for name in (&quot;LANGSMITH_TRACING&quot;, &quot;LANGCHAIN_TRACING&quot;, &quot;LANGCHAIN_TRACING_V2&quot;,
+             &quot;LANGSMITH_TRACING_V2&quot;, &quot;LANGCHAIN_DEBUG&quot;):
+    os.environ[name] = &quot;false&quot;
+for name in (&quot;OPENAI_BASE_URL&quot;, &quot;OPENAI_API_BASE&quot;, &quot;OPENAI_ORG_ID&quot;,
+             &quot;OPENAI_ORGANIZATION&quot;, &quot;OPENAI_PROJECT_ID&quot;, &quot;OPENAI_PROXY&quot;,
+             &quot;OPENAI_LOG&quot;, &quot;LANGCHAIN_CALLBACKS_BACKGROUND&quot;):
+    os.environ.pop(name, None)
+
+MODEL = &quot;Qwen4-35B-A3B-128K&quot;
+BASE_URL = &quot;https://api.cs.siu.edu/v1&quot;
+
+
+def private_key():
+    &quot;&quot;&quot;Require a real terminal that can hide input. Never save the key.&quot;&quot;&quot;
+    if not sys.stdin.isatty():
+        raise SystemExit(&quot;Use an interactive terminal for a live request.&quot;)
+    with warnings.catch_warnings():
+        warnings.simplefilter(&quot;error&quot;, GetPassWarning)
+        try:
+            value = getpass(&quot;SIU API key (hidden): &quot;).strip()
+        except (GetPassWarning, EOFError):
+            raise SystemExit(&quot;No hidden prompt available. No request sent.&quot;) from None
+    if not value or not value.isascii() or any(c.isspace() for c in value):
+        raise SystemExit(&quot;Invalid key format. No request sent.&quot;)
+    return value
+
+
+def chat():
+    &quot;&quot;&quot;Use the OpenAI-compatible SIU endpoint with no automatic retries.&quot;&quot;&quot;
+    import httpx
+    from langchain_openai import ChatOpenAI
+    return ChatOpenAI(
+        base_url=BASE_URL, api_key=private_key(), model=MODEL,
+        temperature=0, reasoning_effort=&quot;low&quot;, max_tokens=1024,
+        use_responses_api=False, timeout=60, max_retries=0,
+        http_client=httpx.Client(timeout=60, follow_redirects=False, trust_env=False),
+    )
+
+
+def text(model, prompt):
+    message = model.invoke(prompt)
+    if message.response_metadata.get(&quot;finish_reason&quot;, &quot;stop&quot;) != &quot;stop&quot;:
+        raise ValueError(&quot;Incomplete response. Try the local example.&quot;)
+    if not isinstance(message.content, str) or not message.content.strip():
+        raise ValueError(&quot;Expected a nonempty text answer.&quot;)
+    return message.content.strip()
+
+
+def failure(error):
+    &quot;&quot;&quot;Use a small status message rather than printing private request details.&quot;&quot;&quot;
+    status = getattr(error, &quot;status_code&quot;, 0)
+    if status in (401, 403):
+        return &quot;Access denied. Check the private key and model access.&quot;
+    if status == 429:
+        return &quot;Rate limited. Stop here and try later.&quot;
+    if status in (400, 404, 422):
+        return &quot;Check the model name and supported options. Try the saved example.&quot;
+    return &quot;No usable reply. Check the expected format, campus or VPN access and model status.&quot;
+
+
+def run(demo):
+    import argparse
+    parser = argparse.ArgumentParser(description=demo.__doc__)
+    parser.add_argument(&quot;--live&quot;, action=&quot;store_true&quot;, help=&quot;Send the fictional example to SIU&quot;)
+    args = parser.parse_args()
+    if not args.live:
+        print(&quot;Local practice | simulated model replies | no network&quot;)
+        demo(None)
+        return
+    print(&quot;Live SIU gateway | requested model&quot;, MODEL, &quot;| send only the fictional lab data&quot;)
+    try:
+        demo(chat())
+    except Exception as error:
+        raise SystemExit(failure(error)) from None
+
+
+def discover(model):
+    &quot;&quot;&quot;Check installed packages, or use --live to list SIU models once.&quot;&quot;&quot;
+    if model is None:
+        from importlib.metadata import version
+        for name in (&quot;langchain&quot;, &quot;langchain-openai&quot;, &quot;langgraph&quot;, &quot;langsmith&quot;):
+            print(name, version(name))
+        print(&quot;Configured:&quot;, MODEL, &quot;at&quot;, BASE_URL)
+        print(&quot;Local settings only. This run did not check SIU access.&quot;)
+        return
+    page = model.root_client.models.list()
+    if MODEL not in {item.id for item in page.data}:
+        raise SystemExit(&quot;The requested model is missing from the SIU list. Continue with the local exercise.&quot;)
+    print(&quot;Listed by SIU:&quot;, MODEL)
+
+
+if __name__ == &quot;__main__&quot;:
+    run(discover)
+</code></pre></details></details><details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-2" data-step="2">← Step 2</a><a href="#browser-4" class="action" data-step="4">Step 4 · <span data-lesson>Check the arguments</span> →</a></div></article><article data-page="4" data-browser="Check the arguments" data-code="Match the full request"><div class="eyebrow">Scenario 2 · Tools<span>Step 4 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Check the arguments</span><span data-for="code">Match the full request</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">An argument is an input to a function. In a call with named arguments, look for the name before the equals sign and the value after it. The result appears separately above the call.</p><div class="task"><strong>Try it below</strong><p>Choose Technology, find_building and Use request. In Tool proposal, find the name before the equals sign and the value after it. Compare the name with code in course_info(code=&quot;CS205&quot;).</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>In find_building(service=&quot;technology&quot;), the name is service and the value is &quot;technology&quot;. In course_info(code=&quot;CS205&quot;), the name is code. The building lookup returns Birch Hall 210 [T1].</p></details></div><div data-for="code"><p class="muted">Use your Scenario 2 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><div class="note"><strong>Think it through</strong><p>Follow the proposed call from its name through argument validation to the tool invocation. Write down a wrong function and a malformed argument. Explain the earliest safe stopping point for each.</p></div><p>In <code>lab.py</code>, replace the lines from <code>def allow</code> through its indented <code>return</code>, including the <code>TODO</code> comment. Keep the imports above it and <code>def demo</code> below it. Save the file.</p>
+<pre><code class="language-python">def allow(name, args, requested_code):
+    return name == course_info.name and args == {&quot;code&quot;: requested_code}
+</code></pre>
+<p>Both sides of <code>and</code> must be true. Dictionary equality checks every key and value. A different code or an extra field fails. Using <code>requested_code</code> lets the same rule handle a student who really did ask about CS101.</p>
+<details><summary>Compare the complete reference after trying your edit</summary><pre data-label="solution.py"><code>&quot;&quot;&quot;Reference solution | 2. Permit only a matching course lookup.&quot;&quot;&quot;
+from exercise import gateway, request_tool, show
+from campus import course_info
+
+
+def allow(name, args, requested_code):
+    return name == course_info.name and args == {&quot;code&quot;: requested_code}
+
+
+def demo(model):
+    &quot;&quot;&quot;Compare a model&#x27;s proposed tool with a deliberately wrong proposal.&quot;&quot;&quot;
+    show(request_tool(model), allow)
+
+
+if __name__ == &quot;__main__&quot;:
+    gateway.run(demo)
+</code></pre></details><details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-3" data-step="3">← Step 3</a><a href="#browser-5" class="action" data-step="5">Step 5 · <span data-lesson>Stop a bad call</span> →</a></div></article><article data-page="5" data-browser="Stop a bad call" data-code="Check the boundaries"><div class="eyebrow">Scenario 2 · Tools<span>Step 5 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Stop a bad call</span><span data-for="code">Check the boundaries</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">Relevant function checks whether the tool fits the question. Allowed argument checks whether the tool accepts the input. Matches request checks that the value is the one the student asked for. The browser shows the safeguards you will build in Python.</p><div class="task"><strong>Try it below</strong><p>Reset and choose library_hours while the request is CS205. Which check stops the call? Now select course_info and Malformed input. Which check fails this time? Finally choose Different valid value. CS101 is allowed. Why does Matches request still fail? Check that Simulated Python calls stays at 0.</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>For CS205, library_hours fails Relevant function, so Allowed argument is skipped. With course_info(code=&quot;?&quot;), the first check passes and Allowed argument fails. With Different valid value, CS101 is allowed but fails Matches request because the student asked about CS205. All three blocked proposals run zero calls.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 2 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p>Run both commands, one at a time.</p>
+<pre><code class="language-text">python lab.py
+python check_project.py
+</code></pre>
+<p>Expect the same C2 result on the first lookup. Both other attempts should now say <code>Stopped for review.</code> The checker should end with <code>All checks passed for lab.</code></p>
+<p>If every lookup stops, check that you wrote <code>&quot;code&quot;</code> as the key and <code>requested_code</code> without quotation marks as the value. If the wrong course still runs, check the second comparison. Run <code>python check_project.py --solution</code> to test the supplied reference separately.</p>
+<details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-4" data-step="4">← Step 4</a><a href="#browser-6" class="action" data-step="6">Step 6 · <span data-lesson>Count actual work</span> →</a></div></article><article data-page="6" data-browser="Count actual work" data-code="Inspect a proposal"><div class="eyebrow">Scenario 2 · Tools<span>Step 6 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Count actual work</span><span data-for="code">Inspect a proposal</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">Automatic routing chooses a function for the request. Use request passes along the original input. Watch Simulated Python calls to see whether the current proposal ran. Each change starts a fresh count.</p><div class="task"><strong>Try it below</strong><p>Select Reset and leave Function on Automatic routing. Record Simulated Python calls for Use request. Choose Malformed input and record it again. Switch back to Use request. How many calls ran for each proposal?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Read the counts in order. Use request gives 1, Malformed input gives 0 and returning to Use request gives 1. Each successful CS205 lookup returns CS101 [C2].</p></details></div><div data-for="code"><p class="muted">Use your Scenario 2 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p><strong>Local comparison.</strong> Find <code>Proposed</code> and <code>Result</code> in your Step 5 output. Look for <code>Proposed: [('course_info', {'code': 'CS205'})]</code>. The pair gives the tool name and its input. Explain why the result mentions CS101 but a proposed lookup of CS101 should stop. If you are staying local, continue to Step 7.</p>
+<p>For the optional live comparison, <a href="https://forms.cloud.microsoft/r/z0SNBATP6j">request SIU access</a> and connect on campus or through the <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">SIU VPN</a>. Run this check by itself. Enter your SIU key only at the hidden terminal prompt. No characters appear as you type.</p>
+<pre><code class="language-text">python gateway.py --live
+</code></pre>
+<p>Look for <code>Listed by SIU: Qwen4-35B-A3B-128K</code>. The <code>Configured</code> and <code>Live SIU gateway</code> lines only name the requested model. If the listing is missing, use the local result. If it appears, run the next command separately. Enter your key again only at the hidden prompt and use the fictional examples.</p>
+<pre><code class="language-text">python lab.py --live
+</code></pre>
+<p>The second command sends the fictional question and three tool descriptions to SIU. Compare <code>Proposed</code> with <code>Result</code>. A wrong proposal should stop before a lookup. The two deliberately incorrect examples still run locally.</p>
+<details><summary>Stuck? Check the folder, installation or request</summary>
+    <h3>Python cannot open lab.py</h3>
+    <p>Return to Step 2. Check the path printed by <code>Get-Location</code> in PowerShell or <code>pwd</code> in macOS or Linux. It should match the folder open in your editor, with both <code>lab.py</code> and <code>requirements.txt</code>. Check the filename if your editor added <code>.txt</code>.</p>
+    <h3>The terminal cannot find .venv</h3>
+    <p>Open a terminal in this scenario’s extracted project folder. If you have only set up a different scenario, complete <strong>Install the course packages</strong> in Step 2 here too.</p>
+    <h3>A package is missing or installation fails</h3>
+    <p>Use the same Python version and project folder as Step 2. Run the pip installation and pip check lines again after checking your connection. Use a fresh extracted copy if you moved a virtual environment between computers. Leave certificate verification on.</p>
+    <h3>A test fails</h3>
+    <p>The starter deliberately fails checks. Save lab.py, read the first failed expectation and compare your function to the reference. Keep the tests unchanged. If you get an indentation error, use four spaces for the function body.</p>
+    <h3>Gateway access fails</h3>
+    <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-5" data-step="5">← Step 5</a><a href="#browser-7" class="action" data-step="7">Step 7 · <span data-lesson>Handle the unknown</span> →</a></div></article><article data-page="7" data-browser="Handle the unknown" data-code="Try the other tools"><div class="eyebrow">Scenario 2 · Tools<span>Step 7 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Handle the unknown</span><span data-for="code">Try the other tools</span></h1>
+            <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
+            <div data-for="browser"><p class="lead">A student brings a course code outside the sample catalog. Decide how to distinguish an unavailable record from a course with no prerequisites. Give the student a useful next step.</p><div class="task"><strong>Try it below</strong><p>With Automatic routing and Use request selected, compare CS999 with CS101. Which course has no prerequisite and which is missing? Restore CS205. Explain why you check the function, the allowed values and the requested course. What should someone who typed CS999 do next?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Compare your work with an example</summary><p>CS999 has no catalog entry. CS101 has an entry explicitly saying it has no prerequisite. Checking that I used the course tool did not tell me whether the requested code existed. CS205 is in the catalog and requires CS101. Looking up CS101 instead would use a valid code for the wrong question. I would tell the student, “CS999 is outside this practice list. Check the spelling or ask your advisor to check the full catalog.”</p></details></div><div data-for="code"><p class="muted">Use your Scenario 2 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p>Create <code>challenge.py</code> next to <code>lab.py</code>. Paste this code and save it. The first import loads the same local settings used by the project.</p>
+<pre><code class="language-python">import gateway
+from campus import library_hours, find_building
+
+print(library_hours.invoke({&quot;day&quot;: &quot;Saturday&quot;}))
+print(find_building.invoke({&quot;service&quot;: &quot;technology&quot;}))
+</code></pre>
+<p>Run <code>python challenge.py</code>. Expect Saturday hours of 10 am to 4 pm and Birch Hall 210. In the first <code>print</code> line, change <code>Saturday</code> to <code>Monday</code>, save and run again. The hours should change to 8 am to 8 pm. The office stays the same.</p>
+<p>Those two lines call the tools directly. Now test a rule <strong>before</strong> letting a proposed lookup run. Suppose the student requested Saturday. Which of these three proposals should pass?</p>
+<p>Append this code below the two lookups in <code>challenge.py</code>. The function checks the tool name, whether the day is supported and whether the whole argument dictionary matches the request. The loop prints decisions only. It makes no extra tool calls.</p>
+<pre><code class="language-python">def allow_hours(name, args, requested_day):
+    return (name == library_hours.name
+            and requested_day in (&quot;Monday&quot;, &quot;Saturday&quot;)
+            and args == {&quot;day&quot;: requested_day})
+
+for args in [{&quot;day&quot;: &quot;Saturday&quot;}, {&quot;day&quot;: &quot;Monday&quot;}, {&quot;day&quot;: &quot;Saturday&quot;, &quot;extra&quot;: 1}]:
+    print(args, allow_hours(&quot;library_hours&quot;, args, &quot;Saturday&quot;))
+</code></pre>
+<p>Save and run <code>python challenge.py</code> again. After the two lookups, check these three lines.</p>
+<pre><code class="language-text">{'day': 'Saturday'} True
+{'day': 'Monday'} False
+{'day': 'Saturday', 'extra': 1} False
+</code></pre>
+<p>Monday is valid but different from the requested day. The last proposal adds an unexpected field. Only the first proposal should be allowed through. In the next project you will search documents for evidence.</p>
+<details><summary>Optional extension</summary><p>Explain the local CS999 check and add a second unknown code. Demonstrate why the absence of a record must not be displayed as “no prerequisite.”</p></details></div><h2>What to take away</h2><p>You checked both the proposed function and its input before trusting the result.</p><p>Next, you’ll search a document when a single lookup cannot answer the whole question.</p><p><a href="https://docs.langchain.com/oss/python/langchain/tools">Read more about Tools</a> in the official documentation.</p><div class="pager"><a href="#browser-6" data-step="6">← Step 6</a><a class="action" href="../scenario-3/">Scenario 3 · Retrieval →</a></div></article></main></div>
+<footer><span>Southern Illinois University Carbondale · School of Computing</span><a href="https://www2.cs.siu.edu/~mbarkdoll/ai-labs/">All lab series</a><a href="../">AI agents series home</a>
+<a href="https://soc.siu.edu/resources/ai-api-gateway.php">Gateway user guide</a><a href="#top">Back to top ↑</a></footer></body></html>

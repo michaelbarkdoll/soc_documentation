@@ -1,0 +1,143 @@
+/* Each activity can also run directly from the extracted lab, with no fonts or scripts to fetch. */
+#sim {
+  --sim-ink:#1a304b; --sim-mute:#415875; --sim-red:#720b36; --sim-deep:#4f0627;
+  --sim-blue:#075e60; --sim-bg:#f4f7fa; --sim-line:#c4d1dd; --sim-pale:#ebf7f4;
+  color:var(--sim-ink); background:var(--sim-bg); border:1px solid var(--sim-line);
+  border-top:4px solid var(--sim-blue); border-radius:6px;
+  margin-block:1.75rem; padding:clamp(.85rem,2.3vw,1.4rem); min-width:0;
+  font-size:1rem; font-weight:400; line-height:1.5; overflow-wrap:anywhere;
+  scroll-margin-top:5rem; container-type:inline-size;
+}
+#sim * {box-sizing:border-box; min-width:0}
+#sim h2,#sim h3,#sim h4,#sim p,#sim ol,#sim dl,#sim dd,#sim figure {margin:0; line-height:1.5}
+#sim h2,#sim h3,#sim h4 {color:var(--sim-ink); text-transform:none; letter-spacing:normal; font-weight:700; border:0; padding:0}
+#sim h2 {font-size:1.38rem; line-height:1.22}
+#sim h3 {font-size:1.02rem}
+#sim h4 {font-size:.96rem}
+#sim .sim-tag,#sim .sm-key {color:var(--sim-blue); text-transform:uppercase; font-size:.78rem; letter-spacing:.08em; font-weight:700}
+#sim .sim-head,#sim .sm-actions,#sim .sm-line {display:flex; flex-wrap:wrap; align-items:center; gap:.5rem}
+#sim .sim-head,#sim .sm-line {justify-content:space-between}
+#sim .sm-note {color:var(--sim-mute); font-size:.93rem}
+#sim .sim-head + p {margin:.55rem 0 .3rem}
+#sim .sim-head + p + .sm-note {margin:0 0 .95rem}
+#sim button,#sim select,#sim input,#sim textarea {font:inherit; letter-spacing:normal; text-transform:none; box-shadow:none; margin:0}
+#sim button,#sim select,#sim textarea {
+  color:var(--sim-ink); background:white; padding:.46rem .65rem;
+  min-height:44px; max-width:100%; border:1px solid #667d96; border-radius:4px; line-height:1.45;
+}
+#sim select,#sim input[type=range],#sim textarea {width:100%; display:block}
+#sim textarea {min-height:8.4rem; resize:vertical; font: .9rem/1.5 Consolas,monospace}
+#sim select,#sim input,#sim button {cursor:pointer; accent-color:var(--sim-red)}
+#sim button {font-weight:650; color:var(--sim-red); border-color:var(--sim-red); white-space:normal; display:inline-block; text-align:center}
+#sim button:hover {background:#fcebf1}
+#sim button.primary,#sim button[aria-pressed=true] {background:var(--sim-red); color:#fff}
+#sim button.primary:hover,#sim button[aria-pressed=true]:hover {background:var(--sim-deep)}
+#sim :focus-visible {outline:3px solid #005d93; outline-offset:3px; box-shadow:0 0 0 3px white}
+#sim label {display:block; font-weight:650; margin:0}
+#sim label select {font-weight:400; margin-top:.18rem}
+#sim label.sm-toggle {display:flex; gap:.5rem; min-height:44px; align-items:center; cursor:pointer; background:white; border:1px solid var(--sim-line); padding:.4rem .65rem; border-radius:4px}
+#sim input[type=checkbox] {flex:none; width:1.15rem; height:1.15rem}
+#sim input[type=range] {height:2.6rem}
+#sim .sm-controls,#sim .sm-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.75rem}
+#sim .sm-controls {align-items:end}
+#sim .sm-wide {grid-column:1/-1}
+#sim .sm-choice {display:flex; gap:.45rem; flex-wrap:wrap; align-items:center}
+#sim .sm-actions {margin-top:.86rem}
+#sim .sm-output,#sim .sm-stack {display:grid; gap:.7rem}
+#sim .sm-output {margin-top:1.15rem}
+#sim .sm-panel,#sim .sm-result {background:white; border:1px solid var(--sim-line); padding:.82rem 1rem; border-radius:4px}
+#sim .sm-panel>*+*,#sim .sm-result>*+* {margin-top:.35rem}
+#sim .sm-result {border:0; border-left:4px solid var(--sim-blue); background:var(--sim-pale); border-radius:0 4px 4px 0}
+#sim .sm-result h3 {color:var(--sim-blue)}
+#sim .sm-warn {border-color:#a64c00; background:#fff2df}
+#sim .sm-warn h3 {color:#7b3706}
+#sim .sm-danger {color:var(--sim-red); font-weight:700}
+#sim .sm-good {color:var(--sim-blue); font-weight:700}
+#sim code,#sim pre {font: .91rem/1.55 Consolas,"Courier New",monospace; color:var(--sim-ink); white-space:pre-wrap; overflow-wrap:anywhere; background:#f0f4f8; border:0; padding:.1rem .22rem; margin:0; border-radius:3px}
+#sim pre {padding:.6rem .7rem; margin-top:.42rem; display:block}
+#sim .sm-label {color:var(--sim-blue); font-size:.87rem; font-weight:700; margin-right:.4rem}
+#sim .sm-list {padding-left:1.35rem}
+#sim .sm-list li+li {margin-top:.35rem}
+#sim .sm-metric {font-size:1.64rem; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.24; color:var(--sim-blue)}
+#sim .sm-rule + .sm-rule {border-top:1px solid #d5dee7; padding-top:.5rem; margin-top:.5rem}
+#sim .sm-bar {height:.65rem; border-radius:2px; background:#e4edf5; margin-top:.28rem; display:flex}
+#sim .sm-bar i {height:100%; background:var(--sim-blue); border-radius:2px; display:block}
+#sim .sm-bar i.sm-alt {background:#6b819a}
+#sim .sm-flow {display:flex; gap:.5rem; align-items:center; justify-content:space-between}
+#sim .sm-flow .sm-nodes {display:grid; flex:1; gap:.32rem}
+#sim .sm-node {background:#fff; font-size:.92rem; line-height:1.28; font-weight:600; padding:.45rem .64rem; border-radius:4px; border:1px solid #90a6b9; text-align:center}
+#sim .sm-node.done {color:var(--sim-blue); background:var(--sim-pale); border:1px solid var(--sim-blue)}
+#sim .sm-node.hold {color:var(--sim-red);background:#faedf2;border-color:var(--sim-red)}
+#sim .sm-node.current {background:var(--sim-blue); border-color:var(--sim-blue); color:white}
+#sim .sm-arrow {font-size:1.18rem; line-height:1; color:var(--sim-blue)}
+#sim .sm-sr {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+@container (max-width:32rem){
+  #sim .sm-flow {flex-direction:column; gap:.25rem}
+  #sim .sm-flow .sm-nodes {grid-template-columns:repeat(2,minmax(0,1fr)); width:100%}
+  #sim .sm-arrow {transform:rotate(90deg)}
+  #sim .sm-panel,#sim .sm-result {padding:.68rem .72rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #sim .sm-node.current {animation:sm-arrive .32s ease-out}
+  #sim .sm-bar i {animation:sm-bar-in .32s ease-out; transform-origin:left}
+}
+@keyframes sm-arrive {from{transform:scale(.94)}to{transform:scale(1)}}
+@keyframes sm-bar-in {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media print {
+  #sim .sm-output,#sim .sm-controls,#sim .sm-grid {display:block}
+  #sim .sm-panel,#sim .sm-result {break-inside:avoid}
+  #sim button {display:none}
+}
+/* Timing diagrams use visible values and text labels as well as contrasting fills. */
+#sim .sm-bar {margin:.28rem 0 .38rem;height:.8rem;position:relative;overflow:hidden}
+#sim .sm-bar i.queue {background:repeating-linear-gradient(135deg,#9d5a12,#9d5a12 4px,#b97122 4px,#b97122 7px)}
+#sim .sm-bar i.error {background:var(--sim-red)}
+#sim .sm-bar i.blank {background:transparent}
+#sim .sm-strip {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.9rem),1fr));gap:.6rem}
+#sim .sm-strip .sm-panel {padding:.65rem .8rem}
+#sim .sm-strip h3 {font-size:.9rem;color:#405773}
+#sim .sm-strip .sm-metric {font-size:1.35rem;font-weight:720;margin-top:.24rem}
+#sim .sm-legend {display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;font-size:.9rem}
+#sim .sm-swatch {width:1rem;height:.72rem;display:inline-block;border-radius:2px;background:#075e60;margin-right:.35rem}
+#sim .sm-legend span:first-child .sm-swatch {background:repeating-linear-gradient(135deg,#9d5a12,#9d5a12 4px,#b97122 4px,#b97122 7px)}
+#sim .sm-focus {background:var(--sim-pale);padding:.55rem 0;box-shadow:-.42rem 0 var(--sim-pale),-.62rem 0 var(--sim-blue),.42rem 0 var(--sim-pale)}
+#sim .sm-focus.sm-rule + .sm-rule {margin-top:.45rem}
+#sim .sm-records {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:.45rem}
+#sim .sm-chip {padding:.42rem .5rem;background:var(--sim-bg);font-variant-numeric:tabular-nums;font-size:.94rem}
+#sim .sm-chip span {display:block;font-weight:650;color:var(--sim-blue)}
+#sim .sm-chip.sm-marked {background:#faedf2;border-left:3px solid var(--sim-red)}
+#sim .sm-chip.sm-marked span {color:var(--sim-red)}
+#sim .sm-panel .sm-rule h4 {font-size:1rem}
+#sim .sm-track {font-variant-numeric:tabular-nums}
+#sim textarea {min-height:11rem}
+#sim .sm-lens {margin-top:.7rem;border-bottom:1px solid #c4d1dd;padding-bottom:.52rem}
+#sim .sm-lens strong {color:var(--sim-blue)}
+#sim .sm-controls label[hidden] {display:none}
+#sim .sm-notebook {display:block;margin-top:.8rem}
+#sim .sm-notebook textarea {margin-top:.35rem;font:1rem/1.5 "Segoe UI",system-ui,sans-serif}
+#sim .sm-notebook textarea::placeholder {color:var(--sim-mute)}
+#sim .sm-records + .sm-records {margin-top:.75rem}
+#sim .sm-panel details {margin:.3rem 0 0;padding:.55rem 0 .15rem;border-top:1px solid var(--sim-line);border-bottom:0}
+#sim .sm-panel summary {cursor:pointer;font-weight:650;color:var(--sim-red)}
+#sim .sm-panel details[open] summary {margin:.15rem 0 .55rem}
+#sim .sm-panel details[open] p+p {margin-top:.4rem}
+#sim button[data-do=select-report] {margin-block:.5rem}
+#sim textarea[readonly] {cursor:text;overflow-wrap:anywhere;white-space:pre-wrap;background:#f8fafc}
+#sim textarea[readonly]:focus {outline:3px solid #005d93;outline-offset:3px}
+#sim select:disabled {color:var(--sim-mute);opacity:1;background:#e8eff5;cursor:default}
+#sim select {text-overflow:ellipsis}
+#sim .sm-result h3 {font-size:1.08rem}
+#sim .sm-result p {margin-top:.18rem}
+#sim .sm-actions button {flex:0 1 auto}
+@container (max-width:26rem){
+ #sim .sm-headline {width:100%}
+ #sim .sm-strip {grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:.38rem}
+ #sim .sm-strip .sm-panel {padding:.52rem .62rem}
+ #sim .sm-strip .sm-metric {font-size:1.11rem}
+ #sim .sm-actions button {flex-grow:1}
+ #sim .sm-records {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print {
+  #sim .sm-strip,#sim .sm-grid {display:grid}
+  #sim .sm-bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

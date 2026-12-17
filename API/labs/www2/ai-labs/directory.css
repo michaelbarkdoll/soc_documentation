@@ -1,0 +1,56 @@
+/* Shared colors and typography with the SIU lab guides. */
+:root { --wine: #720c36; --dark: #38162a; --ink: #20364b; --rule: #c9d7df; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #fff; font: 100%/1.53 "Segoe UI", system-ui, sans-serif; overflow-wrap: anywhere; }
+a { color: var(--wine); text-underline-offset: .2em; }
+a:focus-visible { outline: 3px solid #0059b3; outline-offset: 4px; }
+a:hover { text-decoration-thickness: .14em; }
+.wrap { width: min(91%, 68rem); margin-inline: auto; }
+.skip { position: absolute; top: -10em; left: 1rem; padding: .7rem; background: white; z-index: 2; }
+.skip:focus { top: .65rem; }
+header { color: #fff; background: var(--wine); }
+.bar, .school { display: flex; align-items: center; gap: 1rem; }
+.bar { padding-block: .95rem; justify-content: space-between; flex-wrap: wrap; row-gap: .6rem; }
+.school { font-weight: 620; font-size: 1.05rem; line-height: 1.24; }
+.school b { font: bold 2rem/1.1 Georgia,serif; letter-spacing: -.065em; padding-right: 1rem; border-right: 1px solid #d49eb4; }
+.bar a { color: white; font-weight: 600; font-size: .97rem; }
+.bar a:focus-visible { outline-color: #ffdf91; }
+#main:focus { outline: none; }
+h1, h2, p { margin: 0; }
+h1 { color: var(--dark); font-size: clamp(2rem, 4vw, 2.7rem); letter-spacing: -.035em; line-height: 1.15; padding-top: clamp(1.45rem, 3.7vw, 2.35rem); }
+.lead { font-size: 1.12rem; max-width: 52rem; margin-top: .64rem; }
+.series { padding: 0; margin: 1.65rem 0 1.55rem; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.05rem; list-style: none; }
+.series li { --accent:#720c36; --light:#fbecf2; position: relative; border: 1px solid var(--rule); border-radius: .62rem; padding: 1.15rem 1.4rem 1.35rem; }
+.series .flow { --accent: #00635a; --light: #e4f5f1; }
+.series .agent { --accent:#414589; --light:#eeeffb; }
+.series .ops { --accent:#175979; --light:#e4f2fa; }
+.info { color: var(--accent); display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .45rem; font-size: .92rem; font-weight: 650; padding-right: 1.6rem; }
+.info svg { fill: none; stroke: currentColor; stroke-linejoin: round; stroke-linecap: round; stroke-width: 1.85; width: 2.55rem; height: 2.55rem; padding: .44rem; margin-right: .25rem; background: var(--light); border-radius: .5rem; }
+.series li::before { content: ""; position:absolute; right: 1.6rem; top: 2.13rem; width: .62rem; height: .62rem; border-top: 2px solid var(--wine); border-right: 2px solid var(--wine); transform:rotate(45deg); }
+.info::after { position: absolute; right: 1.55rem; top: 2.44rem; content: ""; width: 1rem; height: 2px; background: var(--wine); }
+h2 { font-size: clamp(1.23rem, 2.35vw, 1.42rem); letter-spacing: -.02em; line-height: 1.25; margin: .72rem 0 .52rem; text-wrap: balance; }
+h2 a { text-decoration: underline; text-decoration-thickness: 1px; }
+h2 a::after { content: ""; position: absolute; inset: 0; border-radius: .6rem; }
+h2 a:focus-visible { outline: none; }
+h2 a:focus-visible::after { outline: 3px solid #0059b3; outline-offset: 3px; }
+.series li:hover, .series li:focus-within { background-color: #fbfcfd; border-color: var(--accent); }
+footer { border-top: 1px solid var(--rule); padding: 1.1rem 0 2rem; }
+@media(max-width: 51rem) {
+  .series { grid-template-columns: 1fr; gap: .9rem; margin-top: 1.3rem; }
+  .series li { padding-inline: 1.12rem; }
+  .lead { font-size: 1.04rem; }
+}
+@media(max-width: 31rem) {
+  .info { display: block; padding-right: 1.5rem; font-size: .9rem; }
+  .info svg { display: none; }
+  .series li { padding: .93rem 1rem 1.08rem; }
+  .series li::before { top: 1.27rem; right: 1.15rem; }
+  .info::after { top: 1.58rem; right: 1.1rem; }
+  h2 { margin: .44rem 0; }
+  .info span { margin-inline: .12rem; }
+  .bar { padding-block: .78rem; }
+}
+@media(forced-colors: active) {
+  .info::after, .series li::before { display: none; }
+  .series li { border-color: CanvasText; }
+}

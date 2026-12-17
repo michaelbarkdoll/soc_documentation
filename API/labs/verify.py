@@ -1,16 +1,21 @@
 """Compare the current labs with the www2 release and run offline starter checks."""
 from hashlib import sha256
+from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+from urllib.parse import urljoin
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 DOWNLOADS = ROOT.parent / "downloads"
 PROJECTS = ROOT / "scenarios"
 SITE = ROOT / "www2"
+BASE = "https://www2.cs.siu.edu/~mbarkdoll/"
+DIRECTORY = BASE + "ai-labs/"
+SERIES = ("labs/", "n8n/labs/", "lang-ai-agents/labs/", "mlops/labs/")
 
 # Expected observations from the starters, including the problems students fix.
 CASES = [
@@ -30,6 +35,79 @@ def require(ok, message):
         raise SystemExit(message)
 
 
+def public_url(path):
+    name = path.relative_to(SITE).as_posix()
+    # The introductory series predates the other folders in this checkout.
+    if not name.startswith(("ai-labs/", *SERIES[1:])):
+        name = "labs/" + name
+    return BASE + name.removesuffix("index.html")
+
+
+class PageLinks(HTMLParser):
+    def __init__(self, url):
+        super().__init__()
+        self.url = url
+        self.links = []
+        self.breadcrumb = []
+        self.footer = []
+        self.section = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if attrs.get("aria-label") == "Breadcrumb":
+            self.section = self.breadcrumb
+        elif tag == "footer":
+            self.section = self.footer
+        target = attrs.get("href") or attrs.get("src")
+        if target:
+            dest = urljoin(self.url, target)
+            if tag == "a" and self.section is not None:
+                self.section.append(dest)
+            if dest.startswith(BASE):
+                path = dest.split("#", 1)[0].split("?", 1)[0]
+                self.links.append(path.removesuffix("index.html"))
+
+    def handle_endtag(self, tag):
+        if tag == "footer" or (tag == "ol" and self.section is self.breadcrumb):
+            self.section = None
+
+
+def verify_navigation(paths):
+    site = {public_url(path): path for path in paths}
+    homes = [BASE + series for series in SERIES]
+    require(len(site) == len(paths) and DIRECTORY in site, "Check the directory mapping.")
+    downloads = set()
+    pages = 0
+    for url, path in site.items():
+        if path.suffix != ".html":
+            continue
+        page = PageLinks(url)
+        page.feed(path.read_text(encoding="utf-8"))
+        page.close()
+        for link in page.links:
+            require(link in site, f"Missing target on {url}: {link}")
+            if link.endswith(".zip"):
+                downloads.add(link)
+        if url == DIRECTORY:
+            require([link for link in page.links if link in homes] == homes,
+                    "Check the four series links and their order.")
+            require("https://api.cs.siu.edu/soc/status" in page.footer, "Missing model status link.")
+        else:
+            home = next(h for h in homes if url.startswith(h))
+            expected = [DIRECTORY] if url == home else [DIRECTORY, home]
+            require(page.breadcrumb[:len(expected)] == expected, f"Check breadcrumbs on {url}")
+            if url not in (BASE + "labs/projects/scenario-3/game/",
+                           BASE + "labs/projects/scenario-3/example-comparison.html"):
+                require(page.footer[:len(expected)] == expected, f"Check footer on {url}")
+        pages += 1
+    require(downloads == {url for url in site if url.endswith(".zip")}, "Unlinked ZIP file.")
+    for link in sorted(downloads):
+        with ZipFile(site[link]) as archive:
+            require("START-HERE.html" in archive.namelist() and archive.testzip() is None,
+                    f"Check the start page and integrity of {link}")
+    print(f"Verified navigation on {pages} pages and {len(downloads)} linked ZIPs.")
+
+
 def verify_site():
     entries = (ROOT / "www2.sha256").read_text(encoding="ascii").splitlines()
     expected = {}
@@ -38,11 +116,12 @@ def verify_site():
         require(name not in expected, f"Duplicate manifest entry: {name}")
         expected[name] = digest
     files = {p.relative_to(ROOT).as_posix(): p for p in SITE.rglob("*") if p.is_file()}
-    require(len(files) == 328 and files.keys() == expected.keys(),
+    require(len(files) == 408 and files.keys() == expected.keys(),
             f"Check the site inventory: {files.keys() ^ expected.keys()}")
     for name, path in files.items():
         require(sha256(path.read_bytes()).hexdigest() == expected[name], f"Changed: {name}")
     print(f"{len(files)} site files match the release manifest.")
+    verify_navigation(files.values())
 
 
 def verify_project(number, name):
