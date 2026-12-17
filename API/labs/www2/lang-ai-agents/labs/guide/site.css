@@ -111,6 +111,9 @@ footer span{margin-right:auto}
  aside{display:none}
  .mobile{display:block;margin:0 0 1.2rem;padding:.6rem 0}
  .mobile a{display:block;padding:.34rem .15rem}
+ .mobile .links{border-top:1px solid var(--line);padding-top:.5rem;margin-top:.65rem}
+ .mobile .links a{margin:.1rem 0}
+ .mobile .links strong{display:block;padding:.2rem .15rem}
  .mobile a[aria-current]{font-weight:700}
  .banner{min-height:3.8rem;gap:.7rem}
  .banner b{font-size:1.74rem;padding-right:.7rem}

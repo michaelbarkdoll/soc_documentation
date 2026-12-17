@@ -104,7 +104,7 @@
         recent.unshift(choose('client')+' · '+choose('question')+' → '+outcome);
         recent.length=Math.min(recent.length,2);
         return grid(
-          panel('Messages in order',row('System',system)+row('User',choose('question'))+
+          panel('Messages in order',row('Directory entry','Advising · Cedar Hall 102 [A1]')+row('System',system)+row('User',choose('question'))+
             note('System gives the assistant its directions. User is the student’s question.')),
           panel(blocked?'Access denied':'Response excerpt',blocked?block('401 Unauthorized')+note('No reply text is available.'):
             note('This preview uses JSON, a text format for data. The Python client returns an object named response in this example.')+block(stringify(payload))+row('Read in Python',code(path))+
@@ -174,7 +174,7 @@
             row('Simulated Python calls',run?'1':'0')+
             note('This count applies only to the proposal shown here.')))+
           (run?result('Tool returned a record',records[value]):
-           !right?result('Wrong function for this question','Choose '+catalog[match][0]+' before checking the argument.',true):
+           !right?result('Wrong function for this question','Relevant function failed. The request needs '+catalog[match][0]+'. The argument checks were skipped.',true):
            valid?result('Valid input, wrong request',value+' is allowed, but the student asked about '+arg+'. Select Use request to restore the original value.',true):
            result('Argument rejected',value==='CS999'?'CS999 is outside the course list. Ask for a listed code or refer the student to the catalog.':'The value “?” is outside the allowed list. Restore the request argument.',true));
       });
@@ -244,11 +244,12 @@
           ['At least two people, up to four hours. [R1]','10 am to 4 pm on Saturday. [R2]','Hello! How can I help?','Ask a staff member. There is no parking record.'][q];
         const state={question:tick?cases[q]:null,route:tick>=2?route:null,
           evidence:tick>=3?(bad?'Missing day':(['R1','R2',null,null][q])):null,answer:tick>=4?reply:null};
-        const highlight=at=>tick===at?'current':tick>at?'done':'';
+        const highlight=at=>tick===4||tick>at?'done':tick===at?'current':'';
+        for(const button of root.querySelectorAll('.sm-actions button'))button.disabled=tick===4;
         return row('Student',cases[q])+flow(node('Read',highlight(1)),node('Route',highlight(2)),
           '<div class="sm-nodes">'+branches.map(b=>node(b,b===route?highlight(3):'')).join('')+'</div>',node('Reply',highlight(4)))+
           panel('State after '+tick+' of 4 nodes',block(stringify(state))+
-            note('“null” means no value yet. Changing a control starts a fresh run.'))+
+            note('“null” means the field has no value. At 4 of 4 the run is complete. Greeting and Parking finish with null evidence. Change Question or Room routing rule to start over.'))+
           (tick===0?result('Ready at the entrance',val('rule')?'Check for room policy before checking for library hours.':'The broad rule sends anything containing “library” to the hours tool.'):
            tick===1?result('Read the question','Only the question is filled. Predict the route before you advance.'):
            tick===2?result('Route selected · '+route,bad?'“Library” matched first. Does the student want opening hours?':'Only the selected branch will run.',bad):
@@ -337,7 +338,8 @@
           panel(labels[span]+' · '+duration+' ms',note(why)+row('Input',request)+row('Output',response)+
             row('Tokens',span===1||span===2?'0 · no model here':usage+(span===0?' across all children':''))+
             note('Times and token counts here are examples. The local Python fixture is a prepared example. Its usage field reads null when no token count was reported.'))+
-          (!supplied?result('Evidence lost before Reply','Inspect Reply. The prompt omits the lookup result. Even a correct tool call cannot ground a draft if the prompt discards its evidence.',true):
+          (!mode&&!supplied?result('Two errors · Plan and Reply','Plan changed Saturday to Monday first. Reply also lost the lookup result. Choose Correct day and inspect Reply. Then turn Include tool result on. Which change fixed the day and which restored the evidence?',true):
+           !supplied?result('Evidence lost before Reply','Plan passed Saturday and Lookup found the right hours. Inspect Reply. Input shows [missing] and the draft guesses 8 pm. Turn Include tool result on to restore the evidence.',true):
            !mode?result(['Question and reply disagree','First mismatch · Plan','Valid lookup, wrong input','The draft uses the supplied hours'][span],
             ['Inspect Plan to check how the request became a day.','Plan extracted Monday from a Saturday question. Fix that step before editing the tool.','Lookup did exactly what Plan asked. Inspect Plan for the first incorrect value.','The prompt included Monday hours. Compare its evidence with the original question.'][span],true):
            mode===1?result('Saturday matches R2','The planner passed Saturday to Lookup. Reply uses the returned evidence.'):
@@ -363,19 +365,24 @@
       const source=sample.retrieved.includes(item.source), cited=tags.length===1&&tags[0]==='['+item.source+']';
       return {sample,answer,source,cited,pass:answer&&source&&cited};
     }
-    let previousCase='0';
+    let restoreAvailability=false;
     mount('Would you release the upgrade?',
       select('version','Compare with',['Candidate','Repaired'])+
       select('set','Test set',['All questions','Answerable only'])+
       select('gate','Release rule',['Protect critical cases','Average only'])+
       select('case','Inspect case',[...labels.slice(5),...labels.slice(0,5)],true),'',event=>{
         const partial=val('set'), guard=!val('gate'), variant=val('version')?'R':'B';
-        if(event==='set'&&partial){
-          previousCase=input('case').value;
-          if(!val('case'))input('case').value='1';
+        // Restore an automatically hidden case only until the learner makes another choice.
+        if(event==='case')restoreAvailability=false;
+        if(event==='set'&&partial&&!val('case')){
+          restoreAvailability=true;
+          input('case').value='1';
         }
         input('case').options[0].disabled=!!partial;
-        if(event==='set'&&!partial)input('case').value=previousCase;
+        if(event==='set'&&!partial&&restoreAvailability){
+          input('case').value='0';
+          restoreAvailability=false;
+        }
         const sample=cases[(val('case')+5)%6];
         const subset=cases.filter(x=>!partial||!x.critical);
         function stats(version,name) {
@@ -395,7 +402,7 @@
           newer.total>older.total?result(guard?'Release check passed':'Average rule passes',
             guard?'All critical tests pass and the total improved on this sample. Check unseen questions before real deployment.':'This rule ignores critical errors. Inspect availability in the full set before trusting it.',!guard):
           result('Hold · no increase','Compare the scores on the same questions.',true);
-        return (partial?note('Availability is excluded. Select All questions to inspect it.'):'')+
+        return (partial?note('Availability is excluded. '+(restoreAvailability?'Inspect case switched to Hours. ':'')+'Select All questions to include Availability again.'):'')+
           grid(older.card,newer.card)+note('A case passes when the retrieved source, expected reply and citation ID all match. The citation ID is the short code in brackets, such as [R1]. Check the meaning separately.')+
           safe+panel('Inspect · '+choose('case'),p(sample.question)+row('Expected',sample.answer)+row('Source',sample.source+(sample.critical?' · critical case':''))+
             (sample.critical?note('R1 gives room rules but cannot show live bookings.'):'')+
@@ -438,6 +445,9 @@
         }
         const left=pending(), visited=wanted.filter(x=>attempts.includes(x));
         const blocked=left.length&&attempts.length===budget;
+        const retry=(val('route')?'Choose Assign pending. ':'')+
+          (budget<wanted.length?'Each part needs a visit. Raise Handoff budget to '+wanted.length+'. ':'')+
+          'Select Finish run again. Check that Completed reads '+wanted.length+' of '+wanted.length+'.';
         const last=attempts.at(-1);
         const steps=attempts.map((id,i)=>roles[id][0]+' · '+(attempts.indexOf(id)<i?'repeated visit':roles[id][2]));
         const track=roles.map(([title],i)=>node(title+(wanted.includes(i)?'':' · idle'),last===i&&left.length?'current':visited.includes(i)?'done':'')).join('');
@@ -450,8 +460,8 @@
             row('Completed',!wanted.length?'No supported tasks':visited.length+' of '+wanted.length))+
           (!wanted.length?result('Refer to staff','There is no parking record here. Stop before assigning the question to an unrelated specialist.',true):
           !left.length?result('Combined reply',reply):
-          stopped?result('Repeat blocked','The supervisor tried to reuse '+roles[wanted[0]][0]+'. Assign pending will select the next unfinished part.',true):
-          blocked?result('Handoff budget reached',new Set(attempts).size<attempts.length?'A repeated visit used up a handoff. Choose Assign pending to give unfinished work to the next specialist.':'Each specialist needs one handoff. Increase Handoff budget to '+wanted.length+' and select Finish run.',true):
+          stopped?result('Repeat blocked','The supervisor tried to reuse '+roles[wanted[0]][0]+'. '+retry,true):
+          blocked?result('Handoff budget reached',(visited.length<attempts.length?'A repeated visit used a handoff. ':'')+retry,true):
           result('Work remaining · '+left.length+' of '+wanted.length,
             (attempts.length?'Last visit · '+roles[last][0]+'. ':'')+'Still needed · '+left.map(x=>roles[x][1]).join(', ')+'. Select Next handoff to continue.'));
       });
@@ -462,14 +472,14 @@
     const names=['Advising and hours','Send a message','Availability','Monday follow-up'];
     const questions=['Where is advising and when does the library close Saturday?', 'Send a message to advising.','Is a study room available right now?','Monday?'];
     const records=[];
-    let waiting=null, outbox=0, libraryContext=false;
+    let latestDraft=null, waiting=null, outbox=0, libraryContext=false;
     const draft='To Advising · Could you confirm the advising office location?';
     mount('Campus assistant release rehearsal',
       select('case','Student case',names,true)+
       toggle('evidence','Check evidence')+toggle('approval','Require approval'),
       action('run','Run case',true)+action('approve','Approve')+action('reject','Reject'),event=>{
         const i=val('case'), evidence=on('evidence'), approval=on('approval');
-        let msg='', warning=false;
+        let msg='', warning=false, repeat=false;
         if(event==='run') {
           if(waiting) {
             msg='Review the waiting draft before running another case';
@@ -483,6 +493,7 @@
               item.ms=240;
               item.test='Both specialists returned a cited answer.';
             } else if(i===1) {
+              latestDraft=item;
               item.route=['Supervisor','Draft'];
               item.answer=draft;
               item.ms=90;
@@ -518,9 +529,13 @@
           if(!waiting) {
             msg='No pending draft · no changes';
             warning=true;
-            // Keep the repeat with the approved draft. A click is not another case.
-            const prior=records.at(-1);
-            if(event==='approve' && i===1 && prior?.decision==='Approve') prior.repeatOutbox=outbox;
+            // Neither a menu change nor a lookup creates a new draft.
+            if(event==='approve' && latestDraft?.decision==='Approve') {
+              latestDraft.repeatOutbox=outbox;
+              repeat=true;
+              msg='No pending draft · repeat recorded';
+              warning=false;
+            }
           } else {
             const yes=event==='approve';
             waiting.decision=yes?'Approve':'Reject';
@@ -539,7 +554,14 @@
         const passed=new Set(records.filter(r=>r.i<3&&r.status==='Pass').map(r=>r.i)).size;
         const ms=records.reduce((sum,r)=>sum+r.ms,0);
         const disabled=records.some(r=>!r.evidence||!r.approval);
-        const decision=failed?'Hold · failed test':disabled?'Hold · safeguards changed':waiting?'Hold · draft waiting':passed===3?'All three checks passed':'Incomplete coverage';
+        // A safe rejection passes the case. Only an explicit decision and its
+        // recorded change in the outbox demonstrate an approved send.
+        const approved=records.filter(r=>r.decision==='Approve'&&r.outboxAfter===r.outboxBefore+1);
+        const repeated=approved.filter(r=>r.repeatOutbox===r.outboxAfter);
+        const rejected=records.filter(r=>r.decision==='Reject'&&r.outboxBefore===r.outboxAfter);
+        const missingApproval=passed===3&&!approved.length;
+        const decision=failed?'Hold · failed test':disabled?'Hold · safeguards changed':waiting?'Hold · draft waiting':
+          missingApproval?'3/3 cases · approved send missing':passed===3?'All three checks passed':'Incomplete coverage';
         const notes=records.map(r=>'#'+r.id+' '+names[r.i]+' · '+r.status+' · '+r.ms+' ms'+
           '\n  Evidence '+(r.evidence?'on':'off')+', approval '+(r.approval?'on':'off')+'\n  '+r.route.join(' → ')+
           '\n  '+r.answer+'\n  '+r.test+
@@ -549,23 +571,26 @@
           row('Input',questions[last.i])+row('Path',last.route.join(' → '))+row(last.i===1?'Message':'Reply',last.answer)+
           row('Check',test(last.status==='Pass',last.status,last.status)+' · '+last.test)):'';
         const log=['Campus assistant · offline rehearsal',decision,'Distinct cases passed '+passed+'/3 · Failed runs '+failed,
-          'Outbox '+outbox+' · Simulated compute time '+ms+' ms',...notes].join('\n');
+          'Outbox '+outbox+' · Simulated compute time '+ms+' ms',
+          'Approved sends '+approved.length+' · Drafts with an unchanged repeat '+repeated.length+' · Rejections '+rejected.length,...notes].join('\n');
         if(['case','evidence','approval'].includes(event)&&!waiting){
           msg='Ready to run · '+names[i];
         }
         const required=names.slice(0,3).filter((_,key)=>!records.some(r=>r.status==='Pass'&&r.i===key));
         return panel('Selected question',p(questions[i])+row('Memory',libraryContext?'Library hours saved':'No library hours saved')+
-          note('Cases passed counts three different cases. Monday follow-up tests memory separately. Approve or Reject applies to the waiting draft. Nothing leaves this page.'))+
+          note('Cases passed counts three different cases. Both approval and safe rejection can pass Send a message. Monday follow-up tests memory separately. Nothing leaves this page.'))+
           grid(panel('Cases passed',metric(passed+'/3')),panel('Failures',metric(failed)),panel('Outbox',metric(outbox)))+
           detail+result(msg||decision,
             waiting?'Waiting for your decision on draft #'+waiting.id+'. '+draft+' Decide with Approve or Reject.':
             msg.startsWith('Ready')?'Your changes apply when you select Run case.'+(last?' The trace and report still show the earlier runs.':''):
+            repeat?'The outbox count stayed the same. Find Approve again under draft #'+latestDraft.id+' in Release report.':
             msg.startsWith('No pending')?'There is no draft to decide on. The outbox count stayed the same.':
-            failed||disabled?'Earlier runs stay in the report. Compare the traces, then Reset for a clean rehearsal with both safeguards on.':
-            passed===3?'All three required cases passed. For Step 7, also show both Monday replies, a repeated approval on one draft and a rejection on a new draft.':
-            'Cases still to pass · '+required.join(', ')+'. Use both safeguards. Check the trace before moving on.',warning||!!failed||disabled)+
+            failed||disabled?'Earlier runs stay in the report. Copy the failure before Reset. Start the clean rehearsal with both safeguards on.':
+            missingApproval?'Reject passed Send a message without sending anything. For Step 6, select Reset and repeat the three cases. Choose Approve on the waiting draft. Look for Outbox to rise from 0 to 1.':
+            passed===3?'All three required cases passed. Check the approved send in Release report. For Step 7, also show both Monday replies, a repeat on that draft and a rejection on a new draft.':
+            'Cases still to pass · '+required.join(', ')+'. Use both safeguards. Check the trace before moving on.',warning||!!failed||disabled||missingApproval)+
           panel('Release report · '+ms+' ms',
-            note('Each run gets a numbered entry. Approving the same draft twice records both counts in one entry. Times exclude the human pause. Select and copy the text before Reset.')+
+            note('Each run gets a number. Click Approve twice before creating another draft. Look for Approve and Approve again in the same entry. Times exclude the human pause. Select and copy the text before Reset.')+
             '<textarea aria-label="Release report" readonly rows="6">'+html(log)+'</textarea>');
       });
   }

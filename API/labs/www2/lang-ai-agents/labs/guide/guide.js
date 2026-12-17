@@ -68,6 +68,7 @@ function go(oldPage){
   const browser=shared||mode==='browser';
   chooser.textContent='Choose your path for Step '+destination;
   first('[data-resume]').hidden=destination===2;
+  first('[data-resume-label]').textContent='resume Step '+destination;
   for(const a of pickerLinks)a.href='#'+a.dataset.choice+'-'+destination;
   for(const a of all('[data-change]'))a.href=pickHash(step);
   const start=mode?'#'+mode+'-1':'#start';

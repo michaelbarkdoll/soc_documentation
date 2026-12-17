@@ -33,6 +33,7 @@
 #sim button:hover {background:#fcebf1}
 #sim button.primary,#sim button[aria-pressed=true] {background:var(--sim-red); color:#fff}
 #sim button.primary:hover,#sim button[aria-pressed=true]:hover {background:var(--sim-deep)}
+#sim .sm-actions button:disabled {color:var(--sim-mute); background:#e4edf5; border-color:#8596aa; cursor:default}
 #sim :focus-visible {outline:3px solid #005d93; outline-offset:3px; box-shadow:0 0 0 3px white}
 #sim label {display:block; font-weight:650; margin:0}
 #sim label select {font-weight:400; margin-top:.18rem}
