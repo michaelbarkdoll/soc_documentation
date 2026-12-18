@@ -47,7 +47,7 @@
   "Each change runs the example again. Follow one question through every attempt. A fallback explains a failure to the student. Only an answer counts as success.",
   "Check the same 20 questions on both versions. A canary sends a small share of traffic to the proposed version. Promotion switches all traffic.",
   "The reference and the incident differ in both version and arrivals. Change one setting at a time. Queue p95 is the 19th of 20 waits sorted shortest to longest. The original alarms flag waits above 50 ms at p95 or fewer than 19 correct replies.",
-  "Choose a workload seed before starting. The Rehearsal report keeps the startup checks and the first wrong reply before and after rollback. Save it after shutdown, before Reset."
+  "Follow the numbered steps. The simulator keeps your progress as you move between them. Copy the Rehearsal report after shutdown. Reset or reloading clears this run."
 ];
   function result(title, detail, warning=false) {
     return '<div class="sm-result'+(warning?' sm-warn':'')+'">'+heading(title)+p(detail)+'</div>';
@@ -91,6 +91,7 @@
         root.querySelector('[role=status]').textContent='Experiment reset.';
       } else refresh(key);
     };
+    if(n===9) updateCapstoneStep=()=>refresh('step');
     refresh('init');
   }
 
@@ -739,7 +740,7 @@
           panel('First five traces · time from arrival',legend('Queue','Inference')+first.map(x=>track(id(x.i,'L'),
             x.wait+' + 35 = '+x.total+' ms',stacked([['queue',x.wait],['',35]],175))).join(''))+
           sample(current,event)+
-          panel('Response checklist',list(['Record the seed, release and time window.','Compare the same questions on v1 and v2.','Repeat with the same arrival pattern and more workers.','Verify both alarms against their original limits.']))+
+          panel('Response checklist',list(['Record the seed, release and arrival pattern. Here the window is one trial of 20 requests. In a real incident, also record the start and end times.','Compare the same questions on v1 and v2.','Repeat with the same arrival pattern and more workers.','Verify both alarms against their original limits.']))+
           report('Incident report',['Browser simulation · seed '+seed,'Initial incident · '+receipt(start),
             'Initial failed IDs · '+failedIDs(start),...traceLines('First failure',start,before),
             'Current · '+receipt(current),...traceLines('Same request now',current,before),
@@ -749,6 +750,17 @@
       });
   }
 
+  // The guide moves the same simulator between articles. Refresh the advice, never the trial.
+  const capstonePage=()=>Number(root.closest('article[data-page]')?.dataset.page)||0;
+  let updateCapstoneStep;
+  if(n===9){
+    let page=capstonePage();
+    addEventListener('hashchange',()=>{
+      if(page===capstonePage())return;
+      page=capstonePage();
+      updateCapstoneStep();
+    });
+  }
   function capstone(){
     const stages=['Stopped','Ready','Baseline','Incident','Rolled back','Capacity added','Verified','Shutdown'];
     let stage=0,rows=[],comparison=null,errors=[],verified=false;
@@ -757,24 +769,12 @@
       action('rollback','Roll back')+action('capacity','Add capacity')+action('verify','Verify recovery')+
       action('stop','Stop service')+next(),event=>{
         const seed=choose('seed');
-        const plan=[
-          'Choose your Workload seed, then select Start service. If you opened a later step, run the earlier stages here first.',
-          'Both probes passed. Select Run baseline to measure v1.',
-          'Select Introduce fault to compare v2 on the same schedule and then add a rush.',
-          'Find the first failed ID under Same workload. Record its predicted topic, answer directory, expected and actual replies before Roll back.',
-          'Check the same request again. Did the predicted topic or the reply change? Select Verify recovery with two workers.',
-          'The service has four workers. Select Verify recovery to retest the original burst.',
-          'Quality, capacity and error checks passed. Choose Stop service, then copy the Rehearsal report.',
-          'The service is offline. Copy your Rehearsal report before choosing Reset to begin another run.'
-        ];
+        const page=capstonePage();
         let problem='';
         const record=(name,version,rush,workers)=>rows.push({name,t:trial(seed,version,rush,workers)});
         const allowed={start:[0],baseline:[1],failure:[2],rollback:[3],capacity:[4],verify:[4,5],stop:[1,2,3,4,5,6]};
-        if(errors.length)plan[4]='The first check failed. Select Add capacity, then Verify recovery again.';
-        // A direct link restores the lesson step, while the service starts at stage zero.
         if(allowed[event]&&!allowed[event].includes(stage)){
-          problem=stage?'The current stage is '+stages[stage]+'. '+plan[stage]:
-            'No trial is running. Choose your Workload seed, then Start service, Run baseline and Introduce fault to reach Incident.';
+          problem=stage?'The current stage is '+stages[stage]+'. ':'No trial is running. ';
         }else if(event==='start')stage=1;
         else if(event==='baseline'){stage=2;record('Baseline','v1',false,2);}
         else if(event==='failure'){
@@ -785,7 +785,7 @@
         }else if(event==='rollback'){stage=4;record('Rollback','v1',true,2);}
         else if(event==='capacity'){
           if(!errors.length){
-            problem='First select Verify recovery with two workers. Save the failed result under Early check in the report, then select Add capacity.';
+            problem='First select Verify recovery with two workers in Step 5. ';
           }else{
             stage=5;
             record('More capacity','v1',true,4);
@@ -795,15 +795,59 @@
           const sameAnswers=retest.rows.every((r,i)=>r.k===rows[0].t.rows[i].k&&r.reply===rows[0].t.rows[i].reply);
           if(!retest.flags.length&&sameAnswers&&retest.n===20)stage=6;
           else {
-            problem='Queue p95 is '+retest.queue95+' ms. The original limit is 50 ms. Save this warning, then select Add capacity and Verify recovery again.';
-            if(!errors.includes(problem))errors.push(problem);
+            const warning='Queue p95 is '+retest.queue95+' ms. The original limit is 50 ms.';
+            if(!errors.includes(warning))errors.push(warning);
+            problem=warning+' ';
           }
         }else if(event==='stop')stage=7;
-        const nextKey=['start','baseline','failure','rollback',errors.length?'capacity':'verify','verify','stop',null][stage];
+        if(stage===6)verified=true;
+        const nextStep=[1,2,3,4,5,5,6,7][stage];
+        const pause=page && (page<nextStep || (page===7 && (stage>=2 || (!stage && seed!=='77'))));
+        const nextKey=pause?null:['start','baseline','failure','rollback',errors.length?'capacity':'verify','verify','stop',null][stage];
+        // Stop at each lesson boundary, including when returning with a run already in progress.
+        let guidance=[
+          'Choose the seed for this run, then select Start service.',
+          'Both probes passed. Select Run baseline once.',
+          'Check your baseline figures. Select Introduce fault once.',
+          'Save the first failed ID, topic, directory, replies and times. Then select Roll back.',
+          errors.length?'Save Early check from the report. Select Add capacity.':'Check the repaired reply. Select Verify recovery with two workers.',
+          'The service has four workers. Select Verify recovery again.',
+          'Review Four stages, then select Stop service once.',
+          verified?'Both probes are offline. Save the complete Rehearsal report for seed '+seed+'. Continue to Step 7.':
+            'Shutdown came before verification. Save the partial report. Open Step 2, select Reset, choose seed '+seed+' and repeat Steps 2–6.'
+        ][stage];
+        if(page===7 && stage===0 && seed==='42'){
+          guidance='If you saved both reports, go to the Capstone brief. For the second run, set Workload seed to 77. If the first report is missing, use the instructions above.';
+        }else if(page===7 && stage===0){
+          guidance='Seed 77 is selected. Select Start service for the second run.';
+        }else if(page===7 && stage===1){
+          guidance='Both probes passed. Select Run baseline, then open Step 3 without resetting.';
+        }else if(page===7 && stage<7){
+          guidance='Keep this run. Open Step '+nextStep+' in the step list to continue. On a small screen, open Show steps first.';
+        }else if(page===7 && verified){
+          guidance='Keep the report for seed '+seed+'. If you saved both reports, go to the Capstone brief. Otherwise follow the instructions above for the missing seed.';
+        }else if(verified && stage===7 && page && page<6){
+          guidance='Shutdown is complete. The report still contains the earlier results. Open Step 6 to save it without restarting.';
+        }else if(page && page<nextStep && stage<7){
+          guidance=[
+            '',
+            'Record the model and both probes. Continue to Step 2 for the baseline.',
+            'Save the Baseline row from the Rehearsal report. Continue to Step 3 with this run.',
+            'Record both alarms and the first failed ID. Open Step 4 before rolling back.',
+            'Compare Before rollback and After rollback in the report. Open Step 5 for the recovery checks.',
+            'Capacity is already added. Open Step 5 for the final check.',
+            'Record the final result and both p95 times. Keep the service running for Step 6.'
+          ][stage];
+          if(page<nextStep-1 || (stage===4 && errors.length)){
+            guidance='This run is ahead of the lesson. Use the Rehearsal report for earlier results. Continue at Step '+nextStep+' without resetting.';
+          }
+        }else if(!stage && page>=3){
+          guidance='Use “Opened this step with the service offline?” above to restore the trial. Choose the seed for this run before starting.';
+        }
+        if(event==='capacity' && stage===4 && !errors.length)guidance='Save the result under Early check before adding capacity.';
         for(const button of root.querySelectorAll('.sm-actions button'))button.classList.toggle('primary',button.dataset.do===nextKey);
         input('seed').disabled=stage!==0;
         const current=rows.at(-1)?.t, alive=stage>0&&stage<7;
-        if(stage===6)verified=true;
         const flags=current?.flags||[],version=alive?(current?.version||'v1'):'Offline';
         const firstFailure=comparison?.rows.findIndex(r=>!r.correct);
         const verification=verified?'Yes':stage===7?'Incomplete':stage===5?'Final check pending':
@@ -824,7 +868,7 @@
         const incomplete=stage===7&&!verified;
         const reminder=incomplete?'Recovery was not verified. Keep the incident open. ':'';
         return result(problem?'Check the next action':stages[stage]+' · '+version,
-            problem||reminder+plan[stage],!!problem||!!flags.length&&alive||incomplete)+
+            problem+reminder+guidance,!!problem||!!flags.length&&alive||incomplete)+
           strip(['Running model',version],['/health',alive?'200':'Offline'],['/ready',alive?'200':'Offline'],['Workers',alive?(current?.workers||2):0])+
           (stage===7?saved:'')+
           (current?panel('Last trial · '+rows.at(-1).name,row('Alarms',flags.join(' + ')||'None')+

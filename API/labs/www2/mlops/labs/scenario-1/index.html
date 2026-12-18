@@ -4,7 +4,7 @@
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Serve a model · SIU MLOps Labs</title>
 <link rel="stylesheet" href="../guide/site.css?v=dedd5a2b7b">
-<script defer src="../guide/guide.js?v=2c7ad73d0c"></script><link rel="stylesheet" href="../guide/sim.css?v=a2d0c1a5f0"><script src="../guide/sim.js?v=337836e192" defer></script></head>
+<script defer src="../guide/guide.js?v=2c7ad73d0c"></script><link rel="stylesheet" href="../guide/sim.css?v=a2d0c1a5f0"><script src="../guide/sim.js?v=8945f2ff8a" defer></script></head>
 <body id="top"><a class="skip" href="#main">Skip to lesson</a>
 <header><div class="banner"><b>SIU</b><span>School of Computing</span><a href="../">MLOps Labs</a></div></header>
 <nav class="trail" aria-label="Breadcrumb"><ol><li><a href="https://www2.cs.siu.edu/~mbarkdoll/ai-labs/"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 9.1 10 1l9 8.1-1.6 1.8L16 9.6V18h-4.4v-5.2H8.4V18H4V9.6l-1.4 1.3Z"/></svg><span>All lab series</span></a></li><li><a href="../"><span>MLOps series home</span></a></li><li><a href="#start">Scenario 1</a></li><li id="current" aria-current="page">Time the first answer</li></ol></nav>
@@ -87,7 +87,8 @@ python3.12 --version</code></pre>
 <li><strong>Warm group</strong> measures 600 predictions with the same loaded classifier. The six questions in <code>workload.json</code> repeat 100 times. A seed is a starting value for a shuffle. Reusing seed 42 gives the same question order each run.</li>
 <li><strong>Mean</strong> is <code>warm group</code> divided by 600. It estimates the time for one warm answer across that mix of questions.</li>
 </ul>
-<p>For your comparison, record <code>Cold total</code> and <code>mean</code> in milliseconds. Keep <code>warm group</code> separately to calculate predictions per second in Step 4. These local times exclude the queue and HTTP. Repeating six questions improves timing precision but tells us little about unfamiliar questions.</p>
+<p>Record <code>Cold total</code> and <code>mean</code> in milliseconds. Save this run’s <code>warm group</code> and <code>Reported warm rate</code> together and label them <strong>Before the edit</strong>. You’ll fix the rate in Step 4 and check it with fresh measurements in Step 5.</p>
+<p>These local times exclude the queue and HTTP. Repeating six questions improves timing precision but tells us little about unfamiliar questions.</p>
 <details><summary>Stuck? Check the folder, installation or request</summary>
     <h3>Python cannot open lab.py</h3>
     <p>You may be inside a ZIP or one level above the project. Return to Step 2 and open a terminal in the folder where you see both lab.py and requirements.txt. Check the filename if your editor added .txt.</p>
@@ -214,7 +215,7 @@ if __name__ == &quot;__main__&quot;:
 <pre><code class="language-python">def warm_rate(count, warm_ms, load_ms):
     return 1000 * count / warm_ms
 </code></pre>
-<p>Ten divided by 0.2 gives 50 calls per second. The factor of 1,000 converts the millisecond interval to seconds. The <code>Reported warm rate</code> from Step 2 still includes loading. In Step 5, calculate <code>(1,000 × 600) ÷ warm group</code> using milliseconds. Compare with <code>Reported warm rate</code> from that same run. Allow for rounding.</p>
+<p>Ten divided by 0.2 gives 50 calls per second. The factor of 1,000 converts the millisecond interval to seconds. The starter included loading in the time it used for <code>Reported warm rate</code>. Your edit uses only the time spent on warm calls.</p>
 <details><summary>Compare the complete reference after trying your edit</summary><pre data-label="solution.py"><code>&quot;&quot;&quot;Worked example | Measure warm throughput separately from loading.&quot;&quot;&quot;
 import argparse
 from bench import cpu_trial
@@ -244,6 +245,7 @@ python lab.py
 python lab.py --version v2
 </code></pre>
 <p>Look for <code>PASS</code>. The checker uses fixed numbers because real clocks vary. If it fails, check your units and make sure you left load time out of the denominator. Run <code>python check_project.py --solution</code> to check the supplied reference.</p>
+<p>For each new run, divide 600,000 (600 predictions × 1,000) by that run’s <code>warm group</code> time in milliseconds. Compare the result with <code>Reported warm rate</code> from the <strong>same run</strong>. The times change with each run, and rounding can cause a small difference.</p>
 <p>Compare the topic and answer in both runs. Expect v1 to pass 600 of 600 and v2 to pass 500. Both classify the first question as <code>library</code>. Why did the reply change?</p>
 <p>Open <code>workload.json</code> and find <code>R01</code>. Its answer gives the original 4 pm closing time. Now find <code>versions</code> in <code>model.json</code>. The empty braces <code>{}</code> for v1 mean “keep the original answers.” The v2 entry replaces just the library answer with 8 pm. That question appears 100 times in the warm group, explaining all 100 errors. This is a <strong>regression</strong>, a behavior that got worse after a change.</p>
 <details><summary>Stuck? Check the folder, installation or request</summary>
