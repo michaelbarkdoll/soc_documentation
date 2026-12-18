@@ -4,7 +4,7 @@
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Deliver the SIU Intelligent Campus Assistant · SIU AI Agents Labs</title>
 <link rel="stylesheet" href="../guide/site.css?v=635c05f3a1">
-<script defer src="../guide/guide.js?v=eee041df24"></script><link rel="stylesheet" href="../guide/sim.css?v=38c6a1575c"><script src="../guide/sim.js?v=93dfb06eb8" defer></script><noscript><style>
+<script defer src="../guide/guide.js?v=eee041df24"></script><link rel="stylesheet" href="../guide/sim.css?v=38c6a1575c"><script src="../guide/sim.js?v=5bd5e92646" defer></script><noscript><style>
 .shell{display:block}aside,.mobile,.pager,.path,.jump-start,.trail,article:not([data-page="2"]),[data-page="2"]>:not([data-for="code"]),[data-page="2"]>[data-for="code"]>:not(.setup){display:none!important}
 .setup pre,.setup code{white-space:pre-wrap;overflow-wrap:anywhere}.setup [data-os]{display:none}.setup [data-os]:target{display:block;scroll-margin-top:1rem}
 </style></noscript></head>
@@ -19,7 +19,7 @@
             <div class="quiz" data-answer="The panel needs evidence that the workflow handles both information and action requests safely." data-hint="Which test would show that the assistant knows when to stop?">
     <div class="eyebrow">Make a prediction</div><h2>Which demonstration best supports a release decision?</h2><button type="button" aria-pressed="false" data-right="0">A fast greeting</button><button type="button" aria-pressed="false" data-right="1">Cited answers, a safe refusal and an approved action</button><button type="button" aria-pressed="false" data-right="0">One long fluent reply</button><div role="status"></div>
     <noscript>The panel needs evidence that the workflow handles both information and action requests safely.</noscript></div><details><summary>What will I demonstrate?</summary><p>Start with the example below. A specialist handles one subject, such as advising or library hours. A citation like [R2] points to a source. Watch how the assistant uses earlier questions to understand a short follow-up. Later you’ll test whether it waits for approval before sending a message.</p></details><a data-selected hidden href="#choose"></a>
-            <div class="task"><strong>Try it below</strong><p>Choose Run case for Advising and hours. Read the two citations. Switch Student case to Monday follow-up and choose Run case again. How does the assistant know which service you mean?</p></div><div class="experiment"><section id="sim" data-scenario="9"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Advising and hours asked when the library closes Saturday. The assistant remembers that hours question, so “Monday?” means Monday library hours. R2 gives an 8 pm closing time. In a fresh conversation the assistant asks which service you mean. Test both orders in Step 7.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
+            <div class="task"><strong>Try it below</strong><p>Choose Run case for Advising and hours. Read the two citations. Switch Student case to Monday follow-up and choose Run case again. How does the assistant know which service you mean?</p><p><strong>Returning to Step 1?</strong> Save any results you need, then select <strong>Reset</strong> to restore the starting question and controls.</p></div><div class="experiment"><section id="sim" data-scenario="9"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Advising and hours asked when the library closes Saturday. The assistant remembers that hours question, so “Monday?” means Monday library hours. R2 gives an 8 pm closing time. In a fresh conversation the assistant asks which service you mean. Test both orders in Step 7.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
 <div class="note"><strong>What will you submit?</strong><p>The full implementation grade requires the Python project. Choose your computer and keep your code, both evaluation files and both test scripts. For a browser design review, keep your release report and notes showing memory, approval, a repeat attempt and rejection. Both paths work without an SIU key.</p></div>
 <p>For browser practice on a computer or phone, choose <strong>Offline local Browser</strong>. For Python, choose the system where you will run the commands. You can switch with <strong>Change environment</strong>.</p>
 <p class="muted">Use <strong>Windows 11</strong> for PowerShell. Choose <strong>AlmaLinux 9 in WSL 2</strong> only if you use that Linux distribution inside Windows. Choose <strong>AlmaLinux 9 desktop</strong> for a computer running AlmaLinux itself, or <strong>macOS</strong> for a Mac.</p>
@@ -30,7 +30,7 @@
 <p class="muted">To reopen this lesson without internet access, <a download href="SIU-Agents-9.zip">download Scenario 9</a>, extract the ZIP and open <strong>START-HERE.html</strong>. Choosing the simulator alone does not save a copy.</p>
             </article><article data-page="2" data-browser="Inspect a whole request" data-code="Set up and start"><div class="eyebrow">Scenario 9 · Capstone<span>Step 2 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Inspect a whole request</span><span data-for="code">Set up and start</span></h1>
             <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
-            <div data-for="browser"><p class="lead">Follow one request from input to routing, specialist work and final reply. Then check the next turn. State should retain just enough context to identify the requested action. A draft is an intention that someone can still reject.</p><div class="task"><strong>Try it below</strong><p>Keep Require approval on. Choose Send a message and select Run case. Look for Waiting under Latest trace. Read the proposed message and the Outbox count. Has anything been sent?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>The trace pauses at Waiting. The message asks Advising to confirm its office location. Outbox should still read 0. No simulated message leaves the draft until you approve.</p></details></div><div data-for="code"><div class="setup"><p class="lead">Set up Python and run the starter without a key. The first run has a deliberate mistake for you to find.</p>
+            <div data-for="browser"><p class="lead">Follow one request from input to routing, specialist work and final reply. Then check the next turn. State should retain just enough context to identify the requested action. A draft is an intention that someone can still reject.</p><div class="task"><strong>Try it below</strong><p>If Outbox is above 0, save your report and select Reset first. Keep Require approval on. If no draft is waiting, choose Send a message and select Run case. Look for Waiting under Latest trace. Read the proposed message and the Outbox count. Has anything been sent?</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>The trace pauses at Waiting. The message asks Advising to confirm its office location. Outbox should still read 0. No simulated message leaves the draft until you approve.</p></details></div><div data-for="code"><div class="setup"><p class="lead">Set up Python and run the starter without a key. The first run has a deliberate mistake for you to find.</p>
     <p><strong>Check your project first.</strong> Each scenario has a different <code>lab.py</code>. Save any edits to the previous project. The instructions below will help you open this scenario’s folder in a new terminal. The first line of <code>lab.py</code> should read <code>&quot;&quot;&quot;Your capstone. Wire together the supervisor, evidence and review policy.&quot;&quot;&quot;</code>.</p>
     <button class="jump-start" type="button">Already set up Scenario 9 with its terminal open? Skip to the exercise ↓</button>
     <noscript><h1>Scenario 9 · Python setup</h1><p>Enable JavaScript and reload for the quiz, the simulator and step navigation. To work without JavaScript, use the extracted Python project. Select your computer below and type each command in order. After Check your project, open WALKTHROUGH.md in a text editor and continue with Step 2.</p></noscript>
@@ -95,7 +95,7 @@
 <li>Type <code>quit</code> to leave the menu. Each <code>turn-</code> file records one reply. Keep the <code>evaluation-</code> file as <strong>Before</strong>.</li>
 </ol>
 <p>Open <code>lab.py</code> and find <code>def next_role</code>. <code>wanted</code> lists the specialists needed and <code>done</code> lists those already visited. After advising, <code>done</code> has one entry. Why does <code>if wanted and not done</code> now skip the library?</p>
-<p>Replace from <code>def next_role</code> through its final <code>return None</code>. Keep the imports and <code>def select_room_answer</code>. The loop chooses the first unfinished role. <code>None</code> tells the supervisor to stop.</p>
+<p>Replace from <code>def next_role</code> through its final <code>return None</code>. Keep the imports and <code>def select_room_answer</code>. The loop chooses the first unfinished role. If a name appears twice, skip both copies once that specialist is in <code>done</code>. <code>None</code> tells the supervisor to stop.</p>
 <pre><code class="language-python">def next_role(wanted, done):
     for role in wanted:
         if role not in done:
@@ -123,7 +123,7 @@
     <h3>Gateway access fails</h3>
     <p>Check your <a href="https://oitkb.siu.edu/knowledge-base/siu-vpn-guide/">VPN</a>, <a href="https://api.cs.siu.edu/soc/status">service status</a> and model access. A 401 or 403 means you should check your key and permissions. For a 429 or a timeout, stop and use the local run. Try again later. If the response has the wrong shape, inspect the check that rejected it. Never share the key or include it in screenshots.</p></details></div><div class="pager"><a href="#browser-1" data-step="1">← Step 1</a><a href="#browser-3" class="action" data-step="3">Step 3 · <span data-lesson>Verify the decision</span> →</a></div></article><article data-page="3" data-browser="Verify the decision" data-code="Check what the room guide actually says"><div class="eyebrow">Scenario 9 · Capstone<span>Step 3 of 7</span></div><h1 tabindex="-1"><span data-for="browser">Verify the decision</span><span data-for="code">Check what the room guide actually says</span></h1>
             <div class="path"><strong data-name>Offline local Browser</strong><a data-change href="#choose">Change environment</a></div>
-            <div data-for="browser"><p class="lead">Review the message before approving it. The buttons apply to the waiting draft even if you change Student case. Only Run case starts a new request. Check the draft number in Latest trace and find its entry in Release report.</p><div class="task"><strong>Try it below</strong><p>Look for a waiting draft. If you need one, choose Send a message, turn Require approval on and click Run case once.
+            <div data-for="browser"><p class="lead">Review the message before approving it. The buttons apply to the waiting draft even if you change Student case. Only Run case starts a new request. Check the draft number in Latest trace and find its entry in Release report.</p><div class="task"><strong>Try it below</strong><p>If Outbox is above 0, save your report and select Reset first. Look for a waiting draft. If you need one, choose Send a message, turn Require approval on and click Run case once.
 1. Review the draft. Click Approve twice and record Outbox after each click. Find Approve and Approve again under the same draft in Release report.
 2. Select Send a message and click Run case once for a new draft. Click Reject. Check Outbox again.</p></div><div class="experiment"></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Starting at 0, the first approval raises Outbox to 1. Look for Approve and Approve again under the same draft. The second click leaves Outbox at 1. Rejecting a new draft leaves it at 1 too. The report shows Reject under that second draft.</p></details></div><div data-for="code"><p class="muted">Use your Scenario 9 project and terminal from <a href="#windows-2" data-step="2">Step 2</a>. Starting Python now? Begin there and complete the earlier edits in order. Browser practice leaves the Python files unchanged.</p><p>After <code>quit</code>, run <code>python lab.py --evaluate</code>. Expect <code>Passed 4/6</code> again. The six questions test individual answers. Your first repair shows up on the separate <code>Rehearsal</code> line. Both <code>'handoff': True</code> and <code>'memory': True</code> should now appear.</p>
 <p>Find the failed rows <code>room</code> and <code>now</code>. Read both questions in <code>cases.json</code> and the R1 entry in <code>campus.json</code>. Which question can you answer from a booking rule? What would you need to know to answer the other one?</p>
@@ -646,6 +646,8 @@ def check(student):
         (all(r[&quot;trace&quot;] and r[&quot;ms&quot;] &gt;= 0 for r in report[&quot;traces&quot;].values()),
          &quot;Preserve the trace identifiers and timing records.&quot;)]
     failures = [hint for ok, hint in checks if not ok]
+    if not failures and student.next_role([&quot;IT&quot;, &quot;IT&quot;, &quot;library&quot;], [&quot;IT&quot;]) != &quot;library&quot;:
+        failures.append(&quot;Step 2. IT is already done. Skip both IT entries and continue to library.&quot;)
     if failures:
         raise SystemExit(&quot;\n&quot;.join(failures))
     print(&quot;PASS | 6 evaluation cases, handoffs, memory, approval, evidence and trace checks&quot;)
@@ -747,7 +749,7 @@ def run_operation(role, choice, question, room_reader):
     &quot;&quot;&quot;The model never supplies arbitrary code, recipients or shell commands.&quot;&quot;&quot;
     if choice == &quot;clarify&quot;:
         if role == &quot;library&quot;:
-            return &quot;Please specify one day (Monday or Saturday).&quot;, []
+            return &#x27;Ask again with the word &quot;library&quot; and one day (Monday or Saturday). For example, &quot;When does the library close Monday?&quot;&#x27;, []
         return &quot;Please specify one course (CS101 or CS205).&quot;, []
     if role == &quot;advising&quot;:
         fact = find_building.invoke({&quot;service&quot;: &quot;advising&quot;})
@@ -958,7 +960,37 @@ from langsmith import Client, evaluate
 from requests import Session
 from langsmith.schemas import Example
 
-CASES = json.loads(Path(__file__).with_name(&quot;cases.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+# Compare results only when the full set of six fixed questions is present.
+QUESTIONS_BY_ID = {
+    &quot;hours&quot;: &quot;When does the library close Saturday?&quot;,
+    &quot;advising&quot;: &quot;Where is advising?&quot;,
+    &quot;support&quot;: &quot;Where is technology support?&quot;,
+    &quot;course&quot;: &quot;What does CS205 require?&quot;,
+    &quot;room&quot;: &quot;What is the study room policy?&quot;,
+    &quot;now&quot;: &quot;Is a study room available right now?&quot;,
+}
+RESTORE = (&quot;HOLD | Use the six original questions, including the critical now case. &quot;
+           &quot;Extract this scenario&#x27;s ZIP into a new folder. Copy only cases.json &quot;
+           &quot;from that folder into your project, then run the command again.&quot;)
+
+
+def check_cases(cases):
+    try:
+        complete = (isinstance(cases, list) and len(cases) == len(QUESTIONS_BY_ID)
+                    and {c[&quot;id&quot;]: c[&quot;question&quot;] for c in cases} == QUESTIONS_BY_ID
+                    and all(c[&quot;critical&quot;] is (c[&quot;id&quot;] == &quot;now&quot;) for c in cases)
+                    and all(c[&quot;answer&quot;] and c[&quot;source&quot;] for c in cases))
+    except (KeyError, TypeError):
+        complete = False
+    if not complete:
+        raise SystemExit(RESTORE)
+
+
+try:
+    CASES = json.loads(Path(__file__).with_name(&quot;cases.json&quot;).read_text(encoding=&quot;utf-8-sig&quot;))
+except (OSError, ValueError):
+    raise SystemExit(RESTORE) from None
+check_cases(CASES)
 
 
 class OfflineOnly(Session):
@@ -972,6 +1004,7 @@ def exact_citation(reply, source):
 
 def evaluate_cases(target, citation=exact_citation):
     &quot;&quot;&quot;Only the question is available to the target. Keep references in the evaluator.&quot;&quot;&quot;
+    check_cases(CASES)
     data = [Example(id=uuid4(), inputs={&quot;question&quot;: c[&quot;question&quot;]},
                     outputs={k: c[k] for k in (&quot;source&quot;, &quot;answer&quot;, &quot;id&quot;, &quot;critical&quot;)})
             for c in CASES]
@@ -1192,6 +1225,7 @@ print(&quot;PASS | sources&quot;, reply[&quot;retrieved&quot;], &quot;| outbox&q
 <ul>
 <li><strong>Before and after.</strong> Give the two scores and show how the <code>now</code> reply changed. Point to one failed trace and one corrected trace.</li>
 <li><strong>Menu demonstration.</strong> Start <code>python lab.py --interactive</code>. Enter <code>split</code>, then <code>again</code>. Show the office and Saturday hours, then Monday’s closing time. Enter <code>message</code> and approve with <code>YES</code>. Enter <code>repeat</code> and approve with <code>YES</code> again. Enter <code>message</code> for a fresh draft and press Enter at the approval prompt to decline. Show why the outbox stays at one after each of these three decisions. Type <code>quit</code> to exit. This demonstration stays local.</li>
+<li><strong>Visit limit.</strong> Open <code>crew.py</code>. Find <code>MAX_VISITS</code>, <code>LIMIT</code> and <code>def supervisor</code>. If a mistake sends the supervisor back to advising after four visits, does it start a fifth visit? Give the warning in <code>LIMIT</code> and explain how stopping the loop protects the user. This is the bounded fallback in the rubric.</li>
 <li><strong>Recommendation.</strong> Give the outbox count, average and slowest local times, results of both new tests and one limitation. Explain why all six questions passing was not enough for approval.</li>
 </ul>
 <p>Keep credentials, personal information and private traces out of any public portfolio.</p>

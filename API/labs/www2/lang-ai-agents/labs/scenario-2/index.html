@@ -4,7 +4,7 @@
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Give your AI assistant tools · SIU AI Agents Labs</title>
 <link rel="stylesheet" href="../guide/site.css?v=635c05f3a1">
-<script defer src="../guide/guide.js?v=eee041df24"></script><link rel="stylesheet" href="../guide/sim.css?v=38c6a1575c"><script src="../guide/sim.js?v=93dfb06eb8" defer></script><noscript><style>
+<script defer src="../guide/guide.js?v=eee041df24"></script><link rel="stylesheet" href="../guide/sim.css?v=38c6a1575c"><script src="../guide/sim.js?v=5bd5e92646" defer></script><noscript><style>
 .shell{display:block}aside,.mobile,.pager,.path,.jump-start,.trail,article:not([data-page="2"]),[data-page="2"]>:not([data-for="code"]),[data-page="2"]>[data-for="code"]>:not(.setup){display:none!important}
 .setup pre,.setup code{white-space:pre-wrap;overflow-wrap:anywhere}.setup [data-os]{display:none}.setup [data-os]:target{display:block;scroll-margin-top:1rem}
 </style></noscript></head>
@@ -19,7 +19,7 @@
             <div class="quiz" data-answer="A proposed call is a request to look something up. Only the returned record tells you the prerequisite." data-hint="A proposal has not run yet.">
     <div class="eyebrow">Make a prediction</div><h2>What evidence establishes the prerequisite?</h2><button type="button" aria-pressed="false" data-right="0">A confident sentence</button><button type="button" aria-pressed="false" data-right="0">A proposed tool name</button><button type="button" aria-pressed="false" data-right="1">The catalog result for CS205</button><div role="status"></div>
     <noscript>A proposed call is a request to look something up. Only the returned record tells you the prerequisite.</noscript></div><details><summary>What is a tool call?</summary><p>It is a request to run a function with particular inputs. In course_info(code=&quot;CS205&quot;), course_info is the function name and CS205 is the course to look up. Your code decides whether to run it.</p></details><a data-selected hidden href="#choose"></a>
-            <div class="task"><strong>Try it below</strong><p>Read the CS205 question in Tool proposal. Look at the Python call. Which value in parentheses tells the tool what to look up?</p></div><div class="experiment"><section id="sim" data-scenario="2"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>In course_info(code=&quot;CS205&quot;), code is the input name and &quot;CS205&quot; is its value. The catalog record [C2] says you must take CS101 first. That is the prerequisite returned by the call.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
+            <div class="task"><strong>Try it below</strong><p>Read the CS205 question in Tool proposal. Look at the Python call. Which value in parentheses tells the tool what to look up?</p><p><strong>Returning to Step 1?</strong> Save any results you need, then select <strong>Reset</strong> to restore the starting question and controls.</p></div><div class="experiment"><section id="sim" data-scenario="2"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>In course_info(code=&quot;CS205&quot;), code is the input name and &quot;CS205&quot; is its value. The catalog record [C2] says you must take CS101 first. That is the prerequisite returned by the call.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
 
 <p>For browser practice on a computer or phone, choose <strong>Offline local Browser</strong>. For Python, choose the system where you will run the commands. You can switch with <strong>Change environment</strong>.</p>
 <p class="muted">Use <strong>Windows 11</strong> for PowerShell. Choose <strong>AlmaLinux 9 in WSL 2</strong> only if you use that Linux distribution inside Windows. Choose <strong>AlmaLinux 9 desktop</strong> for a computer running AlmaLinux itself, or <strong>macOS</strong> for a Mac.</p>
@@ -288,6 +288,13 @@ check(execute(fixture(&quot;CS999&quot;), allow) == BLOCKED, &quot;Reject an unk
 check(allow(&quot;course_info&quot;, {&quot;code&quot;: &quot;CS101&quot;}, &quot;CS101&quot;), &quot;Accept CS101 if it was requested&quot;)
 check(not allow(&quot;find_building&quot;, {&quot;code&quot;: &quot;CS205&quot;}, &quot;CS205&quot;), &quot;Reject the wrong tool&quot;)
 check(not allow(&quot;course_info&quot;, {&quot;code&quot;: &quot;CS205&quot;, &quot;day&quot;: &quot;Monday&quot;}, &quot;CS205&quot;), &quot;Reject unexpected keys&quot;)
+if not failures:
+    try:
+        rejects_missing = not allow(&quot;course_info&quot;, {&quot;day&quot;: &quot;Saturday&quot;}, &quot;CS205&quot;)
+    except KeyError:
+        rejects_missing = False
+    if not rejects_missing:
+        check(False, &quot;Step 4. A proposal with only day has no code. Compare the entire dictionary.&quot;)
 check(execute(AIMessage(content=&quot;Ask later&quot;), allow) == BLOCKED, &quot;No tool means no action&quot;)
 
 if failures:

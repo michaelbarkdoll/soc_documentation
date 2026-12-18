@@ -4,7 +4,7 @@
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Coordinate a team of specialists · SIU AI Agents Labs</title>
 <link rel="stylesheet" href="../guide/site.css?v=635c05f3a1">
-<script defer src="../guide/guide.js?v=eee041df24"></script><link rel="stylesheet" href="../guide/sim.css?v=38c6a1575c"><script src="../guide/sim.js?v=93dfb06eb8" defer></script><noscript><style>
+<script defer src="../guide/guide.js?v=eee041df24"></script><link rel="stylesheet" href="../guide/sim.css?v=38c6a1575c"><script src="../guide/sim.js?v=5bd5e92646" defer></script><noscript><style>
 .shell{display:block}aside,.mobile,.pager,.path,.jump-start,.trail,article:not([data-page="2"]),[data-page="2"]>:not([data-for="code"]),[data-page="2"]>[data-for="code"]>:not(.setup){display:none!important}
 .setup pre,.setup code{white-space:pre-wrap;overflow-wrap:anywhere}.setup [data-os]{display:none}.setup [data-os]:target{display:block;scroll-margin-top:1rem}
 </style></noscript></head>
@@ -19,7 +19,7 @@
             <div class="quiz" data-answer="Finishing one task is progress. The second question still needs its own evidence." data-hint="Count the questions that are still unanswered.">
     <div class="eyebrow">Make a prediction</div><h2>When can the supervisor give a complete answer?</h2><button type="button" aria-pressed="false" data-right="0">After the first specialist replies</button><button type="button" aria-pressed="false" data-right="0">Once the same agent runs twice</button><button type="button" aria-pressed="false" data-right="1">When both parts have evidence</button><div role="status"></div>
     <noscript>Finishing one task is progress. The second question still needs its own evidence.</noscript></div><details><summary>What is a handoff?</summary><p>A supervisor chooses who should handle one part of the question. Sending it to a specialist counts as one handoff. Record what came back and cross that task off the list before choosing again.</p></details><a data-selected hidden href="#choose"></a>
-            <div class="task"><strong>Try it below</strong><p>Read the student request. Predict how many specialists it needs. Choose Next handoff once. Which part is still unfinished?</p></div><div class="experiment"><section id="sim" data-scenario="8"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Advising returned Cedar Hall 102 [A1]. Unfinished still says Saturday hours. You need one more specialist, Library. In Step 2, reset and click Next handoff twice to see both answers.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
+            <div class="task"><strong>Try it below</strong><p>Read the student request. Predict how many specialists it needs. Choose Next handoff once. Which part is still unfinished?</p><p><strong>Returning to Step 1?</strong> Save any results you need, then select <strong>Reset</strong> to restore the starting question and controls.</p></div><div class="experiment"><section id="sim" data-scenario="8"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Advising returned Cedar Hall 102 [A1]. Unfinished still says Saturday hours. You need one more specialist, Library. In Step 2, reset and click Next handoff twice to see both answers.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
 
 <p>For browser practice on a computer or phone, choose <strong>Offline local Browser</strong>. For Python, choose the system where you will run the commands. You can switch with <strong>Change environment</strong>.</p>
 <p class="muted">Use <strong>Windows 11</strong> for PowerShell. Choose <strong>AlmaLinux 9 in WSL 2</strong> only if you use that Linux distribution inside Windows. Choose <strong>AlmaLinux 9 desktop</strong> for a computer running AlmaLinux itself, or <strong>macOS</strong> for a Mac.</p>
@@ -282,6 +282,8 @@ def check(student):
             failures.append(&quot;Ask for help on an unsupported topic.&quot;)
     if student.next_role([&quot;IT&quot;, &quot;IT&quot;], [&quot;IT&quot;]) is not None:
         failures.append(&quot;Return None when no new work remains.&quot;)
+    elif student.next_role([&quot;IT&quot;, &quot;IT&quot;, &quot;library&quot;], [&quot;IT&quot;]) != &quot;library&quot;:
+        failures.append(&quot;Step 4. IT is already done. Skip both IT entries and continue to library.&quot;)
     broken = assemble(lambda wanted, done: &quot;advising&quot;)
     if ask(broken, QUESTIONS[&quot;split&quot;])[&quot;warning&quot;] != LIMIT:
         failures.append(&quot;Keep the visit limit.&quot;)
@@ -389,7 +391,7 @@ def run_operation(role, choice, question, room_reader):
     &quot;&quot;&quot;The model never supplies arbitrary code, recipients or shell commands.&quot;&quot;&quot;
     if choice == &quot;clarify&quot;:
         if role == &quot;library&quot;:
-            return &quot;Please specify one day (Monday or Saturday).&quot;, []
+            return &#x27;Ask again with the word &quot;library&quot; and one day (Monday or Saturday). For example, &quot;When does the library close Monday?&quot;&#x27;, []
         return &quot;Please specify one course (CS101 or CS205).&quot;, []
     if role == &quot;advising&quot;:
         fact = find_building.invoke({&quot;service&quot;: &quot;advising&quot;})
@@ -628,7 +630,7 @@ if __name__ == &quot;__main__&quot;:
             return role
     return None
 </code></pre>
-<p>The loop stops at the first specialist who has yet to take a turn. The final <code>return None</code> lines up with <code>for</code>. If you indent it inside the loop, the search can stop after seeing only the first completed specialist.</p>
+<p>The loop stops at the first specialist who has yet to take a turn. Try tracing the checker’s example on paper. With <code>wanted = [&quot;IT&quot;, &quot;IT&quot;, &quot;library&quot;]</code> and <code>done = [&quot;IT&quot;]</code>, skip both IT entries and choose <code>&quot;library&quot;</code>. The final <code>return None</code> lines up with <code>for</code>. If you indent it inside the loop, the search can stop after seeing only the first completed specialist.</p>
 <p>Save and run <code>python lab.py</code> again. Look for one visit to advising and one to the library. The final reply should read as follows.</p>
 <pre><code class="language-text">[A1] Advising is in Cedar Hall 102. [R2] Library on Saturday: 10 am to 4 pm.
 </code></pre>

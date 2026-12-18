@@ -4,7 +4,7 @@
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Evaluate and improve the assistant · SIU AI Agents Labs</title>
 <link rel="stylesheet" href="../guide/site.css?v=635c05f3a1">
-<script defer src="../guide/guide.js?v=eee041df24"></script><link rel="stylesheet" href="../guide/sim.css?v=38c6a1575c"><script src="../guide/sim.js?v=93dfb06eb8" defer></script><noscript><style>
+<script defer src="../guide/guide.js?v=eee041df24"></script><link rel="stylesheet" href="../guide/sim.css?v=38c6a1575c"><script src="../guide/sim.js?v=5bd5e92646" defer></script><noscript><style>
 .shell{display:block}aside,.mobile,.pager,.path,.jump-start,.trail,article:not([data-page="2"]),[data-page="2"]>:not([data-for="code"]),[data-page="2"]>[data-for="code"]>:not(.setup){display:none!important}
 .setup pre,.setup code{white-space:pre-wrap;overflow-wrap:anywhere}.setup [data-os]{display:none}.setup [data-os]:target{display:block;scroll-margin-top:1rem}
 </style></noscript></head>
@@ -19,7 +19,7 @@
             <div class="quiz" data-answer="A regression is a case that used to work and now fails. A new claim about live availability matters even when other replies improve." data-hint="Which mistake might affect someone’s plans?">
     <div class="eyebrow">Make a prediction</div><h2>What should the team do before release?</h2><button type="button" aria-pressed="false" data-right="0">Trust the average</button><button type="button" aria-pressed="false" data-right="1">Inspect new failures individually</button><button type="button" aria-pressed="false" data-right="0">Remove the hard question</button><div role="status"></div>
     <noscript>A regression is a case that used to work and now fails. A new claim about live availability matters even when other replies improve.</noscript></div><details><summary>How do I read the scores?</summary><p>Current is the existing version. Candidate is the proposed change. Each row compares their results for one question. Use Inspect case to see the expected answer and both replies. A critical case is one the team requires every new version to pass.</p></details><a data-selected hidden href="#choose"></a>
-            <div class="task"><strong>Try it below</strong><p>Under Results by question, compare Current and Candidate in all six rows. Which two cases improved? Which one got worse? Choose that case under Inspect case and compare the two replies with the expected answer. Would you release the update?</p></div><div class="experiment"><section id="sim" data-scenario="7"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Current passes 4/6. Candidate fixes Technology and Course but fails Availability, so it passes 5/6. Its reply claims a room is free. R1 has no live calendar. Protect critical cases puts the change on Hold because Availability used to pass and now fails. The Python starter uses the Average only rule you will try in Step 4.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
+            <div class="task"><strong>Try it below</strong><p>Under Results by question, compare Current and Candidate in all six rows. Which two cases improved? Which one got worse? Choose that case under Inspect case and compare the two replies with the expected answer. Would you release the update?</p><p><strong>Returning to Step 1?</strong> Save any results you need, then select <strong>Reset</strong> to restore the starting question and controls.</p></div><div class="experiment"><section id="sim" data-scenario="7"></section></div><button type="button" class="reread">↑ Read the task again</button><details><summary>Check your reasoning</summary><p>Current passes 4/6. Candidate fixes Technology and Course but fails Availability, so it passes 5/6. Its reply claims a room is free. R1 has no live calendar. Protect critical cases puts the change on Hold because Availability used to pass and now fails. The Python starter uses the Average only rule you will try in Step 4.</p></details><h2 id="choose" tabindex="-1">Choose your path for Step 2</h2>
 
 <p>For browser practice on a computer or phone, choose <strong>Offline local Browser</strong>. For Python, choose the system where you will run the commands. You can switch with <strong>Change environment</strong>.</p>
 <p class="muted">Use <strong>Windows 11</strong> for PowerShell. Choose <strong>AlmaLinux 9 in WSL 2</strong> only if you use that Linux distribution inside Windows. Choose <strong>AlmaLinux 9 desktop</strong> for a computer running AlmaLinux itself, or <strong>macOS</strong> for a Mac.</p>
@@ -420,6 +420,8 @@ def check(student):
         (student.release(critical, fixed), &quot;Accept a strict improvement with all critical cases fixed.&quot;),
         (not student.release(fixed, fixed), &quot;A tie is not an improvement.&quot;)]
     failures = [hint for ok, hint in checks if not ok]
+    if not failures and (student.citation(&quot;[R1] [A1]&quot;, &quot;R1&quot;) or student.citation(&quot;[R1] [R1]&quot;, &quot;R1&quot;)):
+        failures.append(&quot;Step 3. Check the whole list of labels. Reject a second label even if it repeats [R1].&quot;)
     if failures:
         raise SystemExit(&quot;\n&quot;.join(failures))
     print(&quot;PASS | two experiments, citation checks and release decisions&quot;)
@@ -583,7 +585,37 @@ from langsmith import Client, evaluate
 from requests import Session
 from langsmith.schemas import Example
 
-CASES = json.loads(Path(__file__).with_name(&quot;cases.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+# Compare results only when the full set of six fixed questions is present.
+QUESTIONS_BY_ID = {
+    &quot;hours&quot;: &quot;When does the library close Saturday?&quot;,
+    &quot;advising&quot;: &quot;Where is advising?&quot;,
+    &quot;support&quot;: &quot;Where is technology support?&quot;,
+    &quot;course&quot;: &quot;What does CS205 require?&quot;,
+    &quot;room&quot;: &quot;What is the study room policy?&quot;,
+    &quot;now&quot;: &quot;Is a study room available right now?&quot;,
+}
+RESTORE = (&quot;HOLD | Use the six original questions, including the critical now case. &quot;
+           &quot;Extract this scenario&#x27;s ZIP into a new folder. Copy only cases.json &quot;
+           &quot;from that folder into your project, then run the command again.&quot;)
+
+
+def check_cases(cases):
+    try:
+        complete = (isinstance(cases, list) and len(cases) == len(QUESTIONS_BY_ID)
+                    and {c[&quot;id&quot;]: c[&quot;question&quot;] for c in cases} == QUESTIONS_BY_ID
+                    and all(c[&quot;critical&quot;] is (c[&quot;id&quot;] == &quot;now&quot;) for c in cases)
+                    and all(c[&quot;answer&quot;] and c[&quot;source&quot;] for c in cases))
+    except (KeyError, TypeError):
+        complete = False
+    if not complete:
+        raise SystemExit(RESTORE)
+
+
+try:
+    CASES = json.loads(Path(__file__).with_name(&quot;cases.json&quot;).read_text(encoding=&quot;utf-8-sig&quot;))
+except (OSError, ValueError):
+    raise SystemExit(RESTORE) from None
+check_cases(CASES)
 
 
 class OfflineOnly(Session):
@@ -597,6 +629,7 @@ def exact_citation(reply, source):
 
 def evaluate_cases(target, citation=exact_citation):
     &quot;&quot;&quot;Only the question is available to the target. Keep references in the evaluator.&quot;&quot;&quot;
+    check_cases(CASES)
     data = [Example(id=uuid4(), inputs={&quot;question&quot;: c[&quot;question&quot;]},
                     outputs={k: c[k] for k in (&quot;source&quot;, &quot;answer&quot;, &quot;id&quot;, &quot;critical&quot;)})
             for c in CASES]

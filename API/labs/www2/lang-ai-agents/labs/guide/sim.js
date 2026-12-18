@@ -423,7 +423,7 @@
 
   // 8. Visit specialists in order. Even a broken supervisor has a hard stop.
   function handoffs() {
-    const questions=['Where is advising and when does the library close Saturday?', 'Where is technology support and what does CS205 require?', 'Find advising, Saturday hours, IT support and the CS205 prerequisite.','Where is advising?','What does parking cost?'];
+    const questions=['Where is advising and when does the library close Saturday?', 'Where is technology support and what does CS205 require?', 'Find advising, Saturday library hours, IT support and the CS205 prerequisite.','Where is advising?','What does parking cost?'];
     const requests=[[0,1],[2,3],[0,1,2,3],[0],[]];
     const attempts=[];
     let stopped=false;
@@ -438,7 +438,7 @@
           attempts.length=0;
           stopped=false;
         } else {
-          while(!stopped&&attempts.length<budget&&pending().length) {
+          while(!stopped&&attempts.length<budget&&wanted.length&&(val('route')||pending().length)) {
             const role=val('route')?wanted[0]:pending()[0];
             if(on('stop')&&attempts.includes(role)) stopped=true;
             else attempts.push(role);
@@ -446,7 +446,7 @@
           }
         }
         const left=pending(), visited=wanted.filter(x=>attempts.includes(x));
-        const blocked=left.length&&attempts.length===budget;
+        const blocked=(left.length||val('route'))&&attempts.length===budget;
         const retry=(val('route')?'Assign pending would choose unfinished work. ':'')+
           (budget<wanted.length?'Each part needs a visit, so this request needs a Handoff budget of at least '+wanted.length+'. ':'')+
           'Record Handoffs and Completed before changing a setting. A complete run shows no unfinished work.';
@@ -461,6 +461,9 @@
             row('Unfinished',!wanted.length?'Parking cost':left.length?left.map(x=>roles[x][1]).join(' · '):'None')+
             row('Completed',!wanted.length?'No supported tasks':visited.length+' of '+wanted.length))+
           (!wanted.length?result('Refer to staff','There is no parking record here. Stop before assigning the question to an unrelated specialist.',true):
+          !left.length&&stopped?result('Repeat blocked',reply+' The supervisor tried to repeat a completed task. Stop repeats prevented another visit.',true):
+          !left.length&&blocked?result('Handoff budget reached',reply+' The answer is complete, but Repeated assignment would keep visiting Advising. The budget stopped it. Try Assign pending.',true):
+          !left.length&&val('route')?result('Answer found',reply+' Choose Next handoff to see whether the supervisor stops.'):
           !left.length?result('Combined reply',reply):
           stopped?result('Repeat blocked','The supervisor tried to reuse '+roles[wanted[0]][0]+'. '+retry,true):
           blocked?result('Handoff budget reached',(visited.length<attempts.length?'A repeated visit used a handoff. ':'')+retry,true):
