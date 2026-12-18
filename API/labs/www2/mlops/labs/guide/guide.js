@@ -2,6 +2,24 @@
 'use strict';
 const all = s => [...document.querySelectorAll(s)];
 const first = s => document.querySelector(s);
+// Copy one shell command at a time. Preserve programs, tables and example output as blocks.
+for(const pre of all('main pre')){
+  const code=pre.querySelector('code');
+  if(!code)continue;
+  const label=pre.dataset.label || (code.matches('.language-text') && /^(?:python|docker)\s/.test(code.textContent)?'Terminal':'');
+  if(!['PowerShell','Terminal','AlmaLinux shell'].includes(label))continue;
+  const lines=code.textContent.trimEnd().split(/\r?\n/).filter(line=>line.trim());
+  if(lines.length<=1 || lines.some(line=>/\\$/.test(line)))continue;
+  const group=document.createElement('div');
+  group.className='commands';
+  for(const [i,line] of lines.entries()){
+    const block=pre.cloneNode(true);
+    block.dataset.label=label+' · '+(i+1)+' of '+lines.length;
+    block.querySelector('code').textContent=line;
+    group.append(block);
+  }
+  pre.replaceWith(group);
+}
 for (const pre of all('main pre')) {
   const code = pre.querySelector('code');
   if (!code) continue;
@@ -10,17 +28,23 @@ for (const pre of all('main pre')) {
   const copy=document.createElement('button');
   copy.className='copy';copy.type='button';copy.innerText='Copy';
   const label=document.createElement('span');
+  const command=pre.closest('.commands');
+  function showCopyState(state){
+    copy.innerText=state;
+    if(command)copy.setAttribute('aria-label',(state==='Copy'?'Copy command':state)+' · '+pre.dataset.label);
+  }
+  showCopyState('Copy');
   label.textContent=pre.dataset.label || (code.classList.contains('language-python')?'Python code':/^(?:python|docker)\s/m.test(code.textContent)?'Terminal':'Expected output');
   copy.addEventListener('click',async()=>{
     try{
       await navigator.clipboard.writeText(code.textContent.trimEnd());
-      copy.innerText='Copied';
+      showCopyState('Copied');
     }catch{
       const selection=getSelection(), range=document.createRange();
       range.selectNodeContents(code);selection.removeAllRanges();selection.addRange(range);
-      copy.innerText='Selected · copy with Ctrl+C or ⌘C';
+      showCopyState('Selected · copy with Ctrl+C or ⌘C');
     }
-    setTimeout(()=>{copy.innerText='Copy'},3000);
+    setTimeout(()=>showCopyState('Copy'),3000);
   });
   bar.append(label,copy);pre.before(box);box.append(bar,pre);pre.tabIndex=0;
 }

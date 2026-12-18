@@ -43,8 +43,8 @@
   "Changing a setting edits the next build. The running one stays as it is. This simulation checks startup and readiness. You can propose an answer test here and run it in the Python project.",
   "Each worker serves one request at a time. The queue has a separate limit for requests waiting to start. A full queue refuses the next arrival.",
   "Each run has six requests. The cache keeps the most recently used answers. Changing the batch policy, capacity or key starts v1 with an empty cache.",
-  "Choose a window of requests. The dashboard shows how long they took. Inspect one ID to connect a log entry with its trace.",
-  "Submit one question and follow every attempt. A fallback explains a failure to the student. Only an answer from the model counts as success.",
+  "These requests are sorted by time to reply. First 10 shows the ten fastest and Last 10 the ten slowest. Inspect one request to connect its log entry with its trace.",
+  "Each change runs the example again. Follow one question through every attempt. A fallback explains a failure to the student. Only an answer counts as success.",
   "Check the same 20 questions on both versions. A canary sends a small share of traffic to the proposed version. Promotion switches all traffic.",
   "The reference and the incident differ in both version and arrivals. Change one setting at a time. Queue p95 is the 19th of 20 waits sorted shortest to longest. The original alarms flag waits above 50 ms at p95 or fewer than 19 correct replies.",
   "Choose a workload seed before starting. The Rehearsal report keeps the startup checks and the first wrong reply before and after rollback. Save it after shutdown, before Reset."
@@ -239,9 +239,14 @@
   }
   function timeline(rows,selected,unit='s') {
     const scale=Math.max(...rows.filter(r=>!r.rejected).map(r=>r.end));
-    return panel('Request timeline · '+unit,legend('Queue','Inference')+note('All bars start on the same clock. Blank space before a bar means the request has not arrived yet.')+
+    const spaced=rows.some(r=>r.arrival>0);
+    return panel('Request timeline · '+unit,legend('Queue','Inference')+
+      note(spaced?'All bars share one clock. Blank space before a bar is time before arrival. Elapsed time starts when that request arrives.':
+        'All requests arrive at 0 s. Add queue time and work to get the time to reply.')+
       rows.map(r=>track(id(r.i),r.rejected?'Refused · queue full':
-        'Worker '+r.worker+' · '+r.wait+' + '+r.work+' = '+r.total+' '+unit,r.rejected?'':stacked([['blank',r.arrival],['queue',r.wait],['',r.work]],scale),selected===r.i)).join(''));
+        'Worker '+r.worker+' · '+r.wait+' + '+r.work+' = '+r.total+' '+unit+
+        (spaced?' elapsed · arrived at '+r.arrival+' '+unit+' · finished at '+r.end+' '+unit:''),
+        r.rejected?'':stacked([['blank',r.arrival],['queue',r.wait],['',r.work]],scale),selected===r.i)).join(''));
   }
 
   function trace(){
@@ -305,7 +310,9 @@
         if(run===2)return result('Historical example · no new call','The earlier call used a tutor prompt with a trace. Its duration and token count describe that request alone.')+
           strip(['Elapsed',historical.elapsed_ms+' ms'],['Total tokens',historical.usage.total_tokens],['Output tokens','Unknown'])+
           panel('Saved SIU tutor reply',flow(node('Client'),node('SIU gateway'),node('Qwen4'))+row('Model',historical.model)+
-            row('Question',historical.question)+row('Reply',historical.answer)+note('The gateway served a generative model. Reading this file does not measure current model speed. Total tokens include the input, so output tokens per second cannot be calculated.'));
+            row('Question',historical.question)+row('Reply',historical.answer)+
+            row('Correct?','Unknown. The saved example omits the trace needed to check this reply.')+
+            note('A token is a piece of text. The total includes input and output. Without an output count you cannot calculate output tokens per second. This record cannot establish today’s speed.'));
         if(run===3){
           const tokens=Number(choose('tokenCount')),gen=parseFloat(choose('generate')), delay=parseFloat(choose('delay'));
           const total=gen+delay;
@@ -355,17 +362,18 @@
           last.probes='/health 200 · /ready '+(last.file?'200':'503');
         }
         const alive=phase!=='Stopped', ready=phase==='Ready';
+        const readiness=ready?'200 · ready':!alive?'Offline':phase==='Missing model'?'503 · missing file':'503 · wait';
         const changed=first&&first.label!==last.label;
         const hint=event==='load'&&!alive?'Build and start first.':
           ({Stopped:'No process is listening. Build and start creates a local process.',
             Loading:'The process answers its health probe. Select Finish loading before rebuilding so you can compare both readiness checks.',
             Ready:'The model loaded. Check its answers separately before releasing.',
-            'Missing model':'Set Model file to Included, choose Clean rebuild, then Finish loading.'})[phase];
+            'Missing model':'Waiting will not restore the file. Set Model file to Included, choose Clean rebuild, then Finish loading.'})[phase];
         const manifest=x=>x?row('Build label',code(x.label))+row('Dependency',x.pkg)+
           row('Model','campus-nb '+x.version+(x.file?'':' · missing'))+
           row('After loading',x.probes||(x===last&&phase==='Loading'?'Select Finish loading.':'No completed check.')):note('No build yet.');
         return result('Process · '+phase,hint,phase==='Missing model')+
-          strip(['/health',alive?'200 · alive':'Offline'],['/ready',ready?'200 · ready':alive?'503 · wait':'Offline'],['Running model',ready?last.version:'None'])+
+          strip(['/health',alive?'200 · alive':'Offline'],['/ready',readiness],['Running model',ready?last.version:'None'])+
           grid(panel('First build',manifest(first)),panel('Latest build',manifest(last)))+
           (builds.length>1?panel('Build comparison',test(!changed,'Matching labels','Inputs changed')+
             note('These are teaching labels for the selected inputs. They do not prove two real images are byte-for-byte identical.')):'')+
@@ -385,7 +393,7 @@
         return result(id(i)+' · '+(r.rejected?'HTTP 429 · refused':r.wait?'Waited '+r.wait+' s':'Started immediately'),
           r.rejected?'The worker slots and waiting places were full. A refused request has no completion time.':
           'Arrived at '+r.arrival+' s, started at '+r.start+' s and finished at '+r.end+' s. Time to reply was '+r.total+' s.',r.rejected)+
-          strip(['Completed',accepted.length+'/5'],['Throughput',fmt(accepted.length/elapsed)+' req/s'],['Peak waiting',peak],['Last finish',elapsed+' s'])+
+          strip(['Completed',accepted.length+'/5'],['Throughput',fmt(accepted.length/elapsed)+' req/s'],['Peak waiting',peak+' in line'],['Last finish',elapsed+' s'])+
           timeline(rows,i)+panel('Over this run',row('Seed','42 · five questions in ID order')+
             row('Throughput',accepted.length+' completed ÷ '+elapsed+' s of elapsed time')+
             note('One worker is one slot for active work. Waiting places exclude active work. Spaced arrivals are two seconds apart. A finishing worker frees its slot before a same-time arrival.'));
@@ -395,9 +403,10 @@
   function batching(){
     const jobs=[0,1,2,3,0,1];
     const cache=new Map();
-    let resultRows=[],version='v1',batches=0,elapsed=0,peak=0,initial=0;
+    let resultRows=[],version='v1',batches=0,elapsed=0,peak=0,initial=0,matching=0;
     function run(width,capacity,useVersion) {
       initial=cache.size;peak=initial;elapsed=0;batches=0;resultRows=[];
+      matching=[...cache.values()].filter(item=>!useVersion||item.version===version).length;
       for(let i=0;i<jobs.length;i+=width) {
         const misses=[];
         for(let j=i;j<i+width;j++){
@@ -443,11 +452,14 @@
         const tracks=resultRows.map(x=>track(id(x.i)+' · '+questions[x.k].label,
           (x.hit?'Hit '+x.version:'Batch '+x.batch)+' · reply at '+x.end+' s',
           stacked([['queue',x.start],['',x.end-x.start]],12),r.i===x.i)).join('');
-        return result(stale?'Stale cache · '+stale+' replies from a different version':'Run complete · '+version,
-          stale?'The key matched text from another release. Even identical wording counts as stale if the answer came from another version.':
-          version==='v2'?'Fresh v2 text can still be wrong. The approved v1 directory lists 4 pm.':'The run started with '+initial+' cached entries. Each policy change starts over with an empty cache.',!!stale)+
+        const start=!size?'Cache off.':matching?'Warm cache · '+matching+' saved keys match this run.':
+          initial?'Cold for this version. The saved keys belong to another version.':'Cold cache · empty at the start.';
+        return result(stale?'Stale cache · '+stale+' replies from a different version':'Run complete · '+version,start+' '+
+          (stale?'Even identical wording counts as stale if another version wrote the reply.':
+          version==='v2'?'Fresh v2 text can still be wrong. The approved v1 directory lists 4 pm.':
+          size?'Repeat v1 reuses saved entries. Changing the policy starts over.':'Every request needs fresh work.'),!!stale)+
           strip(['Batches run',batches],['Worker time',elapsed+' s'],['p95 · n=6',tail(resultRows.map(x=>x.end))+' s'],
-            ['Hit rate',pct(hits,6)],['Cache hits',hits+'/6'],['Peak entries',peak+'/'+size])+
+            ['Hit rate',pct(hits,6)],['Cache hits',hits+'/6'],['Peak entries',size?peak+' of '+size:'0 · off'])+
           panel('Library comparison · '+version,row('Returned · '+library.version,library.reply)+row('Fresh · '+version,answer(0,version))+
             row('Across all six','Stale '+stale+' · Wrong '+wrong)+
             note(version==='v2'?'Stale counts replies from another version. Wrong counts replies that differ from the directory, where the library closes at 4 pm. Save both replies and versions before Reset.':'The cache keeps the most recently used entries.'))+
@@ -483,7 +495,7 @@
           strip(['Requests',count],['Median',median(values)+' ms'],['p95',tail(values)+' ms'],['Maximum',Math.max(...values)+' ms'])+
           grid(panel('Structured log',block(stringify(log))),panel('Trace · '+log.id,
             legend('Queue','Inference')+stacked([['queue',wait],['',work]],total)+row('Arrived','0 ms')+row('Started',wait+' ms')+row('Sent',total+' ms')+
-            note('These requests were already sorted by duration. The split between waiting and work is invented for tracing.')))+
+            note('This trace uses its own clock starting at arrival. The split between waiting and work is invented for tracing.')))+
           panel('Ordered times · ms',chips(sorted.map((x,i)=>chip('Rank '+(i+1),x+' ms')))+
             note('Write down the two middle times and the p95 rank. Open the calculation to check your work.')+
             '<details><summary>Show calculation</summary>'+
@@ -509,6 +521,7 @@
         }
         for(let d=1;d<=deliveries;d++){
           if(on('protect')&&saved){
+            outcomes[d-1]=200;
             add('Delivery '+d,'200 · previous reply reused',1);duplicate++;continue;
           }
           let success=false;
@@ -528,16 +541,19 @@
         }
         const rows=events.map(e=>track(e.step,e.status+' · '+e.delay+' ms',stacked([['blank',e.start],[e.step==='Backoff'?'queue':'',e.delay]],ms))).join('');
         const mixed=failed>0&&failed<deliveries;
+        const message=status=>status===200?'The library closes at 4 pm on Saturday.':
+          !on('fallback')?'No fallback text was supplied.':status===422?'Choose a supported question.':'The service is unavailable. Try again later.';
         const summary=mixed?result('Results by delivery',
           outcomes.map((status,i)=>'Delivery '+(i+1)+(status===200?' succeeded with ':' failed with ')+status+'.').join(' ')+
           ' One reply was saved. No retry ran. '+(on('fallback')?'Only the failed delivery showed a fallback.':'No fallback text was supplied.'),true):
           result(failed?(failed>1?'Both deliveries failed':'Request failed'):duplicate?'Duplicate handled':replies>1?'Duplicate result recorded':recovered?'Recovered after a retry':'Answer returned',
-          failed?(on('fallback')?'Fallback shown · '+(fault===4?'Choose a supported question.':'The service is unavailable. Try again later.'):'No fallback text was supplied.')+
+          failed?(on('fallback')?'Fallback shown · ':'')+message(outcomes[0])+
           ' A fallback never counts as a successful answer.':duplicate?'The same ID reused the saved answer. Only one new reply was recorded.':
-          replies>1?'Two identical deliveries produced two new replies. Turn on Protect duplicates.':'The library closes at 4 pm on Saturday. The service saved this answer for this request ID.',
+          replies>1?'Two identical deliveries produced two new replies. Turn on Protect duplicates.':message(200)+' The service saved this answer for this request ID.',
           !!failed||replies>1);
         return summary+
           strip(['Deliveries',deliveries],['HTTP calls',attempts+duplicate],['Replies saved',replies],['Recovered',recovered],['Failed',failed],['Elapsed',ms+' ms'])+
+          (deliveries===2?panel('Final messages by delivery',outcomes.map((status,i)=>row('Delivery '+(i+1),message(status))).join('')):'')+
           panel('Timeline · same ID '+['F02','F01','F04','F03','F05'][fault],legend('Backoff','HTTP call')+rows+
             note('A retry is another attempt within one delivery. A duplicate is a new delivery of the same ID. Reusing a saved reply takes one HTTP call.'))+
           panel('Fault rules',row('Healthy','35 ms work on this illustrative clock. Slow inference adds 500 ms. The Python fault exercise measures real local work and adds only the delay.')+
@@ -595,7 +611,9 @@
     const i=advance(event),r=t.rows[i];
     const name='Request '+id(i,'L')+' · '+t.version;
     const scope=canary?row(name,i<5?'Included in the canary and the full test.':'Outside the canary. Count this result only in the full test.')+
-      note('Only L01 through L05 count toward the canary score. The Request menu lets you inspect all 20 candidate results.'):'';
+      note('Only L01 through L05 count toward the canary score. The Request menu lets you inspect all 20 candidate results.'):
+      n===7&&t.version==='v2'?note('This reply comes from the full candidate test. Practice traffic above shows which version students would reach.'):
+      n===9?row('Trace workload',(t.rush?'Five at once':'One at a time')+' · '+t.workers+' workers'):'';
     return panel(canary?'Full v2 test · all 20 requests':name,scope+
       row('Question '+id(r.k),questions[r.k].question)+
       (n===9?row('Predicted topic',r.topic)+row('Answer directory',t.version):'')+
@@ -659,13 +677,17 @@
           else if(!ok)warning='Failed checks · '+full.flags.join(', ')+'. Roll back before verifying v1.';
           else phase='Promoted';
         }
-        if(event==='rollback') phase='Restored';
+        const noTrial='No practice traffic has reached v2 yet. Select Run checks, then Canary. Try Promote before you roll back.';
+        if(event==='rollback'){
+          if(phase==='Canary'||phase==='Promoted')phase='Restored';
+          else warning=canarySeen?'Traffic already returned to v1. Select Verify baseline.':noTrial;
+        }
         if(event==='verify'){
           if(['Restored','Verified'].includes(phase)){
             const replay=trial(42,'v1');
             if(replay.rows.every((r,i)=>r.reply===base.rows[i].reply)&&!replay.flags.length)phase='Verified';
             else warning='Restored answers differ from baseline.';
-          } else warning='Roll back to v1 before running verification.';
+          } else warning=canarySeen?'Roll back to v1 before running verification.':noTrial;
         }
         const restored=['Restored','Verified'].includes(phase);
         const live=phase==='Canary'?'v1 75% · v2 25%':phase==='Promoted'?'v2 100%':'v1 100%';
@@ -676,7 +698,7 @@
             note('Run checks or changing the fault starts a fresh v1 trial. Only Wrong hours represents the supplied v2 defect. The other choices isolate different failure types.'))+
           grid(score('Baseline · v1',base),score('Candidate · v2',full))+
           panel('Promotion checks · v2',gateList(full)+row('Failed requests',failedIDs(full))+
-            note('Every HTTP error also counts as an incorrect answer. The first five requests alone cannot satisfy the sample requirement.'))+
+            note('These IDs identify wrong answers and HTTP errors. A slow but correct answer still counts toward total p95. The first five requests alone cannot satisfy the sample requirement.'))+
           (canarySeen?panel(phase==='Canary'?'Canary · first five':'Earlier canary · first five',
             row('Traffic during canary','v1 75% · v2 25%')+row('Correct',first.correct+'/5 · '+first.quality)+
             row('Failed requests',failedIDs(first))+row('p95',first.p95+' ms')):'')+
@@ -702,7 +724,8 @@
         const warning=!!current.flags.length, label=warning?'Alert · '+current.flags.join(' + '):'No active alarms';
         const resolution=overloaded&&current.queue95<=queueLimit?
           'Queue still exceeds the original 50 ms target. The '+current.queue95+' ms queue p95 passes the active '+queueLimit+' ms alert rule. Changing a rule does not shorten the wait.':
-          overloaded?'Queue p95 exceeds the original 50 ms target.':quality?'Capacity is adequate. The release still gives wrong answers.':
+          overloaded?'Queue p95 exceeds the original 50 ms target.':quality&&!burst?'One request at a time meets the queue target. Replay Five at once to test capacity under a rush. The wrong answers remain.':
+          quality?'The burst meets the queue target. The release still gives wrong answers.':
           burst?'The original burst now passes the quality and queue checks.':'Replay Five at once to verify capacity under the incident workload.';
         const first=current.rows.slice(0,5);
         const before=start.rows.findIndex(r=>!r.correct);
@@ -712,7 +735,7 @@
           panel('Alert rules · 20 requests',row('Active alert rule','Queue p95 '+current.queue95+' ms '+(current.queue95>queueLimit?'exceeds ':'is within ')+queueLimit+' ms')+
             row('Original target','Queue p95 ≤ 50 ms · '+test(!overloaded,'met','missed'))+
             row('Quality',current.quality+' correct · 95% required')+
-            row('Failed IDs',failedIDs(current))+note('A larger alarm threshold can hide a delay without making any request faster.'))+
+            row('Failed IDs',failedIDs(current))+note('Failed IDs count wrong replies. A queue alarm can remain even when all answers match.'))+
           panel('First five traces · time from arrival',legend('Queue','Inference')+first.map(x=>track(id(x.i,'L'),
             x.wait+' + 35 = '+x.total+' ms',stacked([['queue',x.wait],['',35]],175))).join(''))+
           sample(current,event)+
@@ -722,7 +745,7 @@
             'Current · '+receipt(current),...traceLines('Same request now',current,before),
             'Active alert rule · queue p95 above '+queueLimit+' ms or accuracy below 95% (20 requests).',
             'Original target · queue p95 ≤ 50 ms · '+(overloaded?'missed':'met'),label,
-            'Failures after the change · '+failedIDs(current),resolution]);
+            'Failures after the change · '+failedIDs(current)+' (wrong replies)',resolution]);
       });
   }
 
@@ -783,6 +806,8 @@
         if(stage===6)verified=true;
         const flags=current?.flags||[],version=alive?(current?.version||'v1'):'Offline';
         const firstFailure=comparison?.rows.findIndex(r=>!r.correct);
+        const verification=verified?'Yes':stage===7?'Incomplete':stage===5?'Final check pending':
+          errors.length?'Early check failed · queue delay':stage===4?'Early check pending':'Not tested yet';
         const evidence=['SIU Campus Inference Service · browser simulation','Seed '+seed+' · 20 cases per trial · work 35 ms per request',
           ...(stage?['Startup · v1 · /health 200 · /ready 200 · 2 workers']:[]),
           'Controls · quality ≥95%, errors ≤5%, total p95 ≤250 ms, queue p95 ≤50 ms',
@@ -791,7 +816,7 @@
           ...(rows.length>=3?traceLines('After rollback',rows[2].t,firstFailure):[]),
           ...errors.map(e=>'Early check · '+e),
           ...(verified?['Final check · v1 · /health 200 · /ready 200 · all 20 answers match the baseline']:[]),
-          'Recovery verified · '+(verified?'yes':'no'),
+          'Recovery verified · '+verification.toLowerCase(),
           ...(stage===7?['Shutdown checks · /health Offline · /ready Offline']:[]),
           'Process · '+stages[stage]];
         const saved=report('Rehearsal report',evidence);
@@ -804,7 +829,7 @@
           (stage===7?saved:'')+
           (current?panel('Last trial · '+rows.at(-1).name,row('Alarms',flags.join(' + ')||'None')+
             row('Quality',current.quality+' · '+current.correct+'/20 correct')+row('Queue p95',current.queue95+' ms')+
-            row('Total p95',current.p95+' ms')+row('Errors',current.errors)+row('Verified recovery',verified?'Yes':'No')):'')+
+            row('Total p95',current.p95+' ms')+row('Errors',current.errors)+row('Verified recovery',verification)):'')+
           (comparison?panel('Same workload · one at a time',row('v1',receipt(rows[0].t))+row('v2',receipt(comparison))+
             row('Failed IDs',failedIDs(comparison))+note('These runs differ only in model version. The incident also changes the arrival pattern.')):'')+
           (rows.length?panel('Four stages · simulated',details)+sample(current,event):note('The first run creates the baseline. All workload traffic in this exercise stays in this page.'))+

@@ -92,6 +92,11 @@ details[open]>summary{margin-bottom:.76rem}
 code{font-family:Consolas,monospace;font-size:.94em}
 :not(pre)>code{background:#edf2f5;padding:.09rem .27rem;border-radius:.2rem}
 .listing{position:relative;margin:.9rem 0}
+.commands{margin:1rem 0}
+.commands .listing{margin:.34rem 0}
+.commands .listing pre{padding:.65rem .85rem}
+.commands .bar{gap:.6rem;flex-wrap:wrap}
+.commands .copy{max-width:100%;white-space:normal;text-align:left}
 .listing pre{background:#162a3b;color:#fafafa;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:.96rem;max-height:33rem;overflow:auto;margin:0;border-radius:0 0 .26rem .26rem}
 .listing .bar{color:white;background:#294258;padding:.32rem .65rem;display:flex;align-items:center;justify-content:space-between;font-size:.85rem;font-weight:600;border-radius:.26rem .26rem 0 0}
 .copy{font-size:.85rem;padding:.27rem .65rem}
