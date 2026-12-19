@@ -28,8 +28,25 @@ These eight projects belong to the **introductory series**. Select a title for t
 
 For a live model request, follow the [gateway access guide](../README.md) and use the campus network or SIU VPN. Check [model status and load](https://api.cs.siu.edu/soc/status) to see which models are available. Enter your key only in the local program when prompted. Saved replies and simulations are labeled in the lessons. Introductory Scenario 7 runs locally.
 
+## Teaching with the labs
+
+The [instructor guides](https://www2.cs.siu.edu/~mbarkdoll/instruct-ai-labs/) cover all 38 scenarios. Choose **Present scenario**, then **Open classroom window**. Share that second window to show the slides while keeping the speaker notes on your display.
+
+## Website mirror
+
+Each path under [www2](www2/) matches the same path under [`~mbarkdoll/`](https://www2.cs.siu.edu/~mbarkdoll/). The mirror contains the six public lab directories and preserves their filenames and file contents.
+
+| Section | Repository folder |
+| --- | --- |
+| Student directory | [ai-labs/](www2/ai-labs/) |
+| Introduction | [labs/](www2/labs/) |
+| n8n | [n8n/labs/](www2/n8n/labs/) |
+| AI agents | [lang-ai-agents/labs/](www2/lang-ai-agents/labs/) |
+| MLOps | [mlops/labs/](www2/mlops/labs/) |
+| Instructor guides and presentations | [instruct-ai-labs/](www2/instruct-ai-labs/) |
+
+For older GitHub links to introductory files, insert `labs/` after `www2/`. For example, the first lesson is now at [www2/labs/scenario-0/](www2/labs/scenario-0/). The [introductory ZIPs](../downloads/) and their [project sources](scenarios/) keep their original paths.
+
 ## Verify a checkout
 
-The [directory](www2/ai-labs/) and the [n8n](www2/n8n/labs/), [AI agents](www2/lang-ai-agents/labs/) and [MLOps](www2/mlops/labs/) folders follow the public paths under `~mbarkdoll/`. The [introductory series](www2/) stays in its original repository location to preserve GitHub links. Its files correspond to `~mbarkdoll/labs/`. The [introductory ZIPs](../downloads/) contain the [student projects](scenarios/) and offline guides.
-
-From the repository root, run `py -3 -B API/labs/verify.py` in Windows PowerShell or `python3 -B API/labs/verify.py` on macOS or Linux. The checks use Python 3.12 and Node.js 24. They verify the [published SHA-256 hashes](www2.sha256), navigation across all four series and the downloadable archives. For the introductory series they also compare each student project with its ZIP and run a local example from each scenario. No API key is required.
+From the repository root, run `py -3 -B API/labs/verify.py` in Windows PowerShell or `python3 -B API/labs/verify.py` on macOS or Linux. The offline checks use Python 3.12 and Node.js 24. They verify the [release hashes](www2.sha256), student navigation, project ZIPs, instructor links, matching slide sequences and placement of speaker notes. For the introductory series they also compare each student project with its ZIP and run a local example from each scenario. No API key is required.

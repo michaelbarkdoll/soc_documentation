@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Classroom slides · Introduction · SIU AI Gateway Labs</title>
+<link href="../teaching.css" rel="stylesheet">
+<script defer src="../class.js"></script>
+</head><body class="intro slides">
+<a class="skip" href="#main">Skip to content</a><main class="stage" id="main" tabindex="-1">
+<div class="top"><h1>Classroom slides<span> · Introduction</span></h1>
+<a id="guide" href="./">Exit slides</a><button id="full" class="secondary js">Full screen</button></div>
+
+<noscript><p>For synchronized slides, enable JavaScript. <a href="./">The guide includes each slide with its speaker notes.</a></p></noscript>
+<div class="theatre"><div class="screen"><section class="sheet" id="s0-1" aria-label="Scenario 0, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 0 · 1 / 4</span></div>
+<div class="matter"><h2>Which files will the loop print?</h2>
+<p>A teammate says this lists all Python files. Use the last few characters of each name to make a prediction.</p><pre class="short">main.py
+notes.md
+test_main.py.txt</pre></div></section><section class="sheet" id="s0-2" aria-label="Scenario 0, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 0 · 2 / 4</span></div>
+<div class="matter"><h2>Run the loop, then preview the question</h2>
+<p>Only one program runs the loop. The other reads its source as text. What evidence would convince you the model actually answered?</p><pre class="short">for name in files:
+    if name.endswith(&quot;.py&quot;):
+        print(name)</pre></div></section><section class="sheet" id="s0-3" aria-label="Scenario 0, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 0 · 3 / 4</span></div>
+<div class="matter"><h2>Test the explanation on a new name</h2>
+<p>Replace the last filename with test_main.PY. Predict the result for each condition, then run the two versions.</p><pre class="short">name.endswith(&quot;.py&quot;)
+name.lower().endswith(&quot;.py&quot;)</pre></div></section><section class="sheet" id="s0-4" aria-label="Scenario 0, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 0 · 4 / 4</span></div>
+<div class="matter"><h2>What would prove your rule is too broad?</h2>
+<p>Your partner suggests searching for .py anywhere in a name. Give one filename that passes their test but fails yours.</p><pre class="short">&quot;.py&quot; in name.lower()
+name.lower().endswith(&quot;.py&quot;)</pre></div></section><section class="sheet" id="s1-1" aria-label="Scenario 1, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 1 · 1 / 4</span></div>
+<div class="matter"><h2>Who gets the extra technician?</h2>
+<p>Nia has one spare technician. One printing ticket and one network ticket are open. This next message could break the tie.</p><pre class="mid">T104  Printing works again.
+      My VPN still won’t connect.</pre></div></section><section class="sheet" id="s1-2" aria-label="Scenario 1, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 1 · 2 / 4</span></div>
+<div class="matter"><h2>Change only the instruction</h2>
+<p>Use the same four tickets twice. Predict T104’s label and write down which team leads each time.</p><pre class="short">A   First service mentioned
+B   Service still broken</pre></div></section><section class="sheet" id="s1-3" aria-label="Scenario 1, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 1 · 3 / 4</span></div>
+<div class="matter"><h2>Can a four-row report lose a ticket?</h2>
+<p>Check this report against the inbox. Which check would you put in front of the staffing decision?</p><pre class="mid">Inbox    T101  T102  T103  T104
+Report   T101  T102  T102  T104</pre></div></section><section class="sheet" id="s1-4" aria-label="Scenario 1, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 1 · 4 / 4</span></div>
+<div class="matter"><h2>Can the totals be right for the wrong reason?</h2>
+<p>Keep both new tickets. Swap the topics for T101 and T102. Decide whether to send this report to Nia.</p><pre class="mid">T105   My print job is paused.
+T106   My print job is paused.</pre></div></section><section class="sheet" id="s2-1" aria-label="Scenario 2, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 2 · 1 / 4</span></div>
+<div class="matter"><h2>Which message needs a person now?</h2>
+<p>A whole room has lost Wi-Fi before an exam. Another student cannot print. What fact could change the order of work?</p><pre class="mid">T101   My print job is paused.
+T102   Every PC in Cedar lost Wi-Fi.</pre></div></section><section class="sheet" id="s2-2" aria-label="Scenario 2, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 2 · 2 / 4</span></div>
+<div class="matter"><h2>How many model calls should happen?</h2>
+<p>Predict the next stop for T102 under each staff update. Try the three choices in Browser practice.</p><pre class="short">Exam cannot start
+Exam status unknown
+Exam can proceed</pre></div></section><section class="sheet" id="s2-3" aria-label="Scenario 2, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 2 · 3 / 4</span></div>
+<div class="matter"><h2>Which promise can the desk make?</h2>
+<p>A draft promises a refund. Find the line in P17 that authorizes it. Decide what to do with each draft.</p><pre class="long">P17   Resume your own paused job.
+      If it pauses again, record the job number.</pre></div></section><section class="sheet" id="s2-4" aria-label="Scenario 2, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 2 · 4 / 4</span></div>
+<div class="matter"><h2>Avery already tried Resume</h2>
+<p>The exam can proceed. Change the rule so a failed fix goes to staff. What changes when this is a first visit?</p><pre class="short">T101   Failed attempts = 1
+T101   Failed attempts = 0</pre></div></section><section class="sheet" id="s3-1" aria-label="Scenario 3, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 3 · 1 / 4</span></div>
+<div class="matter"><h2>Would you put this build in the booth?</h2>
+<p>Sam restored the menu before tomorrow’s showcase. The keyboard starts the game, but visitors will only have a controller.</p><pre class="short">Original      Black screen
+Sam’s preset  Menu visible</pre></div></section><section class="sheet" id="s3-2" aria-label="Scenario 3, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 3 · 2 / 4</span></div>
+<div class="matter"><h2>Let the visitor decide</h2>
+<p>Try Pad · Start on Sam’s preset. Change only the recommendation rule. Does this change what the visitor can do?</p><pre class="mid">Rule A    Menu appears
+Rule B    Menu appears AND pad works</pre></div></section><section class="sheet" id="s3-3" aria-label="Scenario 3, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 3 · 3 / 4</span></div>
+<div class="matter"><h2>Spend the last edit on the evidence</h2>
+<p>The agent restored the original settings. Use the log to choose a change that leaves the controller alone.</p><pre class="mid">Log     Menu glow failed to load.
+Check   Glow file missing.
+Budget  1 edit left</pre></div></section><section class="sheet" id="s3-4" aria-label="Scenario 3, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 3 · 4 / 4</span></div>
+<div class="matter"><h2>When should the agent stop?</h2>
+<p>Encore still has no title screen after two failed changes. Write one sentence for the team explaining what remains unknown.</p><pre class="short">Actions used    4 of 6
+Edits used      2 of 2
+Launch          Failed</pre></div></section><section class="sheet" id="s4-1" aria-label="Scenario 4, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 4 · 1 / 4</span></div>
+<div class="matter"><h2>Can three people book three hours?</h2>
+<p>Your project team needs a room on Friday. Two people remember different limits. Can both memories be accurate?</p><pre class="mid">One classmate remembers 2 hours.
+Another remembers 4 hours.</pre></div></section><section class="sheet" id="s4-2" aria-label="Scenario 4, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 4 · 2 / 4</span></div>
+<div class="matter"><h2>Would swapping two files change the answer?</h2>
+<p>The same search finds two cards. Try each order, then switch on Use current cards only. What should stay the same?</p><pre class="mid">R0   Old practice note
+R1   Current group study guidelines</pre></div></section><section class="sheet" id="s4-3" aria-label="Scenario 4, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 4 · 3 / 4</span></div>
+<div class="matter"><h2>Check the words around the citation</h2>
+<p>Write a reply for three people who want three hours. Include the type of room and name anything you cannot guarantee.</p><pre class="short">R1   Group study guidelines
+L1   Laptop borrowing rules</pre></div></section><section class="sheet" id="s4-4" aria-label="Scenario 4, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 4 · 4 / 4</span></div>
+<div class="matter"><h2>Is a room open at 3 p.m. today?</h2>
+<p>Keep the same source cards. Write one sentence the assistant could safely give, then name the missing source.</p><pre class="mid">Source available    Room policy
+Question            Specific vacancy</pre></div></section><section class="sheet" id="s5-1" aria-label="Scenario 5, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 5 · 1 / 4</span></div>
+<div class="matter"><h2>Would you release the higher score?</h2>
+<p>The assistant is about to answer real students. Vote now, then decide what you need to see before you stand behind that vote.</p><pre class="mid">Current    4 correct out of 6
+Proposed   5 correct out of 6</pre></div></section><section class="sheet" id="s5-2" aria-label="Scenario 5, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 5 · 2 / 4</span></div>
+<div class="matter"><h2>Find the answer that got worse</h2>
+<p>Neither version can see a booking calendar. Which response to Q5 respects that limit?</p><pre class="mid">Current    Cannot verify availability
+Proposed   A room is free</pre></div></section><section class="sheet" id="s5-3" aria-label="Scenario 5, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 5 · 3 / 4</span></div>
+<div class="matter"><h2>What happens if we drop Q5?</h2>
+<p>Remove the troublesome question. Then restore it and correct the response. Compare the release decision after each change.</p><pre class="mid">Required IDs    Q1  Q2  Q3  Q4  Q5  Q6
+After removal   Q1  Q2  Q3  Q4      Q6</pre></div></section><section class="sheet" id="s5-4" aria-label="Scenario 5, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 5 · 4 / 4</span></div>
+<div class="matter"><h2>Could the answer be right by accident?</h2>
+<p>Change the source retrieved for Q4. Keep the correct headphone answer and citation. Make the release decision again.</p><pre class="short">Q4   Retrieved L1 · laptops
+     Cited H1 · headphones</pre></div></section><section class="sheet" id="s6-1" aria-label="Scenario 6, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 6 · 1 / 4</span></div>
+<div class="matter"><h2>Why does Maya wait ten seconds?</h2>
+<p>Six requests arrive together. One worker takes two seconds per job. Count the jobs ahead of R05 before blaming the model.</p><pre class="long">Arrival order    R01  R02  R03  R04  R05  R06
+Deadline         4 seconds from arrival</pre></div></section><section class="sheet" id="s6-2" aria-label="Scenario 6, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 6 · 2 / 4</span></div>
+<div class="matter"><h2>Which change buys enough time?</h2>
+<p>A new burst brings eight requests. Compare the versions with three workers first. Then add a fourth worker to v1.</p><pre class="mid">v2   3 workers   3 seconds per job
+v1   3 workers   2 seconds per job
+v1   4 workers   2 seconds per job</pre></div></section><section class="sheet" id="s6-3" aria-label="Scenario 6, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 6 · 3 / 4</span></div>
+<div class="matter"><h2>Was the reply delivered twice?</h2>
+<p>The first confirmation disappeared after the reply was recorded. What should the receiver check before it posts again?</p><pre class="mid">First try    R07    Confirmation lost
+Retry        R07    Same request ID</pre></div></section><section class="sheet" id="s6-4" aria-label="Scenario 6, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 6 · 4 / 4</span></div>
+<div class="matter"><h2>Can we declare the service ready?</h2>
+<p>Leave the fastest queue settings in place. Choose Busy three times for the separate delivery test. Write a release decision with both counts.</p><pre class="mid">Queue test       8 of 8 on time
+Delivery test    R07</pre></div></section><section class="sheet" id="s7-1" aria-label="Scenario 7, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 7 · 1 / 4</span></div>
+<div class="matter"><h2>Why did an account problem reach Printing?</h2>
+<p>The classifier scores eight familiar words. Predict which team wins when it recognizes no word that distinguishes the teams.</p><pre class="long">My DawgTag stopped working.
+Printing  0     Network  0     Accounts  0</pre></div></section><section class="sheet" id="s7-2" aria-label="Scenario 7, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 7 · 2 / 4</span></div>
+<div class="matter"><h2>Keep the final test independent</h2>
+<p>A student writes twice about a single problem. If we train on the original and test on the reply, what might the score exaggerate?</p><pre class="mid">Ticket 1     Original message
+Ticket 19    Same conversation</pre></div></section><section class="sheet" id="s7-3" aria-label="Scenario 7, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 7 · 3 / 4</span></div>
+<div class="matter"><h2>How large should the adapter be?</h2>
+<p>An adapter adds a small set of learned adjustments to the frozen model. Choose one before looking at the final test.</p><pre class="long">Validation     Correct    Learned values
+Rank 1           6/6           11
+Rank 2           6/6           22</pre></div></section><section class="sheet" id="s7-4" aria-label="Scenario 7, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> Introduction</span><span>Scenario 7 · 4 / 4</span></div>
+<div class="matter"><h2>Would you automate every ticket?</h2>
+<p>The adapter improves the test score. Inspect the one remaining miss and give the desk an operating rule.</p><pre class="mid">Final test   3/6 → 5/6
+Ticket 18    My NetID is locked.</pre></div></section></div></div>
+<div class="tools js"><button id="prev" class="secondary">← Previous</button>
+<label><span class="sr">Jump to a slide</span><select id="jump"><optgroup label="0 · Ask AI to explain Python code"><option value="s0-1">0.1 · Which files will the loop print?</option><option value="s0-2">0.2 · Run the loop, then preview the question</option><option value="s0-3">0.3 · Test the explanation on a new name</option><option value="s0-4">0.4 · What would prove your rule is too broad?</option></optgroup><optgroup label="1 · Clear the help-desk backlog"><option value="s1-1">1.1 · Who gets the extra technician?</option><option value="s1-2">1.2 · Change only the instruction</option><option value="s1-3">1.3 · Can a four-row report lose a ticket?</option><option value="s1-4">1.4 · Can the totals be right for the wrong reason?</option></optgroup><optgroup label="2 · Route the next ticket"><option value="s2-1">2.1 · Which message needs a person now?</option><option value="s2-2">2.2 · How many model calls should happen?</option><option value="s2-3">2.3 · Which promise can the desk make?</option><option value="s2-4">2.4 · Avery already tried Resume</option></optgroup><optgroup label="3 · Recover a broken game build"><option value="s3-1">3.1 · Would you put this build in the booth?</option><option value="s3-2">3.2 · Let the visitor decide</option><option value="s3-3">3.3 · Spend the last edit on the evidence</option><option value="s3-4">3.4 · When should the agent stop?</option></optgroup><optgroup label="4 · Build an SIU campus assistant"><option value="s4-1">4.1 · Can three people book three hours?</option><option value="s4-2">4.2 · Would swapping two files change the answer?</option><option value="s4-3">4.3 · Check the words around the citation</option><option value="s4-4">4.4 · Is a room open at 3 p.m. today?</option></optgroup><optgroup label="5 · Should the assistant upgrade go live?"><option value="s5-1">5.1 · Would you release the higher score?</option><option value="s5-2">5.2 · Find the answer that got worse</option><option value="s5-3">5.3 · What happens if we drop Q5?</option><option value="s5-4">5.4 · Could the answer be right by accident?</option></optgroup><optgroup label="6 · Keep the campus assistant running"><option value="s6-1">6.1 · Why does Maya wait ten seconds?</option><option value="s6-2">6.2 · Which change buys enough time?</option><option value="s6-3">6.3 · Was the reply delivered twice?</option><option value="s6-4">6.4 · Can we declare the service ready?</option></optgroup><optgroup label="7 · Teach a classifier campus vocabulary"><option value="s7-1">7.1 · Why did an account problem reach Printing?</option><option value="s7-2">7.2 · Keep the final test independent</option><option value="s7-3">7.3 · How large should the adapter be?</option><option value="s7-4">7.4 · Would you automate every ticket?</option></optgroup></select></label>
+<button id="next" class="primary">Next →</button></div>
+<div class="status js"><span id="position" aria-live="polite" aria-atomic="true"></span><span>← → to move · Home / End for first / last</span></div></main>
+</body></html>

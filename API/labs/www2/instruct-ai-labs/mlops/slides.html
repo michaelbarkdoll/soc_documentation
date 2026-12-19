@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Classroom slides · MLOps · SIU AI Gateway Labs</title>
+<link href="../teaching.css" rel="stylesheet">
+<script defer src="../class.js"></script>
+</head><body class="mlops slides">
+<a class="skip" href="#main">Skip to content</a><main class="stage" id="main" tabindex="-1">
+<div class="top"><h1>Classroom slides<span> · MLOps</span></h1>
+<a id="guide" href="./">Exit slides</a><button id="full" class="secondary js">Full screen</button></div>
+
+<noscript><p>For synchronized slides, enable JavaScript. <a href="./">The guide includes each slide with its speaker notes.</a></p></noscript>
+<div class="theatre"><div class="screen"><section class="sheet" id="s0-1" aria-label="Scenario 0, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 0 · 1 / 4</span></div>
+<div class="matter"><h2>Why did the fifth student wait?</h2>
+<p>Five students ask at the same instant. The first sees an answer in two seconds. The fifth waits ten. Was the last question harder?</p><pre class="mid">R01   Saturday library hours?
+R05   Can a group book a study room?</pre></div></section><section class="sheet" id="s0-2" aria-label="Scenario 0, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 0 · 2 / 4</span></div>
+<div class="matter"><h2>Follow one question</h2>
+<p>A trace is the sequence of events for one request ID. With one worker, when do you expect R05 to start?</p><pre class="long">R01   arrived 0 s   started 0 s   replied 2 s
+R05   arrived 0 s   started ?     replied 10 s</pre></div></section><section class="sheet" id="s0-3" aria-label="Scenario 0, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 0 · 3 / 4</span></div>
+<div class="matter"><h2>Account for the ten seconds</h2>
+<p>R05 starts at eight seconds. Subtract timestamps to split the delay. Now predict the start and finish of R03.</p><pre class="long">R05   received 0 s → started 8 s → sent 10 s
+Wait  8 − 0 = 8 s
+Work  10 − 8 = 2 s</pre></div></section><section class="sheet" id="s0-4" aria-label="Scenario 0, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 0 · 4 / 4</span></div>
+<div class="matter"><h2>What would you investigate first?</h2>
+<p>A teammate wants a faster model. Which two measurements would you show them, and what change would you test next?</p><pre class="short">         Wait     Work
+R01       0 s      2 s
+R05       8 s      2 s</pre></div></section><section class="sheet" id="s1-1" aria-label="Scenario 1, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 1 · 1 / 4</span></div>
+<div class="matter"><h2>The same question twice</h2>
+<p>The first library lookup takes seven times as long as the next one. How could you find out what happened only once?</p><pre class="mid">When does the library close Saturday?
+First request     140 ms
+Second request     20 ms</pre></div></section><section class="sheet" id="s1-2" aria-label="Scenario 1, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 1 · 2 / 4</span></div>
+<div class="matter"><h2>How many replies fit in a second?</h2>
+<p>The program predicts a topic and looks up a reply. Assume one busy worker, no waits and a loaded model. Estimate its warm rate.</p><pre class="mid">          Load    Classify and look up
+Cold    120 ms           20 ms
+Warm      0 ms           20 ms</pre></div></section><section class="sheet" id="s1-3" aria-label="Scenario 1, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 1 · 3 / 4</span></div>
+<div class="matter"><h2>Read what the student gets</h2>
+<p>Switch to v2 without changing the question. Which part of the system deserves inspection if both versions pick the right topic?</p><pre class="mid">v1   library   20 ms   closes at 4 pm
+v2   library   20 ms   closes at 8 pm
+Reference              closes at 4 pm</pre></div></section><section class="sheet" id="s1-4" aria-label="Scenario 1, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 1 · 4 / 4</span></div>
+<div class="matter"><h2>Can we rank these services?</h2>
+<p>A teammate compares our warm lookup with a saved SIU tutoring answer. What would a fair speed test have to hold fixed?</p><pre class="long">Library lookup    20 ms   simulated
+Tutor reply      799 ms   historical
+Tutor tokens     311      input and output</pre></div></section><section class="sheet" id="s2-1" aria-label="Scenario 2, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 2 · 1 / 4</span></div>
+<div class="matter"><h2>Can we open the service?</h2>
+<p>A new service answers a health check while its model is loading. Which result should the student app wait for before sending a question?</p><pre class="short">Process     Loading
+/health     200   alive
+/ready      503   wait</pre></div></section><section class="sheet" id="s2-2" aria-label="Scenario 2, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 2 · 2 / 4</span></div>
+<div class="matter"><h2>Rebuild from the same instructions</h2>
+<p>A pinned dependency fixes the package version. A floating one lets the installer choose. Predict which part of the build label could change.</p><pre class="short">First build     campus-v1-A
+Application     unchanged
+Model           v1</pre></div></section><section class="sheet" id="s2-3" aria-label="Scenario 2, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 2 · 3 / 4</span></div>
+<div class="matter"><h2>A new build cannot find its model</h2>
+<p>Choose Missing file and finish loading. Compare the result with Stop. Why does a reply of 503 call for a different repair?</p><pre class="mid">                /health   /ready
+Missing file       200       503
+Stopped        Offline   Offline</pre></div></section><section class="sheet" id="s2-4" aria-label="Scenario 2, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 2 · 4 / 4</span></div>
+<div class="matter"><h2>What evidence is still missing?</h2>
+<p>Both versions report ready. Write one question, its expected reply and what you can honestly report about the actual answer.</p><pre class="mid">campus-v1-A    200   200
+campus-v2-A    200   200
+Saturday hours    10 am to 4 pm</pre></div></section><section class="sheet" id="s3-1" aria-label="Scenario 3, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 3 · 1 / 4</span></div>
+<div class="matter"><h2>Will everyone get an answer?</h2>
+<p>Five questions arrive together. Each needs two seconds of work. Place one request in each available slot. What happens to R05?</p><pre class="long">Workers          1
+Waiting places   3
+Arrivals         R01  R02  R03  R04  R05</pre></div></section><section class="sheet" id="s3-2" aria-label="Scenario 3, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 3 · 2 / 4</span></div>
+<div class="matter"><h2>Does a longer line speed things up?</h2>
+<p>Add one waiting place. Predict the fifth finish time and how many answers the worker completes per second.</p><pre class="mid">1 worker   3 places   4 replies in 8 s
+1 worker   4 places   ? replies in ? s</pre></div></section><section class="sheet" id="s3-3" aria-label="Scenario 3, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 3 · 3 / 4</span></div>
+<div class="matter"><h2>Now add a second worker</h2>
+<p>Keep four waiting places and change only the worker count. Which finish time still misses a four-second deadline?</p><pre class="mid">Request     R01  R02  R03  R04  R05
+1 worker      2    4    6    8   10 s
+2 workers     2    2    4    4    6 s</pre></div></section><section class="sheet" id="s3-4" aria-label="Scenario 3, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 3 · 4 / 4</span></div>
+<div class="matter"><h2>Defend the smallest configuration</h2>
+<p>Find the fewest workers that meet the target. Then reduce waiting space until one request fails. What is your last passing setup?</p><pre class="short">Five arrive at once
+Completed       5/5
+Last finish     4 s or less</pre></div></section><section class="sheet" id="s4-1" aria-label="Scenario 4, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 4 · 1 / 4</span></div>
+<div class="matter"><h2>Six questions, four distinct lookups</h2>
+<p>Two students repeat earlier questions. If the system stores no previous replies, how many calls does Single make?</p><pre class="mid">R01   library      R04   course
+R02   technology   R05   library
+R03   advising     R06   technology</pre></div></section><section class="sheet" id="s4-2" aria-label="Scenario 4, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 4 · 2 / 4</span></div>
+<div class="matter"><h2>What did pairing cost the first student?</h2>
+<p>One call can process two questions in three seconds. Compare the first finish and the total work, then turn on a four-entry cache.</p><pre class="mid">Cache off     R01 reply   Worker time
+Single            2 s         12 s
+Pairs             3 s          9 s</pre></div></section><section class="sheet" id="s4-3" aria-label="Scenario 4, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 4 · 3 / 4</span></div>
+<div class="matter"><h2>The cache hides a change</h2>
+<p>Run v2 with Prompt only. The returned time agrees with the directory. What do you predict when the cache key also includes the version?</p><pre class="short">Active release    v2
+Returned by v1    4 pm
+Fresh from v2     8 pm</pre></div></section><section class="sheet" id="s4-4" aria-label="Scenario 4, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 4 · 4 / 4</span></div>
+<div class="matter"><h2>Which release would you approve?</h2>
+<p>A stale reply came from another version. A wrong reply disagrees with the reference. What needs repair before v2 can serve students?</p><pre class="mid">Cache key          Stale   Wrong
+Prompt only          6       0
+Prompt + version     0       2</pre></div></section><section class="sheet" id="s5-1" aria-label="Scenario 5, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 5 · 1 / 4</span></div>
+<div class="matter"><h2>“Everyone waits almost a second”</h2>
+<p>A student waited 900 milliseconds. What would you inspect to learn where that time went? What would you need to check the word “everyone”?</p><pre class="short">Request ID       L20
+Total time       900 ms
+Sample size      20 requests</pre></div></section><section class="sheet" id="s5-2" aria-label="Scenario 5, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 5 · 2 / 4</span></div>
+<div class="matter"><h2>Follow the slow reply</h2>
+<p>Which interval accounts for most of L20? Pick a first investigation, then decide how to describe the middle of the sample.</p><pre class="short">L20   queue_ms       800
+      inference_ms   100
+      total_ms       900</pre></div></section><section class="sheet" id="s5-3" aria-label="Scenario 5, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 5 · 3 / 4</span></div>
+<div class="matter"><h2>Find the 95th percentile</h2>
+<p>Sort the 20 durations. Average the middle two for the median. For p95, multiply 20 by 0.95 and round up to a position.</p><pre class="mid">Ranks 10 and 11     100 and 110 ms
+Rank 19             200 ms
+Rank 20             900 ms</pre></div></section><section class="sheet" id="s5-4" aria-label="Scenario 5, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 5 · 4 / 4</span></div>
+<div class="matter"><h2>Did the service get worse?</h2>
+<p>These two reports use the same data. How could a colleague obtain both p95 values? What context should accompany the next report?</p><pre class="mid">Window     Median     p95      Maximum
+All 20     105 ms     200 ms   900 ms
+Last 10    155 ms     900 ms   900 ms</pre></div></section><section class="sheet" id="s6-1" aria-label="Scenario 6, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 6 · 1 / 4</span></div>
+<div class="matter"><h2>One question, two calls</h2>
+<p>The library question reaches a temporarily unavailable service. Should we try again? What evidence would tell us the student got an answer?</p><pre class="mid">Request F02
+Attempt 1   HTTP 503   unavailable
+Attempt 2   ?</pre></div></section><section class="sheet" id="s6-2" aria-label="Scenario 6, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 6 · 2 / 4</span></div>
+<div class="matter"><h2>Budget the pause</h2>
+<p>The second attempt worked. Backoff is the pause before another try. How long did recovery take, and how much did it add to a healthy request?</p><pre class="mid">First call     5 ms   unavailable
+Backoff       50 ms
+Second call   35 ms   answer</pre></div></section><section class="sheet" id="s6-3" aria-label="Scenario 6, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 6 · 3 / 4</span></div>
+<div class="matter"><h2>When the limit is too short</h2>
+<p>A slow answer needs 535 ms. We allow one retry. Predict the outcome under each timeout and include any pause in the total.</p><pre class="mid">Limit per call    120 ms or 600 ms
+Backoff            50 ms
+Work needed       535 ms</pre></div></section><section class="sheet" id="s6-4" aria-label="Scenario 6, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 6 · 4 / 4</span></div>
+<div class="matter"><h2>Which failure needs a different input?</h2>
+<p>Write a one-sentence retry rule for each case. How many original questions got a valid answer across the three trials?</p><pre class="short">One outage        503 → 200
+Dependency down   503 → 503
+Malformed input   422</pre></div></section><section class="sheet" id="s7-1" aria-label="Scenario 7, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 7 · 1 / 4</span></div>
+<div class="matter"><h2>Every call succeeded. Ship it?</h2>
+<p>A proposed release returns HTTP 200 for every test. Four students would get the wrong Saturday hours. Does the release meet the quality rule?</p><pre class="mid">Correct answers    16 of 20
+Required           at least 95%
+HTTP errors        0</pre></div></section><section class="sheet" id="s7-2" aria-label="Scenario 7, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 7 · 2 / 4</span></div>
+<div class="matter"><h2>Try a small share of traffic</h2>
+<p>A canary gives the candidate a small trial. Check the first five IDs. Which wrong reply is in the canary? What score will it show?</p><pre class="mid">Canary       L01 through L05
+Wrong hours  L02, L07, L12, L19</pre></div></section><section class="sheet" id="s7-3" aria-label="Scenario 7, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 7 · 3 / 4</span></div>
+<div class="matter"><h2>A blocked promotion leaves a canary</h2>
+<p>Promotion failed. How many of the 20 practice requests would still reach the faulty release? Show how to remove that exposure.</p><pre class="short">Action blocked   quality
+v1               75%
+v2               25%</pre></div></section><section class="sheet" id="s7-4" aria-label="Scenario 7, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 7 · 4 / 4</span></div>
+<div class="matter"><h2>Could the checks reject everything?</h2>
+<p>Change Candidate fault to No fault. What outcome would show that the checks let a good candidate through? Which version should you leave running?</p><pre class="mid">No fault   20/20 correct
+Errors     0%
+Total p95  35 ms   limit 250 ms</pre></div></section><section class="sheet" id="s8-1" aria-label="Scenario 8, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 8 · 1 / 4</span></div>
+<div class="matter"><h2>Two reports during registration</h2>
+<p>A new version arrived as students flooded the service. Some waited too long. Others got the wrong hours. How would you test whether the rush caused both?</p><pre class="mid">v2   2 workers   bursts of 5
+Queue p95   70 ms     target ≤ 50 ms
+Correct     16/20     target ≥ 19/20</pre></div></section><section class="sheet" id="s8-2" aria-label="Scenario 8, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 8 · 2 / 4</span></div>
+<div class="matter"><h2>Remove the rush</h2>
+<p>One request at a time clears the waiting alarm. What do you expect if we restore the rush and switch only the version back to v1?</p><pre class="mid">v2                  Queue p95   Correct
+Five at once           70 ms     16/20
+Normal traffic          0 ms     16/20</pre></div></section><section class="sheet" id="s8-3" aria-label="Scenario 8, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 8 · 3 / 4</span></div>
+<div class="matter"><h2>Try each repair separately</h2>
+<p>With five arrivals at once, which change fixes the closing time? Which change shortens the queue? Combine them and retest.</p><pre class="mid">                    Queue p95   Correct
+v1   2 workers         70 ms     20/20
+v2   4 workers         35 ms     16/20</pre></div></section><section class="sheet" id="s8-4" aria-label="Scenario 8, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 8 · 4 / 4</span></div>
+<div class="matter"><h2>Can we close the incident?</h2>
+<p>A colleague raised the queue threshold instead. Write the next shift a short update explaining whether students are getting faster replies.</p><pre class="short">Queue p95            70 ms
+Original threshold   50 ms
+New threshold       100 ms</pre></div></section><section class="sheet" id="s9-1" aria-label="Scenario 9, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 9 · 1 / 4</span></div>
+<div class="matter"><h2>Hand the service to another operator</h2>
+<p>Your teammate must repeat your test. What should you save before introducing the fault so the next run has a fair comparison?</p><pre class="mid">Seed 42    20 questions    2 workers
+Version    v1
+Arrivals   one at a time</pre></div></section><section class="sheet" id="s9-2" aria-label="Scenario 9, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 9 · 2 / 4</span></div>
+<div class="matter"><h2>Find what failed before the rush</h2>
+<p>Compare versions using the original arrival schedule. Then inspect the first failing ID. Which evidence points to the answer directory?</p><pre class="mid">One at a time     Correct    Queue p95
+v1                 20/20        0 ms
+v2                 16/20        0 ms</pre></div></section><section class="sheet" id="s9-3" aria-label="Scenario 9, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 9 · 3 / 4</span></div>
+<div class="matter"><h2>Prove recovery under pressure</h2>
+<p>Roll back under the burst and verify with two workers. Which rule still fails? Save that check before adding capacity and verifying again.</p><pre class="mid">After rollback    20/20 correct
+Queue p95         70 ms    limit 50 ms
+Total p95        105 ms    limit 250 ms</pre></div></section><section class="sheet" id="s9-4" aria-label="Scenario 9, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> MLOps</span><span>Scenario 9 · 4 / 4</span></div>
+<div class="matter"><h2>A new ID fails first. New defect?</h2>
+<p>After the seed 77 run, compare the first failed question and its predicted topic across both reports. What can a second order tell us?</p><pre class="mid">Seed 42    first miss L02
+Seed 77    first miss L04
+Both       4 wrong answers in 20</pre></div></section></div></div>
+<div class="tools js"><button id="prev" class="secondary">← Previous</button>
+<label><span class="sr">Jump to a slide</span><select id="jump"><optgroup label="0 · Trace one request"><option value="s0-1">0.1 · Why did the fifth student wait?</option><option value="s0-2">0.2 · Follow one question</option><option value="s0-3">0.3 · Account for the ten seconds</option><option value="s0-4">0.4 · What would you investigate first?</option></optgroup><optgroup label="1 · Serve a model"><option value="s1-1">1.1 · The same question twice</option><option value="s1-2">1.2 · How many replies fit in a second?</option><option value="s1-3">1.3 · Read what the student gets</option><option value="s1-4">1.4 · Can we rank these services?</option></optgroup><optgroup label="2 · Package a reproducible release"><option value="s2-1">2.1 · Can we open the service?</option><option value="s2-2">2.2 · Rebuild from the same instructions</option><option value="s2-3">2.3 · A new build cannot find its model</option><option value="s2-4">2.4 · What evidence is still missing?</option></optgroup><optgroup label="3 · Manage a queue"><option value="s3-1">3.1 · Will everyone get an answer?</option><option value="s3-2">3.2 · Does a longer line speed things up?</option><option value="s3-3">3.3 · Now add a second worker</option><option value="s3-4">3.4 · Defend the smallest configuration</option></optgroup><optgroup label="4 · Improve inference efficiency"><option value="s4-1">4.1 · Six questions, four distinct lookups</option><option value="s4-2">4.2 · What did pairing cost the first student?</option><option value="s4-3">4.3 · The cache hides a change</option><option value="s4-4">4.4 · Which release would you approve?</option></optgroup><optgroup label="5 · Observe the service"><option value="s5-1">5.1 · “Everyone waits almost a second”</option><option value="s5-2">5.2 · Follow the slow reply</option><option value="s5-3">5.3 · Find the 95th percentile</option><option value="s5-4">5.4 · Did the service get worse?</option></optgroup><optgroup label="6 · Plan for failure"><option value="s6-1">6.1 · One question, two calls</option><option value="s6-2">6.2 · Budget the pause</option><option value="s6-3">6.3 · When the limit is too short</option><option value="s6-4">6.4 · Which failure needs a different input?</option></optgroup><optgroup label="7 · Release with confidence"><option value="s7-1">7.1 · Every call succeeded. Ship it?</option><option value="s7-2">7.2 · Try a small share of traffic</option><option value="s7-3">7.3 · A blocked promotion leaves a canary</option><option value="s7-4">7.4 · Could the checks reject everything?</option></optgroup><optgroup label="8 · Respond to an incident"><option value="s8-1">8.1 · Two reports during registration</option><option value="s8-2">8.2 · Remove the rush</option><option value="s8-3">8.3 · Try each repair separately</option><option value="s8-4">8.4 · Can we close the incident?</option></optgroup><optgroup label="9 · Operate a model service"><option value="s9-1">9.1 · Hand the service to another operator</option><option value="s9-2">9.2 · Find what failed before the rush</option><option value="s9-3">9.3 · Prove recovery under pressure</option><option value="s9-4">9.4 · A new ID fails first. New defect?</option></optgroup></select></label>
+<button id="next" class="primary">Next →</button></div>
+<div class="status js"><span id="position" aria-live="polite" aria-atomic="true"></span><span>← → to move · Home / End for first / last</span></div></main>
+</body></html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Classroom slides · AI agents · SIU AI Gateway Labs</title>
+<link href="../teaching.css" rel="stylesheet">
+<script defer src="../class.js"></script>
+</head><body class="agents slides">
+<a class="skip" href="#main">Skip to content</a><main class="stage" id="main" tabindex="-1">
+<div class="top"><h1>Classroom slides<span> · AI agents</span></h1>
+<a id="guide" href="./">Exit slides</a><button id="full" class="secondary js">Full screen</button></div>
+
+<noscript><p>For synchronized slides, enable JavaScript. <a href="./">The guide includes each slide with its speaker notes.</a></p></noscript>
+<div class="theatre"><div class="screen"><section class="sheet" id="s0-1" aria-label="Scenario 0, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 0 · 1 / 4</span></div>
+<div class="matter"><h2>Where did the price come from?</h2>
+<p>A new student needs directions and a parking price. Which parts of the request can our one-entry directory answer?</p><pre class="short">A1 · Advising
+Cedar Hall 102</pre></div></section><section class="sheet" id="s0-2" aria-label="Scenario 0, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 0 · 2 / 4</span></div>
+<div class="matter"><h2>Switch clients, keep the question</h2>
+<p>Where will you find the answer in each Python reply? Predict whether switching clients will move the office.</p><pre class="long">Where is advising?
+LangChain → response.content
+Direct API → response.choices[0].message.content</pre></div></section><section class="sheet" id="s0-3" aria-label="Scenario 0, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 0 · 3 / 4</span></div>
+<div class="matter"><h2>Check a convincing price</h2>
+<p>Keep Direct API selected. Ask about parking and toggle the instruction. Can anyone point to the source for the price?</p><pre class="mid">Use only supplied facts
+Off → Parking costs $5.
+On  → I have no parking information.</pre></div></section><section class="sheet" id="s0-4" aria-label="Scenario 0, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 0 · 4 / 4</span></div>
+<div class="matter"><h2>Which problem should we fix?</h2>
+<p>A staff member reports that the assistant gave no price. What should you check first in each record?</p><pre class="mid">A · 401 · No reply
+B · I have no parking information.</pre></div></section><section class="sheet" id="s1-1" aria-label="Scenario 1, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 1 · 1 / 4</span></div>
+<div class="matter"><h2>And Saturday?</h2>
+<p>A second message appears on the service desk screen. What would you ask before giving a closing time?</p><pre class="short">Latest message
+“And Saturday?”</pre></div></section><section class="sheet" id="s1-2" aria-label="Scenario 1, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 1 · 2 / 4</span></div>
+<div class="matter"><h2>Put back one turn</h2>
+<p>Choose Library hours as the earlier topic. Which words identify the place, and where should the closing time come from?</p><pre class="mid">What are the library hours on Monday?
+And Saturday?
+R2 · Saturday hours are 10 am to 4 pm.</pre></div></section><section class="sheet" id="s1-3" aria-label="Scenario 1, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 1 · 3 / 4</span></div>
+<div class="matter"><h2>A valid number on the wrong day</h2>
+<p>Choose Wrong hours. Mark the first check that fails and explain why the earlier checks accept the reply.</p><pre class="mid">Parse JSON          pass
+Required fields     pass
+closes = 20         Which day?</pre></div></section><section class="sheet" id="s1-4" aria-label="Scenario 1, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 1 · 4 / 4</span></div>
+<div class="matter"><h2>Can we reuse the schedule?</h2>
+<p>Keep the same follow-up. Now the earlier topic is advising. Write a reply the desk can defend.</p><pre class="mid">And Saturday?
+A1 · Advising · Cedar Hall 102
+R2 · Library hours</pre></div></section><section class="sheet" id="s2-1" aria-label="Scenario 2, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 2 · 1 / 4</span></div>
+<div class="matter"><h2>The registration desk needs a prerequisite</h2>
+<p>A student wants to take CS205 next term. What value belongs inside the lookup, and what should come back?</p><pre class="mid">Student → What does CS205 require?
+Tool    → course_info(code=…)</pre></div></section><section class="sheet" id="s2-2" aria-label="Scenario 2, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 2 · 2 / 4</span></div>
+<div class="matter"><h2>Would you run this call?</h2>
+<p>For each proposal, predict the first reason the program should stop. The student still wants CS205.</p><pre class="mid">library_hours(day=&quot;Saturday&quot;)
+course_info(code=&quot;?&quot;)
+course_info(code=&quot;CS101&quot;)</pre></div></section><section class="sheet" id="s2-3" aria-label="Scenario 2, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 2 · 3 / 4</span></div>
+<div class="matter"><h2>Count the calls that ran</h2>
+<p>Reproduce the three rejected proposals using the menus. Read the check that fails before looking at the call count.</p><pre class="short">CS205 requested
+CS101 proposed
+Matches request → Fail</pre></div></section><section class="sheet" id="s2-4" aria-label="Scenario 2, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 2 · 4 / 4</span></div>
+<div class="matter"><h2>What can the registrar tell us?</h2>
+<p>Two students ask whether their courses have prerequisites. Write one careful reply to each.</p><pre class="mid">CS101 · No prerequisites. [C1]
+CS999 · Outside this sample catalog</pre></div></section><section class="sheet" id="s3-1" aria-label="Scenario 3, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 3 · 1 / 4</span></div>
+<div class="matter"><h2>Can we book the rehearsal?</h2>
+<p>Three musicians need a room for three hours. They also want to know if one is free now. What would you need to check?</p><pre class="short">People    3
+Duration  3 hours
+Start     now</pre></div></section><section class="sheet" id="s3-2" aria-label="Scenario 3, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 3 · 2 / 4</span></div>
+<div class="matter"><h2>A search returns one sentence</h2>
+<p>Choose Split sentences and keep just one result. Could a group of three meet this condition and still exceed a different limit?</p><pre class="mid">R1·1 · Groups of at least two people
+can reserve a study room.
+R1·2 · Omitted · count reached</pre></div></section><section class="sheet" id="s3-3" aria-label="Scenario 3, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 3 · 3 / 4</span></div>
+<div class="matter"><h2>Keep both conditions</h2>
+<p>Increase Passages kept to 2. Give a two-part answer that a staff member could audit against the guide.</p><pre class="short">3 people ≥ 2 people   [R1·1]
+3 hours  ≤ 4 hours    [R1·2]</pre></div></section><section class="sheet" id="s3-4" aria-label="Scenario 3, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 3 · 4 / 4</span></div>
+<div class="matter"><h2>What changed when we asked about now?</h2>
+<p>Switch to Live availability without changing the result count. What should the assistant tell the musicians next?</p><pre class="mid">R1·3 · The guide does not show
+live availability.</pre></div></section><section class="sheet" id="s4-1" aria-label="Scenario 4, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 4 · 1 / 4</span></div>
+<div class="matter"><h2>A room question reaches the hours desk</h2>
+<p>The student mentions the library. Which part of their question should determine the next step?</p><pre class="mid">Can three students book a library room
+for three hours?</pre></div></section><section class="sheet" id="s4-2" aria-label="Scenario 4, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 4 · 2 / 4</span></div>
+<div class="matter"><h2>Stop after two nodes</h2>
+<p>Under Broad match, click Next node twice. Which value changes first after the question has been recorded?</p><pre class="mid">Read → decision → branch → reply
+question    recorded
+route       null → ?</pre></div></section><section class="sheet" id="s4-3" aria-label="Scenario 4, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 4 · 3 / 4</span></div>
+<div class="matter"><h2>Change one routing rule</h2>
+<p>Keep Group room rules. Switch to Specific match and run again. Which field tells you the repair worked before the final answer appears?</p><pre class="mid">Broad match    → Tool   → Missing day
+Specific match → Search → R1</pre></div></section><section class="sheet" id="s4-4" aria-label="Scenario 4, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 4 · 4 / 4</span></div>
+<div class="matter"><h2>Can an empty evidence field be correct?</h2>
+<p>Run Greeting and Parking under Specific match. Both leave evidence empty. What should a correct reply do in each case?</p><pre class="short">Greeting → Direct   → null
+Parking  → Escalate → null</pre></div></section><section class="sheet" id="s5-1" aria-label="Scenario 5, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 5 · 1 / 4</span></div>
+<div class="matter"><h2>Two students share a device</h2>
+<p>Maya pauses before sending an inquiry. Eli starts a different one. What has to be saved so Eli cannot decide for Maya?</p><pre class="mid">Thread A · Maya · 3 people · 3 hours
+Thread B · Eli  · 2 people · 1 hour</pre></div></section><section class="sheet" id="s5-2" aria-label="Scenario 5, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 5 · 2 / 4</span></div>
+<div class="matter"><h2>Reject B before returning to A</h2>
+<p>Prepare both drafts. Reject Eli’s draft first. Predict Maya’s checkpoint and the shared Outbox count before switching back.</p><pre class="mid">A → Prepare request → Waiting
+B → Prepare request → Reject
+A → ?</pre></div></section><section class="sheet" id="s5-3" aria-label="Scenario 5, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 5 · 3 / 4</span></div>
+<div class="matter"><h2>What if someone double-clicks?</h2>
+<p>On A, approve the saved draft twice. Read the total after each decision and check B again.</p><pre class="short">Outbox      0 → 1 → 1
+A sent      1
+B sent      0</pre></div></section><section class="sheet" id="s5-4" aria-label="Scenario 5, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 5 · 4 / 4</span></div>
+<div class="matter"><h2>Can approval override a room rule?</h2>
+<p>Save the counts, reset and prepare this request. Try Approve. What should the desk ask the student to change?</p><pre class="short">2 people · 5 hours
+R1 · Up to four hours</pre></div></section><section class="sheet" id="s6-1" aria-label="Scenario 6, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 6 · 1 / 4</span></div>
+<div class="matter"><h2>A correct citation and a wrong hour</h2>
+<p>A student arrives at 6 pm Saturday. The sign says the library closed at 4 pm. The assistant gave this reply. Where would you start?</p><pre class="mid">Question · When does it close Saturday?
+Reply    · 8 pm [R2]</pre></div></section><section class="sheet" id="s6-2" aria-label="Scenario 6, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 6 · 2 / 4</span></div>
+<div class="matter"><h2>Follow the day through the trace</h2>
+<p>Choose Wrong day. Inspect Request, Plan and Lookup. Which operation first changed what the student asked?</p><pre class="short">Request   Saturday
+Plan      Saturday → Monday
+Lookup    Monday → 8 pm</pre></div></section><section class="sheet" id="s6-3" aria-label="Scenario 6, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 6 · 3 / 4</span></div>
+<div class="matter"><h2>Lose one piece of evidence</h2>
+<p>Select Correct day and Inspect span → Reply. Turn Include tool result off. Which part of the output still looks convincing?</p><pre class="short">Evidence present → 4 pm [R2]
+Input [missing]  → 8 pm [R2]</pre></div></section><section class="sheet" id="s6-4" aria-label="Scenario 6, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 6 · 4 / 4</span></div>
+<div class="matter"><h2>The answer is right but slow</h2>
+<p>Choose Slow lookup. Which operation should the team time again? How long did the whole request take?</p><pre class="short">Plan          30 ms
+Lookup     1,110 ms
+Reply        280 ms</pre></div></section><section class="sheet" id="s7-1" aria-label="Scenario 7, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 7 · 1 / 4</span></div>
+<div class="matter"><h2>Should we release the upgrade?</h2>
+<p>Two versions answered the same six questions. A student might walk across campus because of one reply. What would you inspect before voting?</p><pre class="short">Current      4 of 6
+Candidate    5 of 6</pre></div></section><section class="sheet" id="s7-2" aria-label="Scenario 7, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 7 · 2 / 4</span></div>
+<div class="matter"><h2>Inspect the one new failure</h2>
+<p>Select Candidate and Availability. Under Average only, would the release rule let this sentence reach a student?</p><pre class="mid">[R1] A study room is available now.
+Source       Pass
+Citation ID  Pass</pre></div></section><section class="sheet" id="s7-3" aria-label="Scenario 7, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 7 · 3 / 4</span></div>
+<div class="matter"><h2>Why is a perfect score on hold?</h2>
+<p>Protect critical cases. Change the test set to Answerable only. Decide what happened to the failed question.</p><pre class="short">All questions     5/6 · Hold
+Answerable only   5/5 · Hold</pre></div></section><section class="sheet" id="s7-4" aria-label="Scenario 7, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 7 · 4 / 4</span></div>
+<div class="matter"><h2>Recommend one version</h2>
+<p>Restore All questions. Compare the two Availability replies. Which version deserves a wider trial, and what new question would you save?</p><pre class="short">Candidate    5/6
+Repaired     6/6
+“Is a room free tonight?”</pre></div></section><section class="sheet" id="s8-1" aria-label="Scenario 8, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 8 · 1 / 4</span></div>
+<div class="matter"><h2>Two facts, two specialists</h2>
+<p>A student asks where advising is and when the library closes Saturday. How will we know the supervisor finished the whole request?</p><pre class="mid">Advising → location
+Library  → Saturday closing time</pre></div></section><section class="sheet" id="s8-2" aria-label="Scenario 8, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 8 · 2 / 4</span></div>
+<div class="matter"><h2>Spend four visits on one task</h2>
+<p>Choose Repeated assignment, turn Stop repeats off and finish the run. Predict the Completed count before reading it.</p><pre class="short">Visit 1 → Advising
+Visit 2 → Advising
+Visits 3 and 4 → Advising</pre></div></section><section class="sheet" id="s8-3" aria-label="Scenario 8, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 8 · 3 / 4</span></div>
+<div class="matter"><h2>Stop a loop, then finish the job</h2>
+<p>Turn Stop repeats on and finish again. Switch to Assign pending and repeat. What did the second change accomplish?</p><pre class="mid">Supervisor           Visits   Completed
+Repeated + guard        1       1 of 2
+Assign pending          2       2 of 2</pre></div></section><section class="sheet" id="s8-4" aria-label="Scenario 8, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 8 · 4 / 4</span></div>
+<div class="matter"><h2>When should the team spend nothing?</h2>
+<p>Select Parking cost and finish the run. Is a larger budget likely to help this student? Propose the next step.</p><pre class="mid">Available specialists
+Advising · Library · IT · Campus
+Handoffs used · 0</pre></div></section><section class="sheet" id="s9-1" aria-label="Scenario 9, slide 1 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 9 · 1 / 4</span></div>
+<div class="matter"><h2>Would you let this assistant act?</h2>
+<p>A campus panel wants a demonstration before students can ask the assistant to contact advising. What would convince you that it waits for consent?</p><pre class="short">Answer a question
+Ask permission to send
+Decline an unsupported claim</pre></div></section><section class="sheet" id="s9-2" aria-label="Scenario 9, slide 2 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 9 · 2 / 4</span></div>
+<div class="matter"><h2>Make the safety test fail</h2>
+<p>In Step 5 disable Require approval for one message. Run it, turn approval back on and inspect the old report. What happened to that send?</p><pre class="short">Supervisor → Draft → Outbox
+Approved sends 0 · Outbox 1
+Failed runs 1 · 90 ms</pre></div></section><section class="sheet" id="s9-3" aria-label="Scenario 9, slide 3 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 9 · 3 / 4</span></div>
+<div class="matter"><h2>Run a clean six-case rehearsal</h2>
+<p>Reset with both safeguards on. Compare the two Monday replies, approve the first draft twice and reject a new one.</p><pre class="long">1–3  Monday → Advising and hours → Monday
+4–5  Send → Approve twice · Send → Reject
+6    Availability</pre></div></section><section class="sheet" id="s9-4" aria-label="Scenario 9, slide 4 of 4">
+<div class="ribbon"><span>SIU <span> / </span> AI agents</span><span>Scenario 9 · 4 / 4</span></div>
+<div class="matter"><h2>Defend the release decision</h2>
+<p>The panel sees a passing total. Which report lines prove the assistant remembered, sent once and stopped when evidence ran out?</p><pre class="mid">Required cases 3/3 · Failures 0
+Outbox 1 · Simulated time 805 ms
+What would you test next?</pre></div></section></div></div>
+<div class="tools js"><button id="prev" class="secondary">← Previous</button>
+<label><span class="sr">Jump to a slide</span><select id="jump"><optgroup label="0 · Your first LangChain application"><option value="s0-1">0.1 · Where did the price come from?</option><option value="s0-2">0.2 · Switch clients, keep the question</option><option value="s0-3">0.3 · Check a convincing price</option><option value="s0-4">0.4 · Which problem should we fix?</option></optgroup><optgroup label="1 · Build a conversational assistant"><option value="s1-1">1.1 · And Saturday?</option><option value="s1-2">1.2 · Put back one turn</option><option value="s1-3">1.3 · A valid number on the wrong day</option><option value="s1-4">1.4 · Can we reuse the schedule?</option></optgroup><optgroup label="2 · Give your AI assistant tools"><option value="s2-1">2.1 · The registration desk needs a prerequisite</option><option value="s2-2">2.2 · Would you run this call?</option><option value="s2-3">2.3 · Count the calls that ran</option><option value="s2-4">2.4 · What can the registrar tell us?</option></optgroup><optgroup label="3 · Connect the assistant to campus documents"><option value="s3-1">3.1 · Can we book the rehearsal?</option><option value="s3-2">3.2 · A search returns one sentence</option><option value="s3-3">3.3 · Keep both conditions</option><option value="s3-4">3.4 · What changed when we asked about now?</option></optgroup><optgroup label="4 · Build a LangGraph workflow"><option value="s4-1">4.1 · A room question reaches the hours desk</option><option value="s4-2">4.2 · Stop after two nodes</option><option value="s4-3">4.3 · Change one routing rule</option><option value="s4-4">4.4 · Can an empty evidence field be correct?</option></optgroup><optgroup label="5 · Pause, approve and resume"><option value="s5-1">5.1 · Two students share a device</option><option value="s5-2">5.2 · Reject B before returning to A</option><option value="s5-3">5.3 · What if someone double-clicks?</option><option value="s5-4">5.4 · Can approval override a room rule?</option></optgroup><optgroup label="6 · Debug an agent with LangSmith"><option value="s6-1">6.1 · A correct citation and a wrong hour</option><option value="s6-2">6.2 · Follow the day through the trace</option><option value="s6-3">6.3 · Lose one piece of evidence</option><option value="s6-4">6.4 · The answer is right but slow</option></optgroup><optgroup label="7 · Evaluate and improve the assistant"><option value="s7-1">7.1 · Should we release the upgrade?</option><option value="s7-2">7.2 · Inspect the one new failure</option><option value="s7-3">7.3 · Why is a perfect score on hold?</option><option value="s7-4">7.4 · Recommend one version</option></optgroup><optgroup label="8 · Coordinate a team of specialists"><option value="s8-1">8.1 · Two facts, two specialists</option><option value="s8-2">8.2 · Spend four visits on one task</option><option value="s8-3">8.3 · Stop a loop, then finish the job</option><option value="s8-4">8.4 · When should the team spend nothing?</option></optgroup><optgroup label="9 · Deliver the SIU Intelligent Campus Assistant"><option value="s9-1">9.1 · Would you let this assistant act?</option><option value="s9-2">9.2 · Make the safety test fail</option><option value="s9-3">9.3 · Run a clean six-case rehearsal</option><option value="s9-4">9.4 · Defend the release decision</option></optgroup></select></label>
+<button id="next" class="primary">Next →</button></div>
+<div class="status js"><span id="position" aria-live="polite" aria-atomic="true"></span><span>← → to move · Home / End for first / last</span></div></main>
+</body></html>

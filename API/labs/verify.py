@@ -16,6 +16,8 @@ SITE = ROOT / "www2"
 BASE = "https://www2.cs.siu.edu/~mbarkdoll/"
 DIRECTORY = BASE + "ai-labs/"
 SERIES = ("labs/", "n8n/labs/", "lang-ai-agents/labs/", "mlops/labs/")
+INSTRUCTORS = BASE + "instruct-ai-labs/"
+GUIDES = {"intro": 8, "n8n": 10, "agents": 10, "mlops": 10}
 
 # Expected observations from the starters, including the problems students fix.
 CASES = [
@@ -36,11 +38,7 @@ def require(ok, message):
 
 
 def public_url(path):
-    name = path.relative_to(SITE).as_posix()
-    # The introductory series predates the other folders in this checkout.
-    if not name.startswith(("ai-labs/", *SERIES[1:])):
-        name = "labs/" + name
-    return BASE + name.removesuffix("index.html")
+    return BASE + path.relative_to(SITE).as_posix().removesuffix("index.html")
 
 
 class PageLinks(HTMLParser):
@@ -51,9 +49,20 @@ class PageLinks(HTMLParser):
         self.breadcrumb = []
         self.footer = []
         self.section = None
+        self.ids = set()
+        self.slides = []
+        self.notes = 0
+        self.fragments = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if self.url.startswith(INSTRUCTORS):
+            if "id" in attrs:
+                self.ids.add(attrs["id"])
+            if tag == "section" and attrs.get("class") == "sheet":
+                self.slides.append(attrs.get("id"))
+            if tag == "section" and attrs.get("class") == "cue":
+                self.notes += 1
         if attrs.get("aria-label") == "Breadcrumb":
             self.section = self.breadcrumb
         elif tag == "footer":
@@ -64,12 +73,41 @@ class PageLinks(HTMLParser):
             if tag == "a" and self.section is not None:
                 self.section.append(dest)
             if dest.startswith(BASE):
-                path = dest.split("#", 1)[0].split("?", 1)[0]
-                self.links.append(path.removesuffix("index.html"))
+                path, _, fragment = dest.partition("#")
+                path = path.split("?", 1)[0].removesuffix("index.html")
+                self.links.append(path)
+                if fragment and path.startswith(INSTRUCTORS):
+                    self.fragments.append((path, fragment))
 
     def handle_endtag(self, tag):
         if tag == "footer" or (tag == "ol" and self.section is self.breadcrumb):
             self.section = None
+
+
+def verify_instructors(pages):
+    expected = {INSTRUCTORS} | {
+        INSTRUCTORS + slug + "/" + part
+        for slug in GUIDES for part in ("", "present.html", "slides.html")
+    }
+    require(pages.keys() == expected, f"Check the instructor pages: {pages.keys() ^ expected}")
+    directory = pages[INSTRUCTORS]
+    require(DIRECTORY in directory.links, "Instructor directory must link to the student directory.")
+    for slug, count in GUIDES.items():
+        url = INSTRUCTORS + slug + "/"
+        require(url in directory.links, f"Missing instructor guide: {url}")
+        guide, presenter, classroom = (pages[url + part] for part in ("", "present.html", "slides.html"))
+        ids = [f"s{n}-{slide}" for n in range(count) for slide in range(1, 5)]
+        require(all(f"scenario-{n}" in guide.ids for n in range(count)), f"Check scenarios: {url}")
+        require(presenter.slides == classroom.slides == ids, f"Check slide order: {url}")
+        require(presenter.notes == len(ids) and classroom.notes == 0,
+                f"Check presenter and classroom notes: {url}")
+        require(len({link for link in guide.links if link.endswith(".zip")}) == count,
+                f"Check project downloads: {url}")
+    for page in pages.values():
+        for dest, fragment in page.fragments:
+            require(dest in pages and fragment in pages[dest].ids,
+                    f"Broken jump on {page.url}: {dest}#{fragment}")
+    print(f"Verified {len(GUIDES)} instructor guides and {sum(GUIDES.values()) * 4} paired slides.")
 
 
 def verify_navigation(paths):
@@ -77,6 +115,7 @@ def verify_navigation(paths):
     homes = [BASE + series for series in SERIES]
     require(len(site) == len(paths) and DIRECTORY in site, "Check the directory mapping.")
     downloads = set()
+    instructors = {}
     pages = 0
     for url, path in site.items():
         if path.suffix != ".html":
@@ -86,20 +125,24 @@ def verify_navigation(paths):
         page.close()
         for link in page.links:
             require(link in site, f"Missing target on {url}: {link}")
-            if link.endswith(".zip"):
+            if link.endswith(".zip") and not url.startswith(INSTRUCTORS):
                 downloads.add(link)
-        if url == DIRECTORY:
+        if url.startswith(INSTRUCTORS):
+            instructors[url] = page
+        elif url == DIRECTORY:
             require([link for link in page.links if link in homes] == homes,
                     "Check the four series links and their order.")
             require("https://api.cs.siu.edu/soc/status" in page.footer, "Missing model status link.")
         else:
-            home = next(h for h in homes if url.startswith(h))
+            home = next((h for h in homes if url.startswith(h)), None)
+            require(home is not None, f"Unrecognized lab page: {url}")
             expected = [DIRECTORY] if url == home else [DIRECTORY, home]
             require(page.breadcrumb[:len(expected)] == expected, f"Check breadcrumbs on {url}")
             if url not in (BASE + "labs/projects/scenario-3/game/",
                            BASE + "labs/projects/scenario-3/example-comparison.html"):
                 require(page.footer[:len(expected)] == expected, f"Check footer on {url}")
         pages += 1
+    verify_instructors(instructors)
     require(downloads == {url for url in site if url.endswith(".zip")}, "Unlinked ZIP file.")
     for link in sorted(downloads):
         with ZipFile(site[link]) as archive:
@@ -116,8 +159,9 @@ def verify_site():
         require(name not in expected, f"Duplicate manifest entry: {name}")
         expected[name] = digest
     files = {p.relative_to(ROOT).as_posix(): p for p in SITE.rglob("*") if p.is_file()}
-    require(len(files) == 408 and files.keys() == expected.keys(),
+    require(files.keys() == expected.keys(),
             f"Check the site inventory: {files.keys() ^ expected.keys()}")
+    require(len(files) == 423, f"Expected 423 files in the release, found {len(files)}.")
     for name, path in files.items():
         require(sha256(path.read_bytes()).hexdigest() == expected[name], f"Changed: {name}")
     print(f"{len(files)} site files match the release manifest.")
@@ -127,7 +171,7 @@ def verify_site():
 def verify_project(number, name):
     folder = PROJECTS / ("SIU-" + name)
     filename = folder.name + ".zip"
-    web = SITE if number == 0 else SITE / "projects"
+    web = SITE / "labs" if number == 0 else SITE / "labs" / "projects"
     archive = DOWNLOADS / filename
     require(archive.read_bytes() == (web / "downloads" / filename).read_bytes(),
             f"{filename} differs from the website ZIP.")
